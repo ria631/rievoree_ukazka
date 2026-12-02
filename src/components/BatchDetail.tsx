@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { X, Check, AlertTriangle, Ban, Scale, Wand2 } from "lucide-react"
+import { X, Check, AlertTriangle, Ban, Scale, Wand2, Info } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { SimpleSelect } from "@/components/ui/select"
@@ -16,6 +16,18 @@ function rowState(r: StagingRowView): RowState {
   if (r.validation_errors && r.validation_errors.length) return "error"
   if (r.is_anomaly) return "flagged"
   return "ok"
+}
+
+/** The batch status in plain words (the raw value stays in the X-ray). */
+function plainStatus(status: string): string {
+  switch (status) {
+    case "loaded": return "Done — in the reports"
+    case "awaiting_review": return "Waiting for your approval"
+    case "rejected": return "Rejected"
+    case "failed": return "Failed"
+    case "received": case "queued": return "Waiting"
+    default: return "Being checked"
+  }
 }
 
 /**
@@ -49,7 +61,14 @@ export function BatchDetail({
       const s = rowState(r)
       if (s === "ok") ok++; else if (s === "flagged") flagged++; else errors++
     }
-    return { total: rs.length, debit, credit, ok, flagged, errors, balanced: Math.abs(debit - credit) < 0.01 }
+    // Rows the unusual-number check could score: it needs enough earlier months
+    // of the same account (min_history_periods, 3 by default) to judge.
+    const valid = rs.filter((r) => !(r.validation_errors && r.validation_errors.length))
+    const scored = valid.filter((r) => r.z_score !== null || r.is_anomaly).length
+    return {
+      total: rs.length, debit, credit, ok, flagged, errors, balanced: Math.abs(debit - credit) < 0.01,
+      unscored: valid.length - scored, valid: valid.length,
+    }
   }, [rows])
 
   return (
@@ -57,8 +76,8 @@ export function BatchDetail({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-mono text-sm font-semibold">{fileName}</h3>
-          <p className="mt-1 font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
-            {period.slice(0, 7)} · {status}
+          <p className="mt-1 text-sm text-muted-foreground">
+            {period.slice(0, 7)} · <span className="font-semibold text-foreground">{plainStatus(status)}</span>
           </p>
         </div>
         <button onClick={onClose} aria-label="Close" className="rounded-md p-2 text-muted-foreground hover:bg-foreground/[0.05]">
@@ -97,6 +116,24 @@ export function BatchDetail({
             )}
           </div>
 
+          {/* Why nothing (or not everything) was flagged: too little history to compare with. */}
+          {summary.valid > 0 && summary.unscored > 0 && (
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-border bg-secondary/40 p-4 text-sm leading-relaxed">
+              <Info className="mt-0.5 size-4 flex-none text-accent" />
+              <p className="text-muted-foreground">
+                {summary.unscored === summary.valid ? (
+                  <><b className="text-foreground">The unusual-number check couldn't judge this file yet.</b>{" "}
+                    It compares each account with at least <b className="text-foreground">3 earlier months</b> of this
+                    company, and this company doesn't have that much history yet. Once three months are in, unusual
+                    numbers are stopped automatically.</>
+                ) : (
+                  <><b className="text-foreground">{summary.unscored} of {summary.valid} rows couldn't be judged</b> —
+                    their accounts have fewer than 3 earlier months to compare with. The rest were checked.</>
+                )}
+                {" "}Every upload still waits for your approval.
+              </p>
+            </div>
+          )}
           </div>
 
           {/* Per-row detail */}
