@@ -133,13 +133,13 @@ export function RlsTab() {
     <div className="flex h-full flex-col overflow-y-auto">
       {/* The identical query — only the JWT changes between runs. */}
       <div className="border-b border-border px-4 py-3">
-        <p className="mb-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <p className="mb-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
           identical query · GET /rest/v1/entities
         </p>
         <code className="block bg-secondary/50 px-3 py-2 font-mono text-xs text-foreground">
           {QUERY_SQL}
         </code>
-        <p className="mt-2 font-mono text-[11px] leading-relaxed text-muted-foreground">
+        <p className="mt-2 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
           Same SQL, three identities. The server returns different rows by{" "}
           <span className="text-accent">auth.uid()</span> — RLS is the only
           barrier, not the frontend. Runs in an isolated session, so{" "}
@@ -149,13 +149,13 @@ export function RlsTab() {
 
       {/* Status line — which identity was last probed (no global session change). */}
       <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+        <span className="font-mono text-[12.5px] uppercase tracking-wider text-muted-foreground">
           last run:{" "}
           <span className={lastRun ? "text-accent" : "text-foreground"}>
             {lastRun ?? "—"}
           </span>
         </span>
-        <Button variant="outline" size="xs" className="font-mono text-[10px]"
+        <Button variant="outline" size="xs" className="font-mono text-[11.5px]"
           disabled={busy !== null || (!lastRun && Object.keys(results).length === 0)}
           onClick={reset}>
           Clear
@@ -189,7 +189,7 @@ function SwitchHint({ error }: { error: string | null }) {
   const { isDemo, role, session } = useAuth()
   const guest = session?.user.email === "demo@demo.local"
   return (
-    <div className="border-t border-border px-4 py-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+    <div className="border-t border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
       <p>
         <span className="text-foreground">Run as …</span> only looks through that identity's eyes —
         the app itself stays signed in as <span className="text-accent">{guest ? "the demo guest" : (role ?? "you")}</span>.
@@ -239,13 +239,13 @@ function IdentityCard({
         <span className="text-3xl font-bold">
           {result ? (result.error ? "—" : result.count) : "·"}
         </span>
-        <span className="ml-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+        <span className="ml-1 text-[11.5px] uppercase tracking-wider text-muted-foreground">
           {result?.error ? "err" : "entities"}
         </span>
       </div>
 
       {/* Which rows, concretely. */}
-      <div className="min-h-8 font-mono text-[10px] leading-snug text-muted-foreground">
+      <div className="min-h-8 font-mono text-[11.5px] leading-snug text-muted-foreground">
         {result?.error ? (
           <span className="text-destructive break-words">{result.error}</span>
         ) : result ? (
@@ -255,7 +255,7 @@ function IdentityCard({
         )}
       </div>
 
-      <p className="font-mono text-[9px] leading-tight text-muted-foreground">
+      <p className="font-mono text-[10.5px] leading-tight text-muted-foreground">
         {reason}
       </p>
 
@@ -264,7 +264,7 @@ function IdentityCard({
           data-tour={`rls-run-${label.toLowerCase()}`}
           variant={active ? "default" : "outline"}
           size="xs"
-          className="font-mono text-[10px]"
+          className="font-mono text-[11.5px]"
           disabled={busy}
           onClick={onRun}
         >
@@ -272,7 +272,7 @@ function IdentityCard({
         </Button>
         {onUseApp && (
           <button onClick={onUseApp} disabled={switching}
-            className="truncate rounded-md px-1 py-0.5 font-mono text-[10px] text-accent underline-offset-4 transition hover:underline disabled:opacity-50">
+            className="truncate rounded-md px-1 py-0.5 font-mono text-[11.5px] text-accent underline-offset-4 transition hover:underline disabled:opacity-50">
             {switching ? "switching…" : `Use app as ${label}`}
           </button>
         )}

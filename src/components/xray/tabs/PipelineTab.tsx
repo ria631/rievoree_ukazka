@@ -37,7 +37,7 @@ export function PipelineTab() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-2">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
           pipeline_events · realtime
         </span>
         <ConnectionDot status={status} />
@@ -64,7 +64,7 @@ function ConnectionDot({ status }: { status: RealtimeStatus }) {
   const label =
     status === "subscribed" ? "live" : status === "error" ? "error" : "connecting"
   return (
-    <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+    <span className="flex items-center gap-1.5 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
       <span
         aria-hidden
         className={cn(
@@ -106,7 +106,7 @@ function TimelineRow({
             {relativeTime(e.created_at)}
           </span>
         </div>
-        <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[11px] text-muted-foreground">
+        <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12.5px] text-muted-foreground">
           <span className="truncate">
             {entityName ?? `entity ${shortId(e.entity_id)}`}
             {e.batch_id ? ` · batch ${shortId(e.batch_id)}` : ""}

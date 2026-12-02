@@ -132,10 +132,10 @@ function AppLayout({ path, role, email, isDemo }: { path: string; role: string |
             {isDemo ? <TopRoleSwitch email={email} /> : <TopSignedIn role={role} email={email} />}
             <span className="mx-1 h-6 w-px bg-border" aria-hidden />
             <button onClick={() => requestTourStart()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 font-mono text-[12.5px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
               <ScanLine className="size-3.5" strokeWidth={2.25} /> Tour
             </button>
-            <CodeXrayButton className="rounded-md px-3 py-1.5 text-[11px] tracking-wider" />
+            <CodeXrayButton className="rounded-md px-3 py-1.5 text-[12.5px] tracking-wider" />
           </div>
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger asChild>
@@ -195,7 +195,7 @@ function TopLocked({ item, lockedBy }: { item: NavItem; lockedBy: string }) {
       className={cn(tabBase, "cursor-not-allowed text-muted-foreground opacity-45")}>
       <Icon className="size-4 shrink-0" strokeWidth={1.8} />
       {item.label}
-      <span className="font-mono text-[10px] text-cold">{lockedBy}+</span>
+      <span className="font-mono text-[11.5px] text-cold">{lockedBy}+</span>
     </span>
   )
 }
@@ -207,10 +207,10 @@ function TopRoleSwitch({ email }: { email: string }) {
   return (
     <div data-tour="role-switch" className="flex items-center gap-2.5">
       <span data-tour="demo-banner" title={`Read-only demo. ${current.note}`}
-        className="hidden items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[12px] text-muted-foreground ring-1 ring-border min-[1180px]:inline-flex">
+        className="hidden items-center gap-1.5 rounded-full bg-card px-2.5 py-1 text-[13px] text-muted-foreground ring-1 ring-border min-[1180px]:inline-flex">
         <span className="size-1.5 rounded-full bg-signal" /> Read-only demo
       </span>
-      <span className="text-[12px] text-cold">as</span>
+      <span className="text-[13px] text-cold">as</span>
       <div role="group" aria-label="Acting as" data-tour="role-menu"
         className="grid grid-cols-3 gap-[3px] rounded-lg border border-border p-[3px]">
         {DEMO_ROLES.map((r) => {
@@ -218,7 +218,7 @@ function TopRoleSwitch({ email }: { email: string }) {
           return (
             <button key={r.email} aria-pressed={on} data-tour={`role-${r.label.toLowerCase()}`} disabled={!!busy}
               onClick={() => void pick(r.email)} title={r.note}
-              className={cn("rounded-md px-2.5 py-1 text-[13px] font-semibold transition-colors disabled:cursor-wait",
+              className={cn("rounded-md px-2.5 py-1 text-[14px] font-semibold transition-colors disabled:cursor-wait",
                 on ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
                 busy === r.email && "animate-pulse")}>
               {r.label}
@@ -233,12 +233,12 @@ function TopRoleSwitch({ email }: { email: string }) {
 function TopSignedIn({ role, email }: { role: string | null; email: string }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="hidden max-w-[220px] truncate text-[13px] text-muted-foreground min-[1180px]:inline" title={email}>{email}</span>
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
+      <span className="hidden max-w-[220px] truncate text-[14px] text-muted-foreground min-[1180px]:inline" title={email}>{email}</span>
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-mono text-[12px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
         <span className="size-1.5 rounded-full bg-signal" />{(role ?? "viewer").replace("_", " ")}
       </span>
       <button onClick={() => void supabase.auth.signOut()}
-        className="rounded-md px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+        className="rounded-md px-2 py-1 font-mono text-[12.5px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
         Sign out
       </button>
     </div>
@@ -290,11 +290,11 @@ function GuideButtons({ onPick }: { onPick: () => void }) {
   return (
     <div className="mb-4 grid gap-1.5">
       <button onClick={() => { onPick(); requestTourStart() }}
-        className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 font-mono text-[11.5px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
+        className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-3 py-2 font-mono text-[13px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
         <ScanLine className="size-3.5" strokeWidth={2.25} /> Take the tour
       </button>
       <span onClick={onPick} className="contents">
-        <CodeXrayButton className="justify-center rounded-md px-3 py-2 text-[11.5px] tracking-wider" />
+        <CodeXrayButton className="justify-center rounded-md px-3 py-2 text-[13px] tracking-wider" />
       </span>
     </div>
   )
@@ -323,7 +323,7 @@ function LockedLink({ item, lockedBy }: { item: NavItem; lockedBy: string }) {
       className={cn(linkBase, "cursor-not-allowed text-muted-foreground opacity-50")}>
       <Icon className="size-[18px] shrink-0" strokeWidth={1.7} />
       {item.label}
-      <span className="ml-auto font-mono text-[10.5px] text-cold">{lockedBy}+</span>
+      <span className="ml-auto font-mono text-[12px] text-cold">{lockedBy}+</span>
     </span>
   )
 }
@@ -334,11 +334,11 @@ function SignedIn({ role, email }: { role: string | null; email: string }) {
       <div className="text-xs text-cold">Signed in as</div>
       <div className="mt-1 truncate text-sm font-medium" title={email}>{email}</div>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-mono text-[12px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
           <span className="size-1.5 rounded-full bg-signal" />{(role ?? "viewer").replace("_", " ")}
         </span>
         <button onClick={() => void supabase.auth.signOut()}
-          className="rounded-md px-2 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+          className="rounded-md px-2 py-1 font-mono text-[12.5px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
           Sign out
         </button>
       </div>
@@ -388,7 +388,7 @@ function DemoRoleSwitch({ email }: { role: string | null; email: string }) {
           return (
             <button key={r.email} aria-pressed={on} data-tour={`role-${r.label.toLowerCase()}`} disabled={!!busy}
               onClick={() => void pick(r.email)}
-              className={cn("rounded-md py-[7px] text-[13px] font-semibold transition-colors disabled:cursor-wait",
+              className={cn("rounded-md py-[7px] text-[14px] font-semibold transition-colors disabled:cursor-wait",
                 on ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground",
                 busy === r.email && "animate-pulse")}>
               {r.label}
@@ -396,11 +396,11 @@ function DemoRoleSwitch({ email }: { role: string | null; email: string }) {
           )
         })}
       </div>
-      <p data-tour="demo-banner" className="mx-1 mt-2.5 text-[12.5px] leading-snug text-muted-foreground">
+      <p data-tour="demo-banner" className="mx-1 mt-2.5 text-[13.5px] leading-snug text-muted-foreground">
         <b className="font-semibold text-foreground">Read-only demo.</b> {current.note}
       </p>
       <div className="mx-1 mt-3 flex items-center gap-2">
-        <Link to="/register" className="rounded-md bg-accent px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
+        <Link to="/register" className="rounded-md bg-accent px-3 py-1.5 font-mono text-[12.5px] font-bold uppercase tracking-wider text-accent-foreground transition hover:brightness-110">
           Create account
         </Link>
         <ExitDemo />
@@ -422,7 +422,7 @@ function useLeaveDemo() {
 function ExitDemo() {
   const leave = useLeaveDemo()
   return (
-    <button onClick={() => void leave()} className="rounded-md px-2 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
+    <button onClick={() => void leave()} className="rounded-md px-2 py-1.5 font-mono text-[12.5px] uppercase tracking-wider text-muted-foreground transition hover:bg-secondary hover:text-foreground">
       Leave demo
     </button>
   )
@@ -438,7 +438,7 @@ function DemoStrip({ email }: { email: string }) {
   const leave = useLeaveDemo()
   const toRegister = useLeaveTo("/register")
   return (
-    <div data-tour="demo-strip" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-b border-accent/25 bg-accent/[0.09] px-4 py-2 text-center text-[13px] leading-snug text-foreground">
+    <div data-tour="demo-strip" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-b border-accent/25 bg-accent/[0.09] px-4 py-2 text-center text-[14px] leading-snug text-foreground">
       <span className="inline-flex items-center gap-2">
         <FlaskConical className="size-4 flex-none text-accent" strokeWidth={2.2} aria-hidden />
         <span>
@@ -448,8 +448,8 @@ function DemoStrip({ email }: { email: string }) {
         </span>
       </span>
       <span className="inline-flex items-center gap-3">
-        <button onClick={() => void toRegister()} className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-semibold text-accent-foreground transition hover:brightness-110">Create account</button>
-        <button onClick={() => void leave()} className="text-[12.5px] font-semibold text-accent underline-offset-2 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
+        <button onClick={() => void toRegister()} className="rounded-md bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-foreground transition hover:brightness-110">Create account</button>
+        <button onClick={() => void leave()} className="text-[13.5px] font-semibold text-accent underline-offset-2 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
       </span>
     </div>
   )
@@ -484,7 +484,7 @@ function DemoBlockedScreen({ path }: { path: string }) {
         <Lock className="size-6" />
       </span>
       <div className="max-w-xl">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-accent">Not for the viewer role</p>
+        <p className="font-mono text-[12.5px] uppercase tracking-widest text-accent">Not for the viewer role</p>
         <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">{page.title}</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{page.what}</p>
         <ul className="mx-auto mt-5 grid max-w-lg gap-2 text-left text-sm leading-snug">

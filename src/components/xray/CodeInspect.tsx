@@ -113,11 +113,11 @@ export function InspectLayer() {
         </span>
         <span>Click any <span className="text-accent">outlined</span> chart, table or control to open its real code.</span>
         <button onClick={() => openCode({ kind: "page" })}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] uppercase tracking-wider text-white/75 ring-1 ring-white/20 transition hover:text-white hover:ring-accent">
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] uppercase tracking-wider text-white/75 ring-1 ring-white/20 transition hover:text-white hover:ring-accent">
           <FileCode2 className="size-3.5" /> whole page file
         </button>
         <button onClick={() => setInspecting(false)}
-          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] uppercase tracking-wider text-white/60 transition hover:text-white">
+          className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] uppercase tracking-wider text-white/60 transition hover:text-white">
           Esc <X className="size-3.5" />
         </button>
       </div>

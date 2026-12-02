@@ -197,7 +197,7 @@ export function SqlTab() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <p className="border-b border-border px-4 py-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+      <p className="border-b border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
         Reference SQL — the real definitions behind these calls, pulled from the
         migrations.{" "}
         <span className="text-foreground">Not a live query or EXPLAIN.</span> The
@@ -205,12 +205,12 @@ export function SqlTab() {
       </p>
 
       <div className="space-y-4 px-4 py-3">
-        <h4 className="font-mono text-[10px] uppercase tracking-widest text-accent">Behind this page</h4>
+        <h4 className="font-mono text-[11.5px] uppercase tracking-widest text-accent">Behind this page</h4>
         {here.map((entry) => <SqlCard key={entry.target} entry={entry} seen={seen.has(entry.target)} onOpen={openCode} />)}
       </div>
       {elsewhere.length > 0 && (
         <details className="border-t border-border px-4 py-3">
-          <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
+          <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
             Elsewhere in the app ({elsewhere.length})
           </summary>
           <div className="mt-3 space-y-4">
@@ -228,18 +228,18 @@ function SqlCard({ entry, seen, onOpen }: { entry: SqlEntry; seen: boolean; onOp
       <div className="mb-1 flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-foreground">{entry.title}</span>
         {seen && (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-accent">
+          <span className="flex shrink-0 items-center gap-1 font-mono text-[10.5px] uppercase tracking-wider text-accent">
             <span aria-hidden className="size-1.5 rounded-full bg-accent" />
             seen
           </span>
         )}
       </div>
-      <div className="mb-1 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+      <div className="mb-1 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">
         {entry.migration}
       </div>
       <CodeBlock code={entry.sql} lang="sql" file={entry.file.split("/").pop()!}
         onExpand={() => onOpen({ kind: "target", target: { title: entry.title, refs: [{ file: entry.file, focus: entry.focus, label: entry.migration }] } })} />
-      <p className="mt-1 font-mono text-[10px] leading-snug text-muted-foreground">
+      <p className="mt-1 font-mono text-[11.5px] leading-snug text-muted-foreground">
         {entry.note}
       </p>
     </section>

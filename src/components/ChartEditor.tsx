@@ -38,24 +38,24 @@ export function ChartEditor({ entityId, entityName }: { entityId: string; entity
   const inputClass = "rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-accent/50"
 
   return (
-    <details className="mt-8 rounded-xl bg-card p-6 shadow-soft ring-1 ring-border">
-      <summary className="flex cursor-pointer select-none items-center gap-2">
-        <Boxes className="size-4 text-accent" />
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Chart of accounts{entityName ? ` · ${entityName}` : ""} <span className="text-accent">({existing?.length ?? 0})</span>
-        </span>
+    <details className="mt-6 rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border sm:p-7">
+      <summary className="flex cursor-pointer select-none flex-wrap items-center gap-x-3 gap-y-1">
+        <Boxes className="size-5 text-accent" />
+        <span className="text-xl font-semibold text-foreground">Your list of accounts</span>
+        <span className="text-sm text-muted-foreground">{existing?.length ?? 0} accounts{entityName ? ` · ${entityName}` : ""} · click to open</span>
       </summary>
 
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        The accounts uploads are matched against. Add your own codes (or fix a type) so
-        your files resolve. Type drives the reports — revenue/expense → P&amp;L, asset/liability/equity → balance sheet.
+      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">
+        Every row of your file has an account number — like 4000 for rent or 5000 for electricity. This list says what
+        each number means, so the row lands in the right place in the reports. If your file uses a number that isn't
+        here yet, you'll be asked to add it during the upload.
       </p>
 
       {isLoading ? (
         <p className="mt-4 font-mono text-xs text-muted-foreground">loading…</p>
       ) : (
         <div className="mt-4">
-          <div className="grid grid-cols-[6rem_1fr_9rem] gap-3 px-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+          <div className="grid grid-cols-[6rem_1fr_9rem] gap-3 px-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
             <span>Code</span><span>Name</span><span>Type</span>
           </div>
           <div className="mt-2 max-h-[40vh] space-y-2 overflow-auto">
@@ -87,7 +87,7 @@ export function ChartEditor({ entityId, entityName }: { entityId: string; entity
             </button>
             <button type="button" onClick={onSave} disabled={!dirty || save.isPending}
               className="rounded-md bg-accent px-5 py-2 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110 disabled:opacity-50">
-              {save.isPending ? "Saving…" : "Save chart"}
+              {save.isPending ? "Saving…" : "Save"}
             </button>
             {save.isError && <span className="font-mono text-xs text-destructive">{(save.error as Error).message}</span>}
             {save.isSuccess && !dirty && <span className="font-mono text-xs text-accent">Saved.</span>}

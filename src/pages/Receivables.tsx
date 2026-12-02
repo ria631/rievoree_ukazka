@@ -92,7 +92,7 @@ export function Receivables() {
                   <div key={c.entityId + c.name} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm">{c.name}</div>
-                      <div className="truncate font-mono text-[10px] text-muted-foreground">{short(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
+                      <div className="truncate font-mono text-[11.5px] text-muted-foreground">{short(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
                     </div>
                     <div className="text-right">
                       <div className="font-mono text-sm tabular-nums">{eur.format(c.open)}</div>
@@ -108,8 +108,8 @@ export function Receivables() {
 
             <TableCard tour="rp-items" title="Open items" hint={`${open.length} invoices`}>
               <div className="max-h-[420px] overflow-auto">
-                <table className="w-full min-w-[560px] text-[13px]">
-                  <thead className="sticky top-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
+                <table className="w-full min-w-[560px] text-[14px]">
+                  <thead className="sticky top-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
                     <tr className="border-b border-border">
                       <th className="px-5 py-2.5 text-left font-normal">Document</th>
                       <th className="px-2 py-2.5 text-left font-normal">{ar ? "Tenant" : "Supplier"}</th>

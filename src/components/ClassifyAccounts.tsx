@@ -65,7 +65,7 @@ export function ClassifyAccounts({
           New accounts in this file ({codes.length})
         </h3>
         <button type="button" onClick={autoMap} disabled={busy || mapping}
-          className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-accent/50 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-accent transition hover:bg-accent/10 disabled:opacity-60">
+          className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-accent/50 px-3 py-1.5 font-mono text-[11.5px] uppercase tracking-widest text-accent transition hover:bg-accent/10 disabled:opacity-60">
           <Wand2 className="size-3.5" />
           {mapping ? "Mapping…" : mapped ? "✓ Re-mapped" : "Auto-map (SK chart)"}
         </button>
@@ -88,7 +88,7 @@ export function ClassifyAccounts({
       )}
 
       <div className="mt-4 space-y-2">
-        <div className="grid grid-cols-[2rem_5rem_1fr_9rem] gap-3 px-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <div className="grid grid-cols-[2rem_5rem_1fr_9rem] gap-3 px-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
           <span className="sr-only">OK</span><span>Code</span><span>Name</span><span>Type</span>
         </div>
         {codes.map((c) => {

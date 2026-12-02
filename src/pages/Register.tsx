@@ -77,7 +77,7 @@ export function Register() {
         <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 characters)" required minLength={6} className={fieldClass} />
 
         <div className="mt-1 flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Starting role</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Starting role</span>
           <SimpleSelect
             size="default" className="w-full" aria-label="Starting role"
             value={role} onValueChange={(v) => setRole(v as SwitchableRole)} options={ROLE_OPTIONS}
@@ -86,7 +86,7 @@ export function Register() {
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Starting data</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Starting data</span>
           <SimpleSelect
             size="default" className="w-full" aria-label="Starting data"
             value={dataMode} onValueChange={(v) => setDataMode(v as ProvisionMode)} options={DATA_OPTIONS}

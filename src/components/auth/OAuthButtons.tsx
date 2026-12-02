@@ -31,7 +31,7 @@ export function OAuthButtons({ next = "/dashboard" }: { next?: string }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">or continue with</span>
+        <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">or continue with</span>
         <span className="h-px flex-1 bg-border" />
       </div>
       <div className="grid grid-cols-2 gap-3">

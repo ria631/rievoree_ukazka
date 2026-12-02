@@ -58,7 +58,7 @@ export function ChartCard({ title, hint, tour, children, className }: { title: s
     <div data-tour={tour} className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-5 ${className ?? ""}`}>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em] text-foreground">{title}</h3>
-        {hint && <span className="text-[13px] text-muted-foreground">{hint}</span>}
+        {hint && <span className="text-[14px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
     </div>
@@ -70,7 +70,7 @@ type LegendItem = { label: string; color: string; kind?: "bar" | "line" | "dash"
 /** A legend in fixed series order (recharts' own sorts alphabetically). */
 export function SeriesLegend({ items }: { items: LegendItem[] }) {
   return (
-    <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-mono text-[11px] text-muted-foreground">
+    <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-mono text-[12.5px] text-muted-foreground">
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-2">
           {it.kind === "line" ? <span className="h-0.5 w-4 rounded-full" style={{ background: it.color }} />

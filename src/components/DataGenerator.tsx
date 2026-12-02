@@ -66,7 +66,7 @@ export function DataGenerator({ compact = false }: { compact?: boolean } = {}) {
     <div className="rounded-xl border border-border bg-background/40 p-4">
       <div className="flex items-center gap-2">
         <Dice5 className="size-4 text-accent" />
-        <span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+        <span className="font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
           Generate data like yours
         </span>
       </div>
@@ -79,19 +79,19 @@ export function DataGenerator({ compact = false }: { compact?: boolean } = {}) {
             balanced, with one planted anomaly. Download it, then upload it as a real account to watch it get
             validated, flagged and loaded.
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[10px] leading-relaxed text-foreground/75">{preview}
+          <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11.5px] leading-relaxed text-foreground/75">{preview}
 …</pre>
         </>
       )}
-      <p className="mt-1.5 font-mono text-[10px] text-accent">⚠ {gen.anomaly}</p>
+      <p className="mt-1.5 font-mono text-[11.5px] text-accent">⚠ {gen.anomaly}</p>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button onClick={download}
-          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
+          className="inline-flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 font-mono text-[12.5px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
           <Download className="size-3.5" /> Download CSV
         </button>
         <button onClick={() => setGen(buildCsv())}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 font-mono text-[11px] uppercase tracking-widest text-foreground transition hover:border-accent">
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 font-mono text-[12.5px] uppercase tracking-widest text-foreground transition hover:border-accent">
           <Dice5 className="size-3.5" /> Regenerate
         </button>
       </div>
