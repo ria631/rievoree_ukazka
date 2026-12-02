@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router"
-import { Menu, ScanLine } from "lucide-react"
+import { FlaskConical, Lock, Menu, ScanLine } from "lucide-react"
 import { NAV, RANK, type NavItem } from "./nav"
 import { XRayPanel } from "@/components/xray/XRayPanel"
 import { XrayPanelProvider } from "@/components/xray/XrayPanelContext"
@@ -226,7 +226,6 @@ function TopRoleSwitch({ email }: { email: string }) {
           )
         })}
       </div>
-      <ExitDemo />
     </div>
   )
 }
@@ -437,43 +436,68 @@ function ExitDemo() {
  */
 function DemoStrip({ email }: { email: string }) {
   const leave = useLeaveDemo()
+  const toRegister = useLeaveTo("/register")
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-accent/25 bg-accent/[0.09] px-4 py-1.5 text-center text-[12.5px] leading-snug text-foreground">
-      <span>
-        <b className="font-semibold">Shared demo account</b>
-        <span className="text-muted-foreground"> · signed in as <span className="font-mono text-[12px] text-foreground">{email}</span> · the four companies and their files are fictional sample data</span>
+    <div data-tour="demo-strip" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-b border-accent/25 bg-accent/[0.09] px-4 py-2 text-center text-[13px] leading-snug text-foreground">
+      <span className="inline-flex items-center gap-2">
+        <FlaskConical className="size-4 flex-none text-accent" strokeWidth={2.2} aria-hidden />
+        <span>
+          <b className="font-semibold">Demo with made-up data</b>
+          <span className="hidden text-muted-foreground sm:inline"> — every company, figure and file here is fictional. To upload your own files you need an account, so your data stays private to you and your team.</span>
+          <span className="text-muted-foreground sm:hidden"> — fictional companies and files. Your own files need an account.</span>
+        </span>
       </span>
-      <button onClick={() => void leave()} className="font-semibold text-accent underline-offset-2 hover:underline">Leave demo</button>
+      <span className="inline-flex items-center gap-3">
+        <button onClick={() => void toRegister()} className="rounded-md bg-accent px-2.5 py-1 text-[12px] font-semibold text-accent-foreground transition hover:brightness-110">Create account</button>
+        <button onClick={() => void leave()} className="text-[12.5px] font-semibold text-accent underline-offset-2 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
+      </span>
     </div>
   )
+}
+
+/** Leave the shared demo for a page (register / sign in): local sign-out first. */
+function useLeaveTo(to: "/register" | "/login") {
+  const navigate = useNavigate()
+  return async () => {
+    await supabase.auth.signOut({ scope: "local" })
+    navigate({ to })
+  }
 }
 
 /* ───────────────────────── notices ───────────────────────── */
 
 // The demo tour is read-only; write/account routes need a real account. Shown
 // instead of a silent redirect so the visitor knows why and what to do next.
+const HANDS_ON: Record<string, { title: string; what: string }> = {
+  "/ingest": { title: "Upload data", what: "Here a manager uploads a company's monthly accounting export (CSV or Excel). Every row is checked, anything unusual waits for approval, and then the figures appear in the reports." },
+  "/connectors": { title: "Auto-ingest", what: "Here a manager connects a Google Sheet or a CSV link, and the database re-reads it every hour — through the same checks and approval as an upload." },
+  "/users": { title: "User management", what: "Here an admin invites colleagues by e-mail and decides which companies each of them can see." },
+  "/account": { title: "Settings", what: "Here you manage your own account: password, two-factor sign-in and your workspace." },
+}
+
 function DemoBlockedScreen({ path }: { path: string }) {
-  const navigate = useNavigate()
-  const feature = path.replace("/", "") || "that page"
+  const toRegister = useLeaveTo("/register")
+  const page = HANDS_ON[path] ?? { title: "A hands-on page", what: "This page changes data, so it's off for the read-only viewer." }
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-6 text-center">
       <span className="grid size-12 place-items-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
-        <ScanLine className="size-6" />
+        <Lock className="size-6" />
       </span>
-      <div>
-        <h1 className="font-display text-3xl font-extrabold uppercase">That's a hands-on page</h1>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          You're the read-only viewer, so <span className="font-mono text-foreground">{feature}</span> (where
-          you'd upload, approve or manage) is off. Switch to <b className="text-foreground">Manager</b> in the
-          menu at the top to look around it, or create your own workspace to do it for real (the demo signs you out first).
-        </p>
+      <div className="max-w-xl">
+        <p className="font-mono text-[11px] uppercase tracking-widest text-accent">Not for the viewer role</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">{page.title}</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{page.what}</p>
+        <ul className="mx-auto mt-5 grid max-w-lg gap-2 text-left text-sm leading-snug">
+          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Just looking?</b> <span className="text-muted-foreground">Switch to <b className="text-foreground">Manager</b> at the top to see this page in the demo. Nothing you do there is saved.</span></li>
+          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Your own files?</b> <span className="text-muted-foreground">Create an account first. Real data never goes into the shared demo — it lives in your own private workspace, visible only to the people you invite.</span></li>
+        </ul>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button type="button" onClick={async () => { await supabase.auth.signOut({ scope: "local" }); navigate({ to: "/register" }) }}
-          className="rounded-md bg-accent px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
-          Create your workspace
+        <button type="button" onClick={() => void toRegister()}
+          className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-110">
+          Create your account
         </button>
-        <Link to="/dashboard" className="rounded-md border border-line-hi px-6 py-3 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-signal">
+        <Link to="/dashboard" className="rounded-md border border-line-hi px-6 py-3 text-sm font-semibold text-foreground transition hover:border-signal">
           Back to the reports
         </Link>
       </div>

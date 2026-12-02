@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
-import { CheckCircle2, AlertTriangle } from "lucide-react"
+import { CheckCircle2, AlertTriangle, Eye, MousePointerClick } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useEntities } from "@/lib/data/useEntities"
 import { SimpleSelect } from "@/components/ui/select"
@@ -24,8 +24,11 @@ export const pct = (n: number, d = 1) => `${(Math.round(n * 10 ** d) / 10 ** d |
  * an optional status pill, the signed-in role, the title, one line of meaning,
  * and the page's main controls on the right. A hairline closes it off.
  */
-export function PageIntro({ eyebrow, title, children, actions, status }: {
-  eyebrow: string; title: string; children?: ReactNode; actions?: ReactNode; status?: ReactNode
+/** How to read a page at a glance: what each part shows ("see") and what to try ("try"). */
+export type PageGuide = ["see" | "try", ReactNode][]
+
+export function PageIntro({ eyebrow, title, children, actions, status, guide }: {
+  eyebrow: string; title: string; children?: ReactNode; actions?: ReactNode; status?: ReactNode; guide?: PageGuide
 }) {
   const path = useRouterState({ select: (s) => s.location.pathname })
   const { role, session } = useAuth()
@@ -55,6 +58,21 @@ export function PageIntro({ eyebrow, title, children, actions, status }: {
         </motion.div>
         {actions && <div className="flex flex-wrap items-center gap-2.5 min-[900px]:ml-auto">{actions}</div>}
       </div>
+      {guide && guide.length > 0 && (
+        <ul aria-label="How to read this page" className="mt-5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+          {guide.map(([kind, text], i) => {
+            const Icon = kind === "try" ? MousePointerClick : Eye
+            return (
+              <li key={i} className="flex items-start gap-2.5 rounded-xl bg-card/70 px-3.5 py-3 text-[13.5px] leading-snug text-muted-foreground ring-1 ring-border [&_b]:font-semibold [&_b]:text-foreground">
+                <span className={cn("mt-px grid size-6 flex-none place-items-center rounded-md", kind === "try" ? "bg-accent/15 text-accent" : "bg-secondary text-foreground")}>
+                  <Icon className="size-3.5" strokeWidth={2.2} />
+                </span>
+                <span><b className="mr-1 font-mono text-[10.5px] uppercase tracking-wider">{kind === "try" ? "Try" : "See"}</b>{text}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </header>
   )
 }

@@ -41,6 +41,11 @@ export function Receivables() {
   return (
     <div className="relative">
       <PageIntro eyebrow="Credit control" title="Receivables & payables"
+        guide={[
+          ["see", <><b>Aging</b> — open invoices by how many days late they are, per property.</>],
+          ["see", <><b>Ties to the books</b> — the open invoices add up to the balance in the ledger, to the cent.</>],
+          ["try", <>Switch between <b>Receivables · tenants</b> and <b>Payables · suppliers</b>.</>],
+        ]}
         actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
         What tenants still owe us, what we owe our suppliers, and how late — bucketed by days past due.
         {asOf && <> Open items as at <span className="text-foreground">{dLong(asOf)}</span>.</>}

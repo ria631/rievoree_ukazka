@@ -168,7 +168,12 @@ export function Ingest() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Ingest" title="Upload data">
+      <PageIntro eyebrow="Ingest" title="Upload data"
+        guide={[
+          ["see", <><b>Upload</b> — a CSV or Excel export of one company's monthly accounting entries.</>],
+          ["see", <><b>Checks</b> — every row is validated; anything far outside its history waits for a person to approve.</>],
+          ["try", <>In the demo nothing is saved. To upload your own files, create an account — your data stays private to you and your team.</>],
+        ]}>
         Upload a CSV of monthly accounting entries. Each row is checked, anything far outside its
         history is flagged, and once a manager approves the batch the figures appear across the reports.
       </PageIntro>
@@ -176,7 +181,7 @@ export function Ingest() {
       {isDemo && (
         <OwnWorkspacePrompt compact
           title="Upload your own documents in your workspace"
-          body="The companies and files on this page are fictional sample data in a shared, read-only demo account. In your own workspace you upload your CSV or Excel exports, review what the checks flag and approve them into the reports — and only the people you invite can see them." />
+          body="Everything on this page is made-up sample data in a shared demo, and nothing you upload here is saved. To upload your own files you need an account — for your data's safety, real files never go into the shared demo. In your own workspace you upload CSV or Excel exports, review what the checks flag and approve them into the reports, and only the people you invite can see them." />
       )}
 
       {canManage(role) && <UploadGuide />}

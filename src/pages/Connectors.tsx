@@ -51,7 +51,12 @@ export function Connectors() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Connectors" title="Auto-ingest">
+      <PageIntro eyebrow="Connectors" title="Auto-ingest"
+        guide={[
+          ["see", <><b>Connect a sheet</b> — a Google Sheet or CSV link that the database re-reads every hour.</>],
+          ["see", <><b>Same checks</b> — new rows go through the same checks and approval as a manual upload.</>],
+          ["try", <>In the demo you can look, not connect. Your own sources need your own account.</>],
+        ]}>
         Point the pipeline at a spreadsheet — a Google Sheet or any public CSV link — and the database
         reads it every hour. Or expose an HMAC-signed webhook. New rows flow through the same
         validate → z-score → review path as a manual upload.

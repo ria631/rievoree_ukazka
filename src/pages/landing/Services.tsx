@@ -1,3 +1,4 @@
+import { AUTHOR } from "@/lib/author"
 import "./services.css"
 
 /**
@@ -31,8 +32,8 @@ export function Offer() {
     <section className="sec offer-sec" id="offer">
       <div className="sec-head">
         <p className="eyebrow">What I do</p>
-        <h2>Three ways I can help</h2>
-        <p>Pick one or combine them — all three stand on the same thing: a clean, secure database.</p>
+        <h2>A few of the ways I can help</h2>
+        <p>The three I'm asked for most — pick one or combine them. They all stand on the same thing: a clean, secure database.</p>
       </div>
       <ol className="offers">
         {OFFERS.map((o) => (
@@ -48,9 +49,15 @@ export function Offer() {
         ))}
       </ol>
       <p className="also">
-        <b>Part of every project:</b> data imports and integrations · access control · automatic checks and approvals.{" "}
-        <b>Something else?</b> These are the most common requests, not the whole list — <a href="#contact">ask me</a>.
+        <b>Part of every project:</b> data imports and integrations · access control · automatic checks and approvals.
       </p>
+      <div className="own">
+        <div>
+          <b>Have something else in mind?</b>
+          <span>Your own system, data or idea — tell me what you need and I'll tell you honestly what I'd build.</span>
+        </div>
+        <a className="mail" href={`mailto:${AUTHOR.email}?subject=${encodeURIComponent("A project for you")}`}>{AUTHOR.email}</a>
+      </div>
     </section>
   )
 }

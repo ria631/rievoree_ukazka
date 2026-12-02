@@ -270,6 +270,18 @@
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Browser autofill paints filled-in fields light blue/white; keep them in the
+     app's colours (the inset shadow covers the autofill background). */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    -webkit-box-shadow: 0 0 0 1000px var(--background) inset;
+    box-shadow: 0 0 0 1000px var(--background) inset;
+    transition: background-color 600000s 0s;
+  }
 }
 
 /* Respect reduced-motion: no smooth-scroll for people who ask for stillness. */
