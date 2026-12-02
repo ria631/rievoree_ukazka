@@ -46,6 +46,11 @@ export function Pl() {
   return (
     <div className="relative">
       <PageIntro eyebrow="Income statement" title="P&L"
+        guide={[
+          ["see", <><b>From revenue to profit</b> — each bar is one step down from revenue to profit before tax.</>],
+          ["see", <><b>Biggest variances</b> — where the month came in furthest from the budget, above or below.</>],
+          ["try", <>Pick <b>one company</b> at the top; the table below has every line against its budget.</>],
+        ]}
         actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
         Revenue, the costs of running the buildings, and what is left: <span className="text-foreground">net operating
         income</span> — then depreciation and interest down to profit before tax. Every line against its budget.

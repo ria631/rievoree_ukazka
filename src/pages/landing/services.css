@@ -13,4 +13,10 @@
 .lp .offer-sec .also{margin:16px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--dim)}
 .lp .offer-sec .also b{color:var(--text);font-weight:600}
 .lp .offer-sec .also a{color:var(--lime);text-underline-offset:3px}
+.lp .offer-sec .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:16px;padding:18px 22px;border:1px dashed var(--line-hi);border-radius:14px;background:var(--deep-2)}
+.lp .offer-sec .own div{display:flex;flex-direction:column;gap:4px;max-width:640px}
+.lp .offer-sec .own b{font-family:var(--f-disp);font-weight:800;font-size:clamp(20px,2vw,24px);line-height:1.1;text-transform:uppercase;color:var(--text)}
+.lp .offer-sec .own span{font-size:var(--fs-body);line-height:1.5;color:var(--dim)}
+.lp .offer-sec .own .mail{flex:none;padding:12px 18px;border-radius:10px;background:var(--lime);color:var(--ink);font-weight:700;text-decoration:none;font-size:var(--fs-body);word-break:break-all}
+.lp .offer-sec .own .mail:hover{filter:brightness(1.08)}
 @media (max-width:900px){.lp .offers{grid-template-columns:1fr}}

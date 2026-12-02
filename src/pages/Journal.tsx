@@ -64,6 +64,11 @@ export function Journal() {
   return (
     <div className="relative">
       <PageIntro eyebrow="General ledger" title="Journal"
+        guide={[
+          ["see", <><b>Documents per month</b> — rent invoices, supplier bills, bank items and vouchers posted each month.</>],
+          ["see", <><b>Trial balance</b> — every account; total debits equal total credits, so the books balance.</>],
+          ["try", <>Filter by <b>month</b> or <b>document type</b>.</>],
+        ]}
         actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
         Every posting, grouped by the document it came from — rent invoices, supplier bills, bank statement items,
         journal vouchers — and the proof the books hold: total debits equal total credits.

@@ -44,6 +44,11 @@ export function BudgetFlow() {
   return (
     <div className="relative">
       <PageIntro eyebrow="Cash budget" title="Budget flow"
+        guide={[
+          ["see", <><b>Cash balance</b> — solid line: what really happened; dashed: the plan; dotted: the outlook to year end.</>],
+          ["see", <><b>Where the cash went</b> — from cash on 1 January, through money in (green) and out (red), to cash today.</>],
+          ["try", <>Change the <b>year</b>, or pick one company at the top.</>],
+        ]}
         actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
         The year's cash plan by category — tenant receipts in; running costs, tax, capex, debt service and
         dividends out — against what actually went through the bank.

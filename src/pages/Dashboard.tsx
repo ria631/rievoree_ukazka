@@ -54,6 +54,11 @@ export function Dashboard() {
   return (
     <div className="relative">
       <PageIntro eyebrow="Overview" title="Dashboard"
+        guide={[
+          ["see", <><b>Top row</b> — last month's revenue, what's left after running costs (NOI), how full the buildings are and the cash in the bank. The small line is the trend.</>],
+          ["see", <><b>Second row</b> — the health checks a lender watches. The tick on each bar is the target.</>],
+          ["try", <>Pick <b>one company</b> at the top — every number and chart follows.</>],
+        ]}
         status={last ? <>Books closed to {mLong(last)}</> : undefined}
         actions={<div data-tour="dash-filter"><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} /></div>}>
         How the portfolio did last month — what it earns, how full it is, how much cash is in the bank —

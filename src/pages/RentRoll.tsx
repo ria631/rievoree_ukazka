@@ -50,6 +50,11 @@ export function RentRoll() {
   return (
     <div className="relative">
       <PageIntro eyebrow="Leases & income" title="Rent roll"
+        guide={[
+          ["see", <><b>Lease expiry</b> — how much yearly rent ends in each period. Tall bars soon mean re-letting risk.</>],
+          ["see", <><b>Tenant concentration</b> — how much of the rent depends on the biggest tenants.</>],
+          ["try", <>Filter the <b>Units</b> table by status, or pick one company at the top.</>],
+        ]}
         actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
         Every unit, its tenant, rent and lease dates — the contract base behind the rental income.
         {asOf && <> As at <span className="text-foreground">{dLong(asOf)}</span>.</>}

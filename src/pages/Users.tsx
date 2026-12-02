@@ -133,7 +133,12 @@ function UserAdmin() {
 
 function PageHead() {
   return (
-    <PageIntro eyebrow="Users" title="User management">
+    <PageIntro eyebrow="Users" title="User management"
+      guide={[
+        ["see", <><b>Who has access</b> — everyone in the workspace, their role and the companies they can see.</>],
+        ["see", <><b>Invite</b> — add a colleague by e-mail and choose exactly which companies they get.</>],
+        ["try", <>Roles are enforced by the database: a viewer can't see another company even by calling the API directly.</>],
+      ]}>
       Invite teammates by email, assign roles and company access, reset passwords and two-factor.
       New users set their own password from an invitation link. Every privileged change runs through an audited RPC.
     </PageIntro>

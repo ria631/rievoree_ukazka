@@ -1,4 +1,6 @@
 import { useEffect } from "react"
+import { useRouterState } from "@tanstack/react-router"
+import { NAV } from "@/app/nav"
 import { X } from "lucide-react"
 import {
   Sheet,
@@ -30,15 +32,17 @@ import { ArchTab } from "./tabs/ArchTab"
  *   ARCH     — the layers this session actually exercised
  */
 const TABS = [
-  { id: "calls", label: "Calls" },
-  { id: "pipeline", label: "Pipeline" },
-  { id: "rls", label: "RLS" },
-  { id: "sql", label: "SQL" },
-  { id: "code", label: "Code" },
-  { id: "arch", label: "Arch" },
+  { id: "calls", label: "Calls", follows: true, hint: "the live API calls this page just made" },
+  { id: "pipeline", label: "Pipeline", follows: false, hint: "how uploaded data moves through the checks into the reports" },
+  { id: "rls", label: "RLS", follows: false, hint: "one rule filters every table; it's shown on the company list, where the difference is easiest to see" },
+  { id: "sql", label: "SQL", follows: true, hint: "the SQL definitions behind this page's data" },
+  { id: "code", label: "Code", follows: true, hint: "the source files that draw this page" },
+  { id: "arch", label: "Arch", follows: false, hint: "the layers of the whole system" },
 ] as const
 
 export function XRayPanel() {
+  const path = useRouterState({ select: (st) => st.location.pathname })
+  const pageLabel = NAV.flatMap((g) => g.items).find((i) => i.to === path)?.label ?? "this page"
   const events = useXRayEvents()
   // Open/tab live in a shared context so the guided tour can drive the panel.
   const { open, setOpen, tab, setTab } = useXrayPanel()
@@ -120,6 +124,17 @@ export function XRayPanel() {
             })}
           </div>
 
+          {(() => {
+            const t = TABS.find((x) => x.id === tab)
+            if (!t) return null
+            return (
+              <p data-tour="xray-scope" className="shrink-0 border-b border-border bg-card/40 px-[18px] py-2 text-[12px] leading-snug text-muted-foreground">
+                {t.follows
+                  ? <><b className="font-semibold text-accent">Changes with the page</b> — now <b className="font-semibold text-foreground">{pageLabel}</b>: {t.hint}.</>
+                  : <><b className="font-semibold text-foreground">Same on every page</b> — {t.hint}.</>}
+              </p>
+            )
+          })()}
           <div data-tour={`xray-${tab}`} className="min-h-0 flex-1 overflow-hidden">
             {tab === "calls" && <CallsTab />}
             {tab === "pipeline" && <PipelineTab />}

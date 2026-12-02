@@ -8,7 +8,7 @@ export const AUTHOR = {
   github: "https://github.com/ria631",
   repo: "https://github.com/ria631/rievoree_ukazka",
   /** e.g. "name@example.com" — shows a "Write to me" button. */
-  email: "",
+  email: "mariachernenko30@gmail.com",
   /** Full profile URL. */
   linkedin: "",
   /** URL of a CV (PDF). */
