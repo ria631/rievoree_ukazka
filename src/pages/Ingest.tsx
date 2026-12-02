@@ -1,9 +1,8 @@
 import { useId, useState } from "react"
 import { PageIntro } from "@/components/report/Kit"
-import { UploadCloud } from "lucide-react"
+import { Check, Download, UploadCloud } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Label } from "@/components/ui/label"
 import { SimpleSelect } from "@/components/ui/select"
 import {
   Table,
@@ -170,21 +169,18 @@ export function Ingest() {
     <div className="relative">
       <PageIntro eyebrow="Ingest" title="Upload data"
         guide={[
-          ["see", <><b>Upload</b> — a CSV or Excel export of one company's monthly accounting entries.</>],
-          ["see", <><b>Checks</b> — every row is validated; anything far outside its history waits for a person to approve.</>],
-          ["try", <>In the demo nothing is saved. To upload your own files, create an account — your data stays private to you and your team.</>],
+          ["see", <><b>Your uploads</b> (below) show <b>Done</b>, <b>Needs review</b> or <b>Failed</b> — click one to see what was checked.</>],
+          ["try", <>No file at hand? Use <b>Download a sample file</b> in step 2.</>],
         ]}>
-        Upload a CSV of monthly accounting entries. Each row is checked, anything far outside its
-        history is flagged, and once a manager approves the batch the figures appear across the reports.
+        Upload a company's monthly bookkeeping file in three steps. Every row is checked, anything unusual
+        waits for your approval, and then the reports update.
       </PageIntro>
 
       {isDemo && (
         <OwnWorkspacePrompt compact
-          title="Upload your own documents in your workspace"
-          body="Everything on this page is made-up sample data in a shared demo, and nothing you upload here is saved. To upload your own files you need an account — for your data's safety, real files never go into the shared demo. In your own workspace you upload CSV or Excel exports, review what the checks flag and approve them into the reports, and only the people you invite can see them." />
+          title="This is a demo — nothing you upload is saved"
+          body="To upload your own files, create an account. Your data then stays in your own private workspace, visible only to people you invite." />
       )}
-
-      {canManage(role) && <UploadGuide />}
 
       {/* Upload — only managers/admins may submit (submit_batch enforces it too).
           In the shared demo the form stays (the guided tour walks through it);
@@ -195,56 +191,65 @@ export function Ingest() {
           and admins. The server enforces this regardless of the UI.
         </div>
       ) : (
-      <form onSubmit={submit} data-tour="ingest-upload" className="grid gap-4 rounded-xl bg-card p-6 shadow-soft ring-1 ring-border @min-[600px]:grid-cols-4 md:items-end">
-        <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Entity</Label>
-          <SimpleSelect
-            size="default"
-            className="w-full"
-            aria-label="Entity"
-            placeholder="select…"
-            value={entityId}
-            onValueChange={setEntityId}
-            options={(entities ?? []).map((e) => ({ value: e.id, label: e.name }))}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Period</Label>
-          <MonthPicker value={period} onChange={setPeriod} />
-        </div>
-        <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">{XLSX_WORKER ? "File (CSV / XLSX)" : "File (CSV)"}</Label>
-          <FilePicker file={file} accept={XLSX_WORKER ? ".csv,.xlsx,text/csv" : ".csv,text/csv"} onPick={setFile} />
-        </div>
-        <Button type="submit" className="font-mono" disabled={upload.isPending || saveRules.isPending}>
-          {upload.isPending || saveRules.isPending ? "Uploading…" : "Upload"}
-        </Button>
+      <form onSubmit={submit} data-tour="ingest-upload" className="rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border sm:p-7">
+        <ol className="grid gap-7">
+          <Step n={1} title="Pick the company and the month" done={!!entityId && !!period}>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+              <SimpleSelect
+                size="default"
+                className="w-full"
+                aria-label="Company"
+                placeholder="Choose a company…"
+                value={entityId}
+                onValueChange={setEntityId}
+                options={(entities ?? []).map((e) => ({ value: e.id, label: e.name }))}
+              />
+              <MonthPicker value={period} onChange={setPeriod} />
+            </div>
+          </Step>
 
-        {/* Column mapping (CSV) — folds open once a file is chosen. */}
-        <IngestMapping file={file} rules={eff.data?.rules} onChange={setMapping} onAmountMode={setAmountMode} />
+          <Step n={2} title="Choose your file" done={!!file}>
+            <FilePicker file={file} accept={XLSX_WORKER ? ".csv,.xlsx,text/csv" : ".csv,text/csv"} onPick={setFile}
+              hint={XLSX_WORKER ? "CSV or Excel" : "CSV — a spreadsheet saved as .csv"} />
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+              <button type="button" onClick={downloadTemplate}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                <Download className="size-4" /> Download a sample file
+              </button>
+              <UploadGuide />
+            </div>
+            {/* Column check (CSV): one line when every column is recognised; the full mapping only when needed. */}
+            <IngestMapping file={file} rules={eff.data?.rules} onChange={setMapping} onAmountMode={setAmountMode} />
+          </Step>
 
-        {mapError && (
-          <p role="alert" className="font-mono text-xs text-destructive md:col-span-4">
-            {mapError}
-          </p>
-        )}
-        {saveRules.isError && (
-          <p role="alert" className="font-mono text-xs text-destructive md:col-span-4">
-            Could not save column mapping: {(saveRules.error as Error).message}
-          </p>
-        )}
-        {upload.error && (
-          <p role="alert" className="font-mono text-xs text-destructive md:col-span-4">
-            {upload.error.message}
-          </p>
-        )}
-        {upload.data && (
-          <p className="font-mono text-xs text-accent md:col-span-4">
-            {upload.data.status === "duplicate"
-              ? "Already imported (duplicate file hash)."
-              : `Batch submitted — watch it move through the statuses below.`}
-          </p>
-        )}
+          <Step n={3} title="Upload and check" done={upload.data?.status === "created"}>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Button type="submit" size="lg" className="h-12 px-7 text-[15px] font-semibold"
+                disabled={!(!!entityId && !!period && !!file) || upload.isPending || saveRules.isPending}>
+                <UploadCloud className="size-5" />
+                {upload.isPending || saveRules.isPending ? "Uploading…" : "Upload"}
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                {!entityId ? "First choose a company in step 1."
+                  : !period ? "Choose the month in step 1."
+                  : !file ? "Choose a file in step 2."
+                  : "Every row is checked. Anything unusual waits for your approval below."}
+              </p>
+            </div>
+            {mapError && <p role="alert" className="mt-3 text-sm text-destructive">{mapError}</p>}
+            {saveRules.isError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">Could not save the column choice: {(saveRules.error as Error).message}</p>
+            )}
+            {upload.error && <p role="alert" className="mt-3 text-sm text-destructive">{upload.error.message}</p>}
+            {upload.data && (
+              <p className="mt-3 text-sm font-semibold text-accent">
+                {upload.data.status === "duplicate"
+                  ? "This file was already uploaded before — nothing new to import."
+                  : "Uploaded. It's being checked now — see it in “Your uploads” below."}
+              </p>
+            )}
+          </Step>
+        </ol>
       </form>
       )}
 
@@ -265,30 +270,25 @@ export function Ingest() {
         </>
       )}
 
-      {/* Approval rules + chart of accounts for this entity. */}
-      {canManage(role) && entityId && (
-        <>
-          <IngestRules entityId={entityId} entityName={names.get(entityId)} />
-          <ChartEditor entityId={entityId} entityName={names.get(entityId)} />
-        </>
-      )}
-
       {/* Batches */}
       <section data-tour="ingest-batches" className="mt-12">
         <h2 data-live={`${batches.data?.length ?? 0} batches · ${(batches.data ?? []).filter((b) => b.status === "awaiting_review").length} waiting for review · ${(batches.data ?? []).filter((b) => b.status === "loaded").length} loaded`}
-          className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Batches <span className="text-accent">· live</span>
+          className="mb-1 font-display text-2xl font-extrabold uppercase text-foreground">
+          Your uploads <span className="align-middle font-mono text-xs font-normal tracking-widest text-accent">· live</span>
         </h2>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Click a row to see what was checked. <b className="text-foreground">Needs review</b> waits for you — open it, then approve or reject.
+        </p>
         {batches.isLoading ? (
           <LoadingNote label="loading batches…" />
         ) : batches.error ? (
           <ErrorNote message={batches.error.message} />
         ) : (batches.data?.length ?? 0) === 0 ? (
           <EmptyNote
-            title="No batches visible"
+            title="No uploads yet"
             hint={
               canManage(role)
-                ? "Upload a file above to start the pipeline."
+                ? "Your first upload will appear here."
                 : "Your role doesn't manage ingest batches (RLS hides them)."
             }
           />
@@ -298,10 +298,10 @@ export function Ingest() {
               <TableHeader className="bg-secondary/50">
                 <TableRow>
                   <TableHead className="font-mono text-[10px] uppercase tracking-wider">File</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Entity</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Period</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Company</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Month</TableHead>
                   <TableHead className="font-mono text-[10px] uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Stats</TableHead>
+                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Result</TableHead>
                   <TableHead className="text-right font-mono text-[10px] uppercase tracking-wider">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -360,6 +360,21 @@ export function Ingest() {
           />
         )}
       </section>
+
+      {/* Advanced: how strict the checks are + the chart of accounts — folded away. */}
+      {canManage(role) && entityId && (
+        <details className="group mt-12 rounded-2xl bg-card/50 ring-1 ring-border open:bg-card/70">
+          <summary className="cursor-pointer select-none list-none px-5 py-4 text-sm font-semibold text-foreground">
+            <span className="mr-2 inline-block transition group-open:rotate-90">›</span>
+            Advanced settings for {names.get(entityId) ?? "this company"}
+            <span className="ml-2 font-normal text-muted-foreground">— how strict the checks are, and the chart of accounts</span>
+          </summary>
+          <div className="px-5 pb-5">
+            <IngestRules entityId={entityId} entityName={names.get(entityId)} />
+            <ChartEditor entityId={entityId} entityName={names.get(entityId)} />
+          </div>
+        </details>
+      )}
     </div>
   )
 }
@@ -380,50 +395,53 @@ const GUIDE_COLS: { col: string; desc: string }[] = [
 ]
 
 /** "What to upload" — a plain explanation of the expected file + a template. */
+/** The sample file — one click, no reading needed. */
+function downloadTemplate() {
+  const blob = new Blob([TEMPLATE_CSV], { type: "text/csv;charset=utf-8" })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement("a")
+  a.href = url
+  a.download = "sample-upload.csv"
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/** "What should the file look like?" — folded; the columns and an example. */
 function UploadGuide() {
-  function downloadTemplate() {
-    const blob = new Blob([TEMPLATE_CSV], { type: "text/csv;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "ingest-template.csv"
-    a.click()
-    URL.revokeObjectURL(url)
-  }
   return (
-    <details data-tour="ingest-guide" className="mb-6 rounded-xl border border-border bg-card/40 p-5 open:bg-card/60">
-      <summary data-tour="ingest-guide-toggle" className="cursor-pointer select-none font-mono text-xs uppercase tracking-widest text-muted-foreground">
-        What file do I upload? <span className="text-accent">(click)</span>
+    <details data-tour="ingest-guide" className="group w-full">
+      <summary data-tour="ingest-guide-toggle" className="inline-flex cursor-pointer select-none list-none items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <span className="inline-block transition group-open:rotate-90">›</span> What should the file look like?
       </summary>
-      <div className="mt-4 grid gap-4 @min-[700px]:grid-cols-[1.4fr_1fr]">
-        <div>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            A CSV (spreadsheet saved as <code className="rounded bg-secondary px-1 py-0.5 text-foreground">.csv</code>)
-            with one row per accounting entry. Columns:
-          </p>
-          <ul className="mt-3 space-y-1.5">
-            {GUIDE_COLS.map((c) => (
-              <li key={c.col} className="text-sm leading-relaxed">
-                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">{c.col}</code>
-                <span className="ml-2 text-muted-foreground">{c.desc}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-            Different column names? Upload anyway — after you pick the file you can
-            <span className="text-foreground"> map your columns</span> to these.
-          </p>
-        </div>
-        <div className="flex flex-col items-start gap-3 rounded-xl border border-border bg-background/40 p-4">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Example</span>
-          <pre className="w-full overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
-          <button type="button" onClick={downloadTemplate}
-            className="rounded-md bg-accent px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
-            Download template
-          </button>
-        </div>
+      <div className="mt-3 grid gap-4 rounded-xl border border-border bg-background/40 p-4 @min-[700px]:grid-cols-[1.2fr_1fr]">
+        <ul className="space-y-1.5">
+          {GUIDE_COLS.map((c) => (
+            <li key={c.col} className="text-sm leading-relaxed">
+              <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">{c.col}</code>
+              <span className="ml-2 text-muted-foreground">{c.desc}</span>
+            </li>
+          ))}
+          <li className="pt-1 text-sm text-muted-foreground">Different column names are fine — you can match them after choosing the file.</li>
+        </ul>
+        <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
       </div>
     </details>
+  )
+}
+
+/** One numbered step of the upload form. */
+function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
+  return (
+    <li className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-4">
+      <span className={cn("grid size-9 place-items-center rounded-full text-sm font-bold ring-1",
+        done ? "bg-accent text-accent-foreground ring-accent" : "bg-secondary text-foreground ring-border")}>
+        {done ? <Check className="size-4" strokeWidth={3} /> : n}
+      </span>
+      <div className="min-w-0">
+        <h3 className="mb-3 pt-1.5 text-[17px] font-semibold text-foreground">{title}</h3>
+        {children}
+      </div>
+    </li>
   )
 }
 
@@ -470,24 +488,26 @@ function MonthPicker({ value, onChange }: { value: string; onChange: (v: string)
 }
 
 /** A custom file control — a styled trigger + filename, hiding the native input. */
-function FilePicker({ file, accept, onPick }: { file: File | null; accept: string; onPick: (f: File | null) => void }) {
+function FilePicker({ file, accept, onPick, hint }: { file: File | null; accept: string; onPick: (f: File | null) => void; hint: string }) {
   const id = useId()
+  const [over, setOver] = useState(false)
   return (
     <div>
-      <input
-        id={id}
-        type="file"
-        accept={accept}
-        className="sr-only"
-        onChange={(e) => onPick(e.target.files?.[0] ?? null)}
-      />
+      <input id={id} type="file" accept={accept} className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
       <label
         htmlFor={id}
-        className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 font-mono text-xs outline-none transition hover:border-accent/60 focus-within:ring-2 focus-within:ring-accent/50"
+        onDragOver={(e) => { e.preventDefault(); setOver(true) }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => { e.preventDefault(); setOver(false); const f = e.dataTransfer.files?.[0]; if (f) onPick(f) }}
+        className={cn("flex w-full cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed px-5 py-5 outline-none transition focus-within:ring-2 focus-within:ring-accent/50",
+          file ? "border-accent/60 bg-accent/[0.06]" : over ? "border-accent bg-accent/[0.08]" : "border-line-hi bg-background/40 hover:border-accent/60")}
       >
-        <UploadCloud className="size-4 shrink-0 opacity-60" />
-        <span className={cn("truncate", file ? "text-foreground" : "text-muted-foreground")}>
-          {file ? file.name : "Choose file…"}
+        <span className={cn("grid size-11 flex-none place-items-center rounded-lg", file ? "bg-accent text-accent-foreground" : "bg-secondary text-foreground")}>
+          {file ? <Check className="size-5" strokeWidth={3} /> : <UploadCloud className="size-5" />}
+        </span>
+        <span className="min-w-0">
+          <span className="block truncate text-[15px] font-semibold text-foreground">{file ? file.name : "Click to choose a file"}</span>
+          <span className="block text-sm text-muted-foreground">{file ? "Click to choose a different file" : `or drag it here · ${hint}`}</span>
         </span>
       </label>
     </div>

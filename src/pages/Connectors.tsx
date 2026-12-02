@@ -49,48 +49,64 @@ export function Connectors() {
     [connectors.data],
   )
 
+  const listSection = (
+    <section className={isDemo ? "mt-2" : "mt-12"}>
+      <h2 className="mb-1 font-display text-2xl font-extrabold uppercase text-foreground">
+        {isDemo ? "Try it: the shared spreadsheet" : "Your connectors"}{" "}
+        <span className="align-middle font-mono text-xs font-normal tracking-widest text-accent">· live</span>
+      </h2>
+      <p className="mb-4 text-sm text-muted-foreground">
+        {isDemo
+          ? <>Press <b className="text-foreground">Sync now</b>. The database downloads the sheet, reads every row and shows what it found.</>
+          : <>Each connector is re-read every hour. <b className="text-foreground">Sync now</b> reads it straight away.</>}
+      </p>
+      {connectors.isLoading ? (
+        <LoadingNote label="loading connectors…" />
+      ) : connectors.error ? (
+        <ErrorNote message={connectors.error.message} />
+      ) : list.length === 0 ? (
+        <EmptyNote title="No connectors yet"
+          hint={canManage(role) ? "Add one above — “Use the sample sheet” gets you a working link in one click." : "Your role doesn't manage connectors."} />
+      ) : (
+        <div className="grid gap-4">
+          {list.map((c, i) => (
+            <ConnectorCard key={c.id} connector={c} entityName={names.get(c.entity_id)}
+              readOnly={isDemo} showcase={i === 0 && isShowcase(c)} />
+          ))}
+        </div>
+      )}
+    </section>
+  )
+
   return (
     <div className="relative">
       <PageIntro eyebrow="Connectors" title="Auto-ingest"
-        guide={[
-          ["see", <><b>Connect a sheet</b> — a Google Sheet or CSV link that the database re-reads every hour.</>],
-          ["see", <><b>Same checks</b> — new rows go through the same checks and approval as a manual upload.</>],
-          ["try", <>In the demo you can look, not connect. Your own sources need your own account.</>],
+        guide={isDemo ? [
+          ["try", <>Press <b>Sync now</b> on the shared spreadsheet below — the database fetches it and checks every row, live.</>],
+          ["see", <>Adding your own sheet needs your own account — real data never goes into the shared demo.</>],
+        ] : [
+          ["see", <><b>Connect a sheet once</b> — a Google Sheet or CSV link; the app re-reads it every hour.</>],
+          ["try", <>No sheet yet? <b>Use the sample sheet</b> in the form, save, then press <b>Sync now</b>.</>],
         ]}>
-        Point the pipeline at a spreadsheet — a Google Sheet or any public CSV link — and the database
-        reads it every hour. Or expose an HMAC-signed webhook. New rows flow through the same
-        validate → z-score → review path as a manual upload.
+        Connect a spreadsheet once and the app re-reads it every hour, importing new rows with the same checks
+        and approval as an upload.
       </PageIntro>
 
+      {/* In the demo the one thing to do is Sync now — so the shared sheet comes first. */}
+      {isDemo && listSection}
+
       {!canManage(role) ? (
-        <div className="rounded-2xl bg-card px-6 py-6 font-mono text-xs leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
+        <div className="mt-10 rounded-2xl bg-card px-6 py-6 text-sm leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
           Your role is read-only — connectors are managed by managers and admins.
-          The server enforces this regardless of the UI.
         </div>
       ) : (
-        <CreateConnector entities={entities ?? []} readOnly={isDemo} />
+        <div className={isDemo ? "mt-12" : undefined}>
+          {isDemo && <h2 className="mb-3 font-display text-2xl font-extrabold uppercase text-foreground">Add your own <span className="align-middle font-mono text-xs font-normal tracking-widest text-muted-foreground">· needs an account</span></h2>}
+          <CreateConnector entities={entities ?? []} readOnly={isDemo} />
+        </div>
       )}
 
-      <section className="mt-12">
-        <h2 className="mb-4 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          {isDemo ? "Connectors" : "Your connectors"} <span className="text-accent">· live</span>
-        </h2>
-        {connectors.isLoading ? (
-          <LoadingNote label="loading connectors…" />
-        ) : connectors.error ? (
-          <ErrorNote message={connectors.error.message} />
-        ) : list.length === 0 ? (
-          <EmptyNote title="No connectors yet"
-            hint={canManage(role) ? "Add one above — “Use the sample sheet” gets you a working link in one click." : "Your role doesn't manage connectors."} />
-        ) : (
-          <div className="grid gap-4">
-            {list.map((c, i) => (
-              <ConnectorCard key={c.id} connector={c} entityName={names.get(c.entity_id)}
-                readOnly={isDemo} showcase={i === 0 && isShowcase(c)} />
-            ))}
-          </div>
-        )}
-      </section>
+      {!isDemo && listSection}
 
       <HowItWorks />
     </div>
@@ -100,7 +116,13 @@ export function Connectors() {
 /** For visitors: how to hook up a real Google Sheet, and how it's built. */
 function HowItWorks() {
   return (
-    <section data-tour="connectors-how" className="mt-16 grid gap-4 @min-[700px]:grid-cols-2">
+    <details data-tour="connectors-how" className="group mt-14 rounded-2xl bg-card/50 ring-1 ring-border open:bg-card/70">
+      <summary className="cursor-pointer select-none list-none px-5 py-4 text-sm font-semibold text-foreground">
+        <span className="mr-2 inline-block transition group-open:rotate-90">›</span>
+        How to connect your own Google Sheet
+        <span className="ml-2 font-normal text-muted-foreground">— and how it works under the hood</span>
+      </summary>
+    <div className="grid gap-4 px-5 pb-5 @min-[700px]:grid-cols-2">
       <div className="rounded-xl border border-accent/20 bg-accent/[0.05] p-6 md:p-7">
         <div className="flex items-center gap-2">
           <FileSpreadsheet className="size-4 text-accent" />
@@ -152,7 +174,8 @@ function HowItWorks() {
           ))}
         </ul>
       </div>
-    </section>
+    </div>
+    </details>
   )
 }
 
@@ -252,7 +275,7 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
       {readOnly && (
         <p className="mt-4 text-sm text-muted-foreground">
           The shared demo can't add connectors — but you can press <span className="text-foreground">Sync now</span> on
-          the shared spreadsheet below and watch the database fetch and read it live.
+          the shared spreadsheet above and watch the database fetch and read it live.
         </p>
       )}
       {create.isError && (
@@ -378,7 +401,7 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
       {/* Actions */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {isUrl && c.status === "active" && (
-          <Button size="xs" className="font-mono text-[10px]" disabled={sync.isPending}
+          <Button size="sm" className="h-9 px-4 text-[13px] font-semibold" disabled={sync.isPending}
             data-tour={showcase ? "connectors-sync" : undefined}
             onClick={() => sync.mutate(c.id)}>
             <RefreshCw className={cn("size-3.5", sync.isPending && "animate-spin")} /> {sync.isPending ? "Fetching…" : "Sync now"}
