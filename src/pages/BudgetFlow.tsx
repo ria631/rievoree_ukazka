@@ -6,6 +6,9 @@ import { buildCashModel, cashBridge, type CashModel } from "@/lib/data/cashflow"
 import { lastClosed, mLabel, mLong } from "@/lib/data/period"
 import { ChartCard, CashPlanChart, Waterfall, eurShort } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, EntitySelect, FilterLabel, Segmented, TableCard, useEntityScope, eur } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { cashSpec } from "@/lib/excel/specs"
 import { SimpleSelect } from "@/components/ui/select"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
@@ -49,7 +52,8 @@ export function BudgetFlow() {
           ["see", <><b>Where the cash went</b> — from cash on 1 January, through money in (green) and out (red), to cash today.</>],
           ["try", <>Change the <b>year</b>, or pick one company at the top.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton disabled={!model} build={() => model ? cashSpec({ scope: scopeName(entityId, names), m: model }) : null} /></>}>
         The year's cash plan by category — tenant receipts in; running costs, tax, capex, debt service and
         dividends out — against what actually went through the bank.
         {last && <> Actuals to <span className="text-foreground">{mLong(last)}</span>, plan after.</>}

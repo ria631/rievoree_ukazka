@@ -7,6 +7,9 @@ import { runForecast, SCENARIOS, type Drivers } from "@/lib/data/forecast"
 import { lastClosed, mLabel, mLong } from "@/lib/data/period"
 import { ChartCard, ForecastChart, eurShort } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, EntitySelect, Segmented, TableCard, Chip, useEntityScope, eur, pct } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { forecastSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
 
@@ -60,7 +63,8 @@ export function Forecast() {
           ["see", <><b>Full-year outlook</b> — the year's totals, in € thousands.</>],
           ["try", <>Pick a <b>scenario</b> or move a driver — renewals, voids, indexation, costs — and it recalculates at once.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton disabled={!fc} build={() => fc ? forecastSpec({ scope: scopeName(entityId, names), fc, scenario: scenario[0].toUpperCase() + scenario.slice(1) }) : null} /></>}>
         Next year's income built lease by lease from the rent roll: contracts run to expiry with their indexation,
         expiries renew or re-let after a void, costs follow last year plus inflation. Move a driver — it re-forecasts instantly.
       </PageIntro>

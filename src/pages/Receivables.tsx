@@ -6,6 +6,10 @@ import { agingBy, arApKpis, byCounterparty, bucketOf, ledgerBalance, settlementS
 import { daysBetween, dLong, lastClosed, mLabel, monthEnd } from "@/lib/data/period"
 import { ChartCard, AgingStacked, SettlementBars, BUCKET_COLORS } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, EntitySelect, Segmented, TieOut, TableCard, Chip, useEntityScope, eur, pct } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { arApSpec } from "@/lib/excel/specs"
+import { byCounterparty as allParties } from "@/lib/data/receivables"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
 
@@ -46,7 +50,8 @@ export function Receivables() {
           ["see", <><b>Ties to the books</b> — the open invoices add up to the balance in the ledger, to the cent.</>],
           ["try", <>Switch between <b>Receivables · tenants</b> and <b>Payables · suppliers</b>.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton disabled={!asOf} build={() => asOf ? arApSpec({ scope: scopeName(entityId, names), asOf, ar: kind === "ar", open, aging, parties: allParties(open, asOf), names }) : null} /></>}>
         What tenants still owe us, what we owe our suppliers, and how late — bucketed by days past due.
         {asOf && <> Open items as at <span className="text-foreground">{dLong(asOf)}</span>.</>}
       </PageIntro>

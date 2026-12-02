@@ -7,6 +7,9 @@ import { DOC_TYPES, docLabel, trialBalance, volumeByMonth } from "@/lib/data/jou
 import { lastClosed, mk, mLabel, mLong, monthRange } from "@/lib/data/period"
 import { ChartCard, VolumeStacked, DOC_COLORS } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, EntitySelect, FilterLabel, TieOut, TableCard, Chip, useEntityScope, money, num } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { journalSpec } from "@/lib/excel/specs"
 import { SimpleSelect } from "@/components/ui/select"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
@@ -69,7 +72,8 @@ export function Journal() {
           ["see", <><b>Trial balance</b> — every account; total debits equal total credits, so the books balance.</>],
           ["try", <>Filter by <b>month</b> or <b>document type</b>.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton build={() => journalSpec({ scope: scopeName(entityId, names), periodLabel: period === "all" ? "All months" : mLong(mk(period)), tb, summary: inScope })} /></>}>
         Every posting, grouped by the document it came from — rent invoices, supplier bills, bank statement items,
         journal vouchers — and the proof the books hold: total debits equal total credits.
       </PageIntro>

@@ -7,6 +7,9 @@ import { buildPl, profitBridge, lineVariances, scopeMonths, scopeOptions, scopeL
 import { addMonths, lastClosed, monthRange } from "@/lib/data/period"
 import { Sparkline, COLORS, ChartCard, Waterfall, VarianceBars } from "@/components/charts/FinancialCharts"
 import { PageIntro, EntitySelect, FilterLabel, useEntityScope, money } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { plSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { SimpleSelect } from "@/components/ui/select"
 import { useTourControl } from "@/lib/tourBus"
@@ -51,7 +54,8 @@ export function Pl() {
           ["see", <><b>Biggest variances</b> — where the month came in furthest from the budget, above or below.</>],
           ["try", <>Pick <b>one company</b> at the top; the table below has every line against its budget.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton disabled={!last} build={() => last ? plSpec({ scope: scopeName(entityId, names), periodLabel: scopeLabel(scope, last), model, trend, hasBudget }) : null} /></>}>
         Revenue, the costs of running the buildings, and what is left: <span className="text-foreground">net operating
         income</span> — then depreciation and interest down to profit before tax. Every line against its budget.
       </PageIntro>

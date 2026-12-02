@@ -8,6 +8,9 @@ import { buildRentRoll, rollKpis, expiryProfile, tenantConcentration, type RollR
 import { dLong, lastClosed, monthEnd } from "@/lib/data/period"
 import { ChartCard, ExpiryBars, RankBars, COLORS } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, EntitySelect, Segmented, Chip, TableCard, useEntityScope, eur, num, pct } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { rentRollSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
 
@@ -55,7 +58,8 @@ export function RentRoll() {
           ["see", <><b>Tenant concentration</b> — how much of the rent depends on the biggest tenants.</>],
           ["try", <>Filter the <b>Units</b> table by status, or pick one company at the top.</>],
         ]}
-        actions={<EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />}>
+        actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
+          <ExportButton disabled={!asOf || !all.length} build={() => asOf ? rentRollSpec({ scope: scopeName(entityId, names), asOf, rows: all, k, expiry }) : null} /></>}>
         Every unit, its tenant, rent and lease dates — the contract base behind the rental income.
         {asOf && <> As at <span className="text-foreground">{dLong(asOf)}</span>.</>}
       </PageIntro>
