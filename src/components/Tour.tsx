@@ -556,7 +556,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
             <svg width="26" height="30" viewBox="0 0 26 30" className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
               <path d="M2 2 L2 24 L8 18.5 L12.5 28 L16.5 26 L12 16.8 L20 16.8 Z" fill="#fff" stroke="#0b0f0a" strokeWidth="1.6" strokeLinejoin="round" />
             </svg>
-            <span className="absolute left-5 top-6 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-widest text-accent-foreground shadow-soft">guide</span>
+            <span className="absolute left-5 top-6 whitespace-nowrap rounded-full bg-accent px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-widest text-accent-foreground shadow-soft">guide</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -572,11 +572,11 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
 
           {/* Header: chapter, chapter list, auto, close */}
           <div className="relative flex items-center gap-2 px-4 pt-3.5">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-accent">{cs.chapter}</span>
-            <span className="font-mono text-[10px] tabular-nums text-muted-foreground">{inChapter}/{chapterSteps.length}</span>
+            <span className="font-mono text-[11.5px] uppercase tracking-widest text-accent">{cs.chapter}</span>
+            <span className="font-mono text-[11.5px] tabular-nums text-muted-foreground">{inChapter}/{chapterSteps.length}</span>
             <div className="ml-auto flex items-center gap-1">
               <button onClick={() => setAuto((a) => !a)} title={auto ? "Stop auto-play" : "Auto-play the tour"} data-tour="tour-auto"
-                className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 font-mono text-[9px] uppercase tracking-widest transition",
+                className={cn("inline-flex items-center gap-1 rounded-full px-2 py-1 font-mono text-[10.5px] uppercase tracking-widest transition",
                   auto ? "bg-accent text-accent-foreground" : "text-muted-foreground ring-1 ring-border hover:text-foreground")}>
                 {auto ? <Pause className="size-3" /> : <Play className="size-3" />} auto
               </button>
@@ -596,20 +596,20 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3 pt-3"
             style={{ opacity: ready ? 1 : 0, transition: `opacity ${ready ? 320 : 160}ms ease` }}>
             <h3 className="text-[17px] font-semibold leading-snug tracking-tight">{cs.title}</h3>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{cs.body}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{cs.body}</p>
 
             {caption && (
-              <p className="mt-3 flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 font-mono text-[11px] text-accent">
+              <p className="mt-3 flex items-center gap-2 rounded-lg bg-accent/10 px-3 py-2 font-mono text-[12.5px] text-accent">
                 <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-accent" /> {caption}
               </p>
             )}
 
             {live.length > 0 && (
               <div className="mt-3 rounded-lg border border-border bg-background/50 px-3 py-2">
-                <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                <p className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">
                   <Radio className="size-3 text-accent" /> live on this page
                 </p>
-                <ul className="mt-1 space-y-0.5 font-mono text-[11px] tabular-nums text-foreground/90">
+                <ul className="mt-1 space-y-0.5 font-mono text-[12.5px] tabular-nums text-foreground/90">
                   {live.map((l) => <li key={l}>{l}</li>)}
                 </ul>
               </div>
@@ -619,7 +619,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {chapters.slice(1).map((c) => (
                   <button key={c} onClick={() => go(steps.findIndex((s) => s.chapter === c))}
-                    className="rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground ring-1 ring-border transition hover:text-accent hover:ring-accent/60">
+                    className="rounded-full px-2.5 py-1 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground ring-1 ring-border transition hover:text-accent hover:ring-accent/60">
                     {c}
                   </button>
                 ))}
@@ -628,16 +628,16 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
 
             {cs.money && (
               <div className="mt-3 border-l-2 border-accent/60 pl-3">
-                <p className="font-mono text-[9px] uppercase tracking-widest text-accent">What it tells you</p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-foreground/90">{cs.money}</p>
+                <p className="font-mono text-[10.5px] uppercase tracking-widest text-accent">What it tells you</p>
+                <p className="mt-0.5 text-[14px] leading-relaxed text-foreground/90">{cs.money}</p>
               </div>
             )}
             {cs.tech && (
               <div className="mt-3 rounded-lg bg-secondary/60 px-3 py-2">
-                <p className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                <p className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">
                   <Database className="size-3" /> {cs.chapter === "Welcome" ? "How to use the tour" : "Under the hood · how it's pulled & protected"}
                 </p>
-                <p className="mt-1 text-[12px] leading-relaxed text-foreground/80">{cs.tech}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-foreground/80">{cs.tech}</p>
               </div>
             )}
 
@@ -653,7 +653,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
           {/* Footer */}
           <div className="flex items-center gap-2 border-t border-border px-4 py-2.5">
             <button onClick={back} disabled={i === 0}
-              className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition hover:text-foreground disabled:opacity-40">← Back</button>
+              className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground transition hover:text-foreground disabled:opacity-40">← Back</button>
             <div className="ml-auto flex items-center gap-1.5">
               {cs.actions?.length ? (
                 <button onClick={() => setReplay((r) => r + 1)} disabled={phase !== "idle"} title="Show it again"
@@ -663,12 +663,12 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
               ) : null}
               {target && (
                 <button onClick={() => openCode({ kind: "target", target })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0b0f0a] px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-accent ring-1 ring-accent/70 transition hover:ring-accent">
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0b0f0a] px-3 py-2 font-mono text-[11.5px] font-bold uppercase tracking-widest text-accent ring-1 ring-accent/70 transition hover:ring-accent">
                   <Code2 className="size-3.5" /> Show the code
                 </button>
               )}
               <button onClick={next} data-tour="tour-next"
-                className="rounded-full bg-foreground px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-background transition hover:scale-[1.03]">
+                className="rounded-full bg-foreground px-4 py-2 font-mono text-[11.5px] font-bold uppercase tracking-widest text-background transition hover:scale-[1.03]">
                 {last ? "Done" : "Next →"}
               </button>
             </div>
@@ -684,7 +684,7 @@ function AutoBar({ remaining, total, paused, waiting }: { remaining: number; tot
   const frac = Math.max(0, Math.min(1, remaining / total))
   return (
     <div data-tour="tour-countdown" className="border-t border-border px-4 pb-2 pt-2">
-      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest">
+      <div className="flex items-center justify-between font-mono text-[11.5px] uppercase tracking-widest">
         <span className={cn("inline-flex items-center gap-1.5", paused ? "text-[#e3c35a]" : "text-accent")}>
           {paused ? <Pause className="size-3" /> : <Play className="size-3" />}
           {waiting ? "auto · watching the demo…" : paused ? "auto · paused while you read" : "auto · next step in"}
@@ -705,7 +705,7 @@ function ChapterMenu({ steps, chapters, current, onPick }: {
   const at = chapters.indexOf(current)
   return (
     <div className="absolute right-3 top-10 z-10 w-56 rounded-xl bg-card p-1.5 shadow-soft ring-1 ring-border">
-      <p className="px-2.5 pb-1 pt-1.5 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">Jump to</p>
+      <p className="px-2.5 pb-1 pt-1.5 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">Jump to</p>
       {chapters.map((c, k) => {
         const n = steps.filter((s) => s.chapter === c).length
         return (
@@ -716,7 +716,7 @@ function ChapterMenu({ steps, chapters, current, onPick }: {
               {k < at ? <Check className="size-3 text-accent" /> : <span className={cn("size-1.5 rounded-full", c === current ? "bg-accent" : "bg-border")} />}
             </span>
             <span className="flex-1">{c}</span>
-            <span className="font-mono text-[10px] text-muted-foreground">{n}</span>
+            <span className="font-mono text-[11.5px] text-muted-foreground">{n}</span>
           </button>
         )
       })}

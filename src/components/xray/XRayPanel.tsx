@@ -68,7 +68,7 @@ export function XRayPanel() {
         aria-expanded={open}
         data-tour="xray-button"
         className={cn(
-          "fixed bottom-4 right-4 z-[70] inline-flex h-12 items-center gap-2.5 rounded-full bg-paper pl-3 pr-[18px] font-mono text-[13px] font-bold uppercase tracking-[0.06em] text-ink",
+          "fixed bottom-4 right-4 z-[70] inline-flex h-12 items-center gap-2.5 rounded-full bg-paper pl-3 pr-[18px] font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-ink",
           "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] transition-[opacity,transform] hover:-translate-y-0.5 min-[900px]:bottom-[22px] min-[900px]:right-[22px]",
           open && "pointer-events-none opacity-0",
         )}
@@ -76,9 +76,9 @@ export function XRayPanel() {
         <BrandMark className="size-6 rounded-[5px]" />
         X-ray
         {events.length > 0 && (
-          <span className="rounded-full bg-ink px-1.5 py-px text-[11px] tabular-nums text-paper">{events.length}</span>
+          <span className="rounded-full bg-ink px-1.5 py-px text-[12.5px] tabular-nums text-paper">{events.length}</span>
         )}
-        <kbd className="rounded bg-ink/15 px-1.5 py-px text-[11px] max-sm:hidden">X</kbd>
+        <kbd className="rounded bg-ink/15 px-1.5 py-px text-[12.5px] max-sm:hidden">X</kbd>
       </button>
 
       <Sheet open={open} onOpenChange={setOpen} modal={false}>
@@ -91,7 +91,7 @@ export function XRayPanel() {
         >
           <div className="flex items-center gap-3 border-b border-border px-[18px] py-4">
             <SheetTitle className="font-display text-xl font-extrabold uppercase leading-none">X-ray</SheetTitle>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11.5px] text-signal">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[13px] text-signal">
               <span className="live-dot size-[7px] rounded-full bg-signal shadow-[0_0_8px_var(--signal)]" /> live
             </span>
             <SheetClose className="ml-auto grid size-9 place-items-center rounded-md text-muted-foreground transition hover:bg-secondary hover:text-foreground" aria-label="Close the X-ray panel">
@@ -114,7 +114,7 @@ export function XRayPanel() {
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "whitespace-nowrap px-2.5 py-[11px] font-mono text-[12.5px] transition-colors",
+                    "whitespace-nowrap px-2.5 py-[11px] font-mono text-[13.5px] transition-colors",
                     active ? "text-accent shadow-[inset_0_-2px_0_var(--accent)]" : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -128,7 +128,7 @@ export function XRayPanel() {
             const t = TABS.find((x) => x.id === tab)
             if (!t) return null
             return (
-              <p data-tour="xray-scope" className="shrink-0 border-b border-border bg-card/40 px-[18px] py-2 text-[12px] leading-snug text-muted-foreground">
+              <p data-tour="xray-scope" className="shrink-0 border-b border-border bg-card/40 px-[18px] py-2 text-[13px] leading-snug text-muted-foreground">
                 {t.follows
                   ? <><b className="font-semibold text-accent">Changes with the page</b> — now <b className="font-semibold text-foreground">{pageLabel}</b>: {t.hint}.</>
                   : <><b className="font-semibold text-foreground">Same on every page</b> — {t.hint}.</>}

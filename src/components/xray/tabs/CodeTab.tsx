@@ -67,28 +67,28 @@ export function CodeTab() {
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-mono text-xs text-foreground">{file.split("/").pop()}</p>
-          <p className="truncate font-mono text-[10px] text-muted-foreground">{file}</p>
+          <p className="truncate font-mono text-[11.5px] text-muted-foreground">{file}</p>
         </div>
         <button data-tour="code-fullscreen" onClick={() => openCode({ kind: "page" })}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-mono text-[11.5px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
           <Maximize2 className="size-3.5" /> Open in editor
         </button>
       </div>
 
-      <p className="px-4 pt-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+      <p className="px-4 pt-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
         Everything on this page, and the real files behind it. Click one — the
         full-screen editor opens with its exact lines highlighted.
       </p>
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3">
         {items.length === 0 && (
-          <p className="font-mono text-[11px] text-muted-foreground/70">reading the page…</p>
+          <p className="font-mono text-[12.5px] text-muted-foreground/70">reading the page…</p>
         )}
         {items.map(({ id, target }) => (
           <button key={id} onClick={() => openCode({ kind: "target", target })}
             className="group w-full rounded-xl px-3 py-2.5 text-left ring-1 ring-border transition hover:bg-white/[0.03] hover:ring-accent/60">
             <span className="flex items-center justify-between gap-2">
-              <span className="text-[13px] text-foreground">{target.title}</span>
+              <span className="text-[14px] text-foreground">{target.title}</span>
               <ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground transition group-hover:text-accent" />
             </span>
             <span className="mt-1.5 flex flex-wrap gap-1">
@@ -96,7 +96,7 @@ export function CodeTab() {
                 const sql = r.file.endsWith(".sql")
                 const Icon = sql ? Database : FileCode2
                 return (
-                  <span key={k} className="inline-flex items-center gap-1 rounded-md bg-[#1e1e1e] px-1.5 py-0.5 font-mono text-[10px] text-white/75 ring-1 ring-white/10">
+                  <span key={k} className="inline-flex items-center gap-1 rounded-md bg-[#1e1e1e] px-1.5 py-0.5 font-mono text-[11.5px] text-white/75 ring-1 ring-white/10">
                     <Icon className={sql ? "size-3 text-[#4fc1ff]" : "size-3 text-[#519aba]"} />
                     {r.file.split("/").pop()}
                     <span className="text-white/35">· {r.label}</span>
@@ -110,7 +110,7 @@ export function CodeTab() {
 
       <div className="border-t border-border px-4 py-3">
         <button onClick={() => { setOpen(false); setInspecting(true) }}
-          className="inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground transition hover:text-accent">
+          className="inline-flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground transition hover:text-accent">
           <MousePointerClick className="size-3.5" /> Or point at it: X-ray code → click any chart on the page
         </button>
       </div>

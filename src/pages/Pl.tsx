@@ -82,7 +82,7 @@ export function Pl() {
 
           <div data-tour="pl-table" className="overflow-x-auto rounded-xl bg-card shadow-soft ring-1 ring-border">
             <div className="min-w-[720px]">
-              <div className={cn(ROW, "border-b border-border py-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground")}>
+              <div className={cn(ROW, "border-b border-border py-3 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground")}>
                 <span>Line · {scopeLabel(scope, last)}</span>
                 <span className="text-center">12-mo trend</span>
                 <span className="text-right">Actual</span>
@@ -97,7 +97,7 @@ export function Pl() {
                   return (
                     <button key={r.id} data-tour="pl-section" onClick={() => toggle(r.id)}
                       className={cn(ROW, "w-full border-t border-border/60 py-2.5 text-left transition-colors hover:bg-secondary first:border-t-0")}>
-                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground/80">
+                      <span className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold uppercase tracking-wider text-foreground/80">
                         <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} /> {r.label}
                       </span>
                     </button>

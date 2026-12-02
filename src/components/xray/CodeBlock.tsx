@@ -17,12 +17,12 @@ export function CodeBlock({ code, lang, file, onExpand }: { code: string; lang: 
 
   return (
     <div className="overflow-hidden rounded-lg bg-[#1e1e1e] font-mono text-[#d4d4d4] ring-1 ring-white/10">
-      <div className="flex items-center bg-[#252526] text-[11px]">
+      <div className="flex items-center bg-[#252526] text-[12.5px]">
         <span className="flex min-w-0 items-center gap-1.5 border-r border-black/30 bg-[#1e1e1e] px-3 py-1.5 text-white/85">
           <Code2 className="size-3 shrink-0 text-accent" /> <span className="truncate">{file}</span>
         </span>
         {onExpand && (
-          <button onClick={onExpand} className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 text-[10px] uppercase tracking-widest text-accent transition hover:text-white">
+          <button onClick={onExpand} className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 text-[11.5px] uppercase tracking-widest text-accent transition hover:text-white">
             <Maximize2 className="size-3" /> open file
           </button>
         )}
@@ -31,7 +31,7 @@ export function CodeBlock({ code, lang, file, onExpand }: { code: string; lang: 
         {html != null
           // Safe: Shiki's escaped output of our own source text.
           ? <div dangerouslySetInnerHTML={{ __html: html }} />
-          : <pre className="px-4 py-3 text-[11.5px] leading-[1.6] text-white/70">{code}</pre>}
+          : <pre className="px-4 py-3 text-[13px] leading-[1.6] text-white/70">{code}</pre>}
       </div>
     </div>
   )

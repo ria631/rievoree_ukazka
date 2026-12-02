@@ -142,13 +142,13 @@ function HowItWorks() {
               that month's previous version from this sheet — nothing is counted twice.</>,
           ].map((t, i) => (
             <li key={i} className="flex gap-3">
-              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent/15 font-mono text-[10px] font-bold text-accent">{i + 1}</span>
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-accent/15 font-mono text-[11.5px] font-bold text-accent">{i + 1}</span>
               <span>{t}</span>
             </li>
           ))}
         </ol>
         <a href="/samples/facility-costs-sheet.csv" download
-          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-background/60 px-3 py-2 font-mono text-[11px] text-foreground ring-1 ring-border transition hover:ring-accent/40">
+          className="mt-5 inline-flex items-center gap-2 rounded-lg bg-background/60 px-3 py-2 font-mono text-[12.5px] text-foreground ring-1 ring-border transition hover:ring-accent/40">
           <Download className="size-3.5 text-accent" /> Sample sheet (CSV) — import it into Google Sheets to start
         </a>
       </div>
@@ -219,7 +219,7 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
         <Cable className="size-4 text-accent" />
         <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Add a connector</h2>
         {readOnly && (
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground ring-1 ring-border">
             <Lock className="size-3" /> shared demo · read-only
           </span>
         )}
@@ -227,19 +227,19 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
 
       <form onSubmit={submit} className="mt-5 grid gap-4 @min-[600px]:grid-cols-4 md:items-end">
         <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Entity</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Entity</Label>
           <SimpleSelect size="default" className="w-full" aria-label="Entity" placeholder="select…"
             value={entityId} onValueChange={setEntityId}
             options={entities.map((e) => ({ value: e.id, label: e.name }))} />
         </div>
         <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Type</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Type</Label>
           <SimpleSelect size="default" className="w-full" aria-label="Connector type"
             value={kind} onValueChange={(v) => setKind(v as ConnectorKind)}
             options={[{ value: "url", label: "Spreadsheet link" }, { value: "webhook", label: "HMAC webhook" }]} />
         </div>
         <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Name</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Name</Label>
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Monthly costs sheet" className={cn(inputClass, "w-full")} />
         </div>
         {readOnly ? (
@@ -256,16 +256,16 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
         {kind === "url" && (
           <div className="space-y-1.5 md:col-span-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <Label className="font-mono text-[10px] uppercase tracking-widest">Link to the sheet</Label>
+              <Label className="font-mono text-[11.5px] uppercase tracking-widest">Link to the sheet</Label>
               <button type="button" onClick={fillSample}
-                className="font-mono text-[10px] uppercase tracking-widest text-accent underline-offset-4 hover:underline">
+                className="font-mono text-[11.5px] uppercase tracking-widest text-accent underline-offset-4 hover:underline">
                 Use the sample sheet
               </button>
             </div>
             <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" spellCheck={false}
               placeholder="https://docs.google.com/spreadsheets/d/…  — or any public https link to a .csv"
               className={cn(inputClass, "w-full")} />
-            <p className="font-mono text-[11px] text-muted-foreground">
+            <p className="font-mono text-[12.5px] text-muted-foreground">
               Google Sheet shared as “anyone with the link”, a sheet published to the web as CSV, Dropbox / OneDrive share link, or any public CSV.
             </p>
           </div>
@@ -300,7 +300,7 @@ function SecretReveal({ connectorId, secret, onDone }: { connectorId: string; se
   const url = webhookUrl(connectorId)
   return (
     <div className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.06] p-4">
-      <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-accent">
+      <p className="flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-widest text-accent">
         <KeyRound className="size-3.5" /> Signing secret — shown only once
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -309,10 +309,10 @@ function SecretReveal({ connectorId, secret, onDone }: { connectorId: string; se
       <CopyRow label="Secret" value={secret} mono />
       <CopyRow label="Endpoint" value={url} mono />
       <details className="mt-3">
-        <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Example (curl)</summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground/80">{curlExample(url, secret)}</pre>
+        <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Example (curl)</summary>
+        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{curlExample(url, secret)}</pre>
       </details>
-      <Button size="xs" variant="ghost" className="mt-3 font-mono text-[10px] uppercase tracking-wider" onClick={onDone}>Done</Button>
+      <Button size="xs" variant="ghost" className="mt-3 font-mono text-[11.5px] uppercase tracking-wider" onClick={onDone}>Done</Button>
     </div>
   )
 }
@@ -374,13 +374,13 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
               )}
             </div>
           )}
-          <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">
+          <p className="mt-0.5 font-mono text-[12.5px] text-muted-foreground">
             {KIND_LABEL[c.kind] ?? c.kind} · {entityName ?? c.entity_id.slice(0, 8)}
             {isUrl && c.status === "active" && !showcase && <> · syncs hourly</>}
             {c.last_sync_at && <> · last sync {new Date(c.last_sync_at).toLocaleString()}</>}
           </p>
         </div>
-        <Badge className={cn("rounded-full font-mono text-[10px] uppercase tracking-wider", STATUS_TONE[c.status])}>
+        <Badge className={cn("rounded-full font-mono text-[11.5px] uppercase tracking-wider", STATUS_TONE[c.status])}>
           {STATUS_LABEL[c.status] ?? c.status}
         </Badge>
       </div>
@@ -389,45 +389,45 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
         <div className="mt-3 flex min-w-0 items-center gap-2 rounded-lg bg-background/50 px-3 py-2 ring-1 ring-border">
           <Link2 className="size-3.5 shrink-0 text-muted-foreground" />
           <a href={link} target="_blank" rel="noreferrer noopener"
-            className="min-w-0 flex-1 truncate font-mono text-[11px] text-foreground/80 hover:text-accent">{link}</a>
+            className="min-w-0 flex-1 truncate font-mono text-[12.5px] text-foreground/80 hover:text-accent">{link}</a>
           <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
         </div>
       )}
 
       {c.last_error && (
-        <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 font-mono text-[11px] text-destructive">{c.last_error}</p>
+        <p className="mt-3 rounded-lg bg-destructive/10 px-3 py-2 font-mono text-[12.5px] text-destructive">{c.last_error}</p>
       )}
 
       {/* Actions */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {isUrl && c.status === "active" && (
-          <Button size="sm" className="h-9 px-4 text-[13px] font-semibold" disabled={sync.isPending}
+          <Button size="sm" className="h-9 px-4 text-[14px] font-semibold" disabled={sync.isPending}
             data-tour={showcase ? "connectors-sync" : undefined}
             onClick={() => sync.mutate(c.id)}>
             <RefreshCw className={cn("size-3.5", sync.isPending && "animate-spin")} /> {sync.isPending ? "Fetching…" : "Sync now"}
           </Button>
         )}
         {c.kind === "webhook" && (
-          <Button size="xs" variant="secondary" className="font-mono text-[10px]" onClick={() => setShowWebhook((v) => !v)}>
+          <Button size="xs" variant="secondary" className="font-mono text-[11.5px]" onClick={() => setShowWebhook((v) => !v)}>
             <Link2 className="size-3.5" /> {showWebhook ? "Hide endpoint" : "Show endpoint"}
           </Button>
         )}
         {writable && !retired && (c.status === "active" || c.status === "paused") && (
-          <Button size="xs" variant="ghost" className="font-mono text-[10px]"
+          <Button size="xs" variant="ghost" className="font-mono text-[11.5px]"
             disabled={setStatus.isPending}
             onClick={() => setStatus.mutate({ id: c.id, status: c.status === "active" ? "paused" : "active" })}>
             {c.status === "active" ? <><Pause className="size-3.5" /> Pause</> : <><Play className="size-3.5" /> Resume</>}
           </Button>
         )}
         {writable && c.kind === "webhook" && (
-          <Button size="xs" variant="ghost" className="font-mono text-[10px]" disabled={rotate.isPending}
+          <Button size="xs" variant="ghost" className="font-mono text-[11.5px]" disabled={rotate.isPending}
             onClick={() => rotate.mutate(c.id, { onSuccess: (s) => setRotated(s) })}>
             <KeyRound className="size-3.5" /> Rotate secret
           </Button>
         )}
         {writable && (confirmDel ? (
           <button onClick={() => { remove.mutate(c.id); setConfirmDel(false) }}
-            className="ml-auto rounded-md bg-destructive/15 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-destructive">
+            className="ml-auto rounded-md bg-destructive/15 px-2.5 py-1.5 font-mono text-[11.5px] uppercase tracking-wider text-destructive">
             Confirm delete
           </button>
         ) : (
@@ -444,7 +444,7 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
       {showWebhook && c.kind === "webhook" && (
         <div className="mt-3 rounded-xl border border-border bg-background/40 p-4">
           <CopyRow label="Endpoint" value={webhookUrl(c.id)} mono />
-          <p className="mt-2 font-mono text-[11px] text-muted-foreground">
+          <p className="mt-2 font-mono text-[12.5px] text-muted-foreground">
             POST a CSV body signed with HMAC-SHA256 (header <code className="rounded bg-secondary px-1">x-signature: sha256=…</code>).
             The signing secret is shown only when created or rotated.
           </p>
@@ -452,11 +452,11 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
       )}
       {rotated && (
         <div className="mt-3 rounded-xl border border-accent/30 bg-accent/[0.06] p-4">
-          <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-accent">
+          <p className="flex items-center gap-2 font-mono text-[11.5px] uppercase tracking-widest text-accent">
             <KeyRound className="size-3.5" /> New secret — shown only once
           </p>
           <CopyRow label="Secret" value={rotated} mono />
-          <Button size="xs" variant="ghost" className="mt-2 font-mono text-[10px]" onClick={() => setRotated(null)}>Done</Button>
+          <Button size="xs" variant="ghost" className="mt-2 font-mono text-[11.5px]" onClick={() => setRotated(null)}>Done</Button>
         </div>
       )}
     </div>
@@ -492,7 +492,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
 
   return (
     <div className="mt-4 rounded-xl border border-border bg-background/40 p-4">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[10px] uppercase tracking-widest">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11.5px] uppercase tracking-widest">
         {stages.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2">
             {i > 0 && <ArrowRight className="size-3 text-muted-foreground/60" />}
@@ -511,7 +511,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
       </ol>
 
       {failed && (
-        <p className="mt-3 flex items-start gap-2 font-mono text-[11px] text-destructive">
+        <p className="mt-3 flex items-start gap-2 font-mono text-[12.5px] text-destructive">
           <AlertTriangle className="mt-px size-3.5 shrink-0" /> {error ?? result?.message}
         </p>
       )}
@@ -525,7 +525,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
             {result.status === "unchanged" && <>No change since the last sync{result.message ? ` (${result.message})` : ""} — nothing imported twice.</>}
           </p>
           {(result.batches?.length ?? 0) > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-1.5 font-mono text-[11px]">
+            <ul className="mt-3 flex flex-wrap gap-1.5 font-mono text-[12.5px]">
               {result.batches!.map((b) => (
                 <li key={b.period} title={b.message}
                   className={cn("rounded-md px-2 py-1 ring-1",
@@ -539,7 +539,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
             </ul>
           )}
           {result.rows != null && (
-            <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">
+            <div className="mt-3 flex flex-wrap gap-2 font-mono text-[12.5px]">
               <span className="rounded-md bg-secondary px-2 py-1">debit {money.format(result.debit ?? 0)}</span>
               <span className="rounded-md bg-secondary px-2 py-1">credit {money.format(result.credit ?? 0)}</span>
               <span className={cn("rounded-md px-2 py-1", balanced ? "bg-accent/10 text-accent" : "bg-destructive/10 text-destructive")}>
@@ -557,9 +557,9 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
           )}
           {(result.sample?.length ?? 0) > 0 && (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[34rem] whitespace-nowrap font-mono text-[11px]">
+              <table className="w-full min-w-[34rem] whitespace-nowrap font-mono text-[12.5px]">
                 <thead>
-                  <tr className="text-left text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <tr className="text-left text-[11.5px] uppercase tracking-widest text-muted-foreground">
                     <th className="py-1.5 pr-3 font-normal">Date</th>
                     <th className="py-1.5 pr-3 font-normal">Account</th>
                     <th className="py-1.5 pr-3 font-normal">Description</th>
@@ -580,7 +580,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
                 </tbody>
               </table>
               {(result.rows ?? 0) > (result.sample?.length ?? 0) && (
-                <p className="mt-1.5 font-mono text-[10px] text-muted-foreground">first {result.sample!.length} of {result.rows} rows</p>
+                <p className="mt-1.5 font-mono text-[11.5px] text-muted-foreground">first {result.sample!.length} of {result.rows} rows</p>
               )}
             </div>
           )}
@@ -597,7 +597,7 @@ function CopyRow({ label, value, mono }: { label: string; value: string; mono?: 
   }
   return (
     <div className="mt-2 flex items-center gap-2">
-      <span className="w-16 shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="w-16 shrink-0 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">{label}</span>
       <code className={cn("min-w-0 flex-1 truncate rounded-md bg-background px-2 py-1.5 text-xs", mono && "font-mono")}>{value}</code>
       <button onClick={copy} aria-label={`Copy ${label}`} className="rounded-md p-1.5 text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground">
         {copied ? <Check className="size-3.5 text-accent" /> : <Copy className="size-3.5" />}

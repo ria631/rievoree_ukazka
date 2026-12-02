@@ -114,7 +114,7 @@ function FilterChip({
     <button
       onClick={onClick}
       className={cn(
-        "border px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors",
+        "border px-2 py-0.5 font-mono text-[11.5px] uppercase tracking-wider transition-colors",
         active
           ? "border-accent bg-accent text-accent-foreground"
           : "border-border text-muted-foreground hover:text-foreground",
@@ -158,7 +158,7 @@ function CallRow({
       </button>
 
       {open && (
-        <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 border-t border-border bg-secondary/40 px-2 py-2 text-[11px] text-muted-foreground">
+        <dl className="grid grid-cols-[5rem_1fr] gap-x-3 gap-y-1 border-t border-border bg-secondary/40 px-2 py-2 text-[12.5px] text-muted-foreground">
           <Detail term="kind" value={e.kind} />
           <Detail term="method" value={e.method} />
           <Detail term="status" value={e.status === -1 ? "network error" : String(e.status)} />
@@ -200,7 +200,7 @@ function Sparkline({ events }: { events: XRayEvent[] }) {
           />
         ))}
       </div>
-      <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground tabular-nums">
+      <span className="shrink-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground tabular-nums">
         peak {slowest}ms
       </span>
     </div>

@@ -112,8 +112,8 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
   }
   const cols = "grid grid-cols-[minmax(150px,1.5fr)_repeat(12,minmax(42px,1fr))_minmax(58px,1fr)_minmax(58px,1fr)] items-center gap-x-1.5 px-5"
   const row = (label: string, a: (number | null)[], p: number[], ytdA: number, fy: number, strong = false) => (
-    <div key={label} className={cn(cols, "py-1.5 font-mono text-[11.5px] tabular-nums", strong ? "border-t border-border bg-secondary/40 font-semibold" : "hover:bg-secondary/40")}>
-      <span className={cn("truncate font-sans text-[13px]", strong ? "text-foreground" : "text-foreground/85")}>{label}</span>
+    <div key={label} className={cn(cols, "py-1.5 font-mono text-[13px] tabular-nums", strong ? "border-t border-border bg-secondary/40 font-semibold" : "hover:bg-secondary/40")}>
+      <span className={cn("truncate font-sans text-[14px]", strong ? "text-foreground" : "text-foreground/85")}>{label}</span>
       {m.months.map((_, i) => <span key={i} className="text-right">{cell(a[i], p[i], i, (v) => v >= 0)}</span>)}
       <span className="text-right">{view === "values" ? k0(ytdA) : <span className={ytdA - p.reduce((s, v, i) => s + (m.closed[i] ? v : 0), 0) >= 0 ? "text-accent" : "text-destructive"}>{k0(ytdA - p.reduce((s, v, i) => s + (m.closed[i] ? v : 0), 0))}</span>}</span>
       <span className="text-right text-muted-foreground">{k0(fy)}</span>
@@ -123,7 +123,7 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
   return (
     <div className="overflow-x-auto">
       <div className="min-w-[940px] pb-2">
-        <div className={cn(cols, "border-b border-border py-2.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground")}>
+        <div className={cn(cols, "border-b border-border py-2.5 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground")}>
           <span>€ thousands</span>
           {m.months.map((mo, i) => <span key={mo} className={cn("text-right", m.closed[i] ? "text-foreground/80" : "text-muted-foreground/60")}>{mLabel(mo).slice(0, 3)}</span>)}
           <span className="text-right">{view === "values" ? "YTD" : "Var YTD"}</span>
@@ -135,8 +135,8 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
         {outflows.map((l) => row(l.label, l.actual, l.plan, l.ytdActual, l.fyPlan))}
         {row("Net cash flow", m.netActual, m.netPlan, m.ytdActual, m.fyPlan, true)}
         {view === "values" && (
-          <div className={cn(cols, "border-t border-border py-2 font-mono text-[11.5px] font-semibold tabular-nums")}>
-            <span className="font-sans text-[13px] text-foreground">Closing cash</span>
+          <div className={cn(cols, "border-t border-border py-2 font-mono text-[13px] font-semibold tabular-nums")}>
+            <span className="font-sans text-[14px] text-foreground">Closing cash</span>
             {m.months.map((_, i) => (
               <span key={i} className={cn("text-right", !m.closed[i] && "italic text-muted-foreground/70")}>{k0(m.closingOutlook[i])}</span>
             ))}
@@ -150,5 +150,5 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
 }
 
 function Group({ title }: { title: string }) {
-  return <div className="px-5 pb-1 pt-3 font-mono text-[10px] uppercase tracking-widest text-accent/80">{title}</div>
+  return <div className="px-5 pb-1 pt-3 font-mono text-[11.5px] uppercase tracking-widest text-accent/80">{title}</div>
 }

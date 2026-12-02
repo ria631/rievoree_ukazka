@@ -46,7 +46,7 @@ export function Account() {
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4 text-accent" />
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your role</h2>
-          <span className="ml-auto rounded-full bg-secondary px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-foreground ring-1 ring-border">
+          <span className="ml-auto rounded-full bg-secondary px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest text-foreground ring-1 ring-border">
             {role ?? "—"}
           </span>
         </div>
@@ -160,7 +160,7 @@ function TwoFactor() {
         <Smartphone className="size-4 text-accent" />
         <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Two-factor authentication</h2>
         <span className={cn(
-          "ml-auto rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-widest ring-1",
+          "ml-auto rounded-full px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest ring-1",
           status === "on" ? "bg-signal/15 text-signal ring-signal/30" : "bg-secondary text-muted-foreground ring-border",
         )}>
           {status === "loading" ? "…" : status === "on" ? "On" : "Off"}
@@ -229,11 +229,11 @@ function ChangePassword() {
       </p>
       <form onSubmit={submit} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">New password</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New password</span>
           <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="min 6 characters" className={pwInputClass} />
         </label>
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Confirm</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Confirm</span>
           <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="repeat" className={pwInputClass} />
         </label>
         <button type="submit" disabled={busy || !password}

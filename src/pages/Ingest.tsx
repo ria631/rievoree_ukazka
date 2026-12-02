@@ -297,12 +297,12 @@ export function Ingest() {
             <Table className="min-w-[640px]">
               <TableHeader className="bg-secondary/50">
                 <TableRow>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">File</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Company</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Month</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Result</TableHead>
-                  <TableHead className="text-right font-mono text-[10px] uppercase tracking-wider">Action</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">File</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Company</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Month</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Status</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Result</TableHead>
+                  <TableHead className="text-right font-mono text-[11.5px] uppercase tracking-wider">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -312,18 +312,18 @@ export function Ingest() {
                     <TableCell className="font-mono text-xs">{names.get(b.entity_id) ?? b.entity_id.slice(0, 8)}</TableCell>
                     <TableCell className="font-mono text-xs tabular-nums">{b.period.slice(0, 7)}</TableCell>
                     <TableCell>
-                      <Badge className={cn("rounded-full font-mono text-[10px] uppercase tracking-wider", statusTone(b.status))} title={b.status}>
+                      <Badge className={cn("rounded-full font-mono text-[11.5px] uppercase tracking-wider", statusTone(b.status))} title={b.status}>
                         {statusLabel(b.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="font-mono text-[11px] text-muted-foreground">
+                    <TableCell className="font-mono text-[12.5px] text-muted-foreground">
                       {summarizeStats(b.stats)}
                     </TableCell>
                     <TableCell className="text-right">
                       {b.status === "awaiting_review" && canManage(role) && (
                         <Button
                           size="xs"
-                          className="font-mono text-[10px]"
+                          className="font-mono text-[11.5px]"
                           disabled={approve.isPending}
                           onClick={(e) => { e.stopPropagation(); approve.mutate(b.id) }}
                         >
@@ -423,24 +423,24 @@ function UploadGuide() {
           ))}
           <li className="pt-1 text-sm text-muted-foreground">Different column names are fine — you can match them after choosing the file.</li>
         </ul>
-        <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
+        <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
       </div>
     </details>
   )
 }
 
-/** One numbered step of the upload form. */
+/** One numbered step of the upload form: the number and the title on one line, the content under the title. */
 function Step({ n, title, done, children }: { n: number; title: string; done?: boolean; children: React.ReactNode }) {
   return (
-    <li className="grid grid-cols-[36px_minmax(0,1fr)] gap-x-4">
-      <span className={cn("grid size-9 place-items-center rounded-full text-sm font-bold ring-1",
-        done ? "bg-accent text-accent-foreground ring-accent" : "bg-secondary text-foreground ring-border")}>
-        {done ? <Check className="size-4" strokeWidth={3} /> : n}
-      </span>
-      <div className="min-w-0">
-        <h3 className="mb-3 pt-1.5 text-[17px] font-semibold text-foreground">{title}</h3>
-        {children}
+    <li>
+      <div className="flex items-center gap-4">
+        <span className={cn("grid size-9 flex-none place-items-center rounded-full text-[15px] font-bold ring-1",
+          done ? "bg-accent text-accent-foreground ring-accent" : "bg-secondary text-foreground ring-border")}>
+          {done ? <Check className="size-4" strokeWidth={3} /> : n}
+        </span>
+        <h3 className="text-lg font-semibold leading-tight text-foreground">{title}</h3>
       </div>
+      <div className="mt-3 min-w-0 sm:pl-[52px]">{children}</div>
     </li>
   )
 }

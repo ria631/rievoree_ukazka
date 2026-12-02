@@ -110,12 +110,12 @@ function UserAdmin() {
             <Table className="min-w-[760px]">
               <TableHeader className="bg-secondary/50">
                 <TableRow>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">User</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Role</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Entities</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">MFA</TableHead>
-                  <TableHead className="font-mono text-[10px] uppercase tracking-wider">Status</TableHead>
-                  <TableHead className="text-right font-mono text-[10px] uppercase tracking-wider">Actions</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">User</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Role</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Entities</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">MFA</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Status</TableHead>
+                  <TableHead className="text-right font-mono text-[11.5px] uppercase tracking-wider">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -183,15 +183,15 @@ function InvitePanel({ isSuper }: { isSuper: boolean }) {
       </p>
       <form onSubmit={submit} className="mt-5 grid gap-4 @min-[600px]:grid-cols-5 md:items-end">
         <div className="space-y-1.5 md:col-span-2">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Email</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Email</Label>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="person@example.com" className={cn(inputClass, "w-full")} />
         </div>
         <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Full name</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Full name</Label>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="optional" className={cn(inputClass, "w-full")} />
         </div>
         <div className="space-y-1.5">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">Role</Label>
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Role</Label>
           <SimpleSelect size="default" className="w-full" aria-label="Role"
             value={role} onValueChange={(v) => setRole(v as AppRole)} options={roleOptions} />
         </div>
@@ -199,7 +199,7 @@ function InvitePanel({ isSuper }: { isSuper: boolean }) {
           <UserPlus className="size-4" /> {invite.isPending ? "Inviting…" : "Invite"}
         </Button>
         <div className="space-y-1.5 md:col-span-2">
-          <Label className="font-mono text-[10px] uppercase tracking-widest">
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">
             {isSuper ? "Add to entity (optional)" : "Your company / entity"}
           </Label>
           <SimpleSelect size="default" className="w-full" aria-label="Entity" placeholder={isSuper ? "none" : "select…"}
@@ -241,7 +241,7 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
       <TableRow className={cn(!m.is_active && "opacity-50")}>
         <TableCell>
           <div className="font-medium">{m.full_name ?? m.email.split("@")[0]}</div>
-          <div className="font-mono text-[11px] text-muted-foreground">{m.email}{m.is_self && " · you"}</div>
+          <div className="font-mono text-[12.5px] text-muted-foreground">{m.email}{m.is_self && " · you"}</div>
         </TableCell>
         <TableCell>
           {canEditRole ? (
@@ -249,19 +249,19 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
               value={m.role} onValueChange={(v) => setRole.mutate({ userId: m.id, role: v as AppRole })}
               options={roleOptions} />
           ) : (
-            <Badge className="rounded-full font-mono text-[10px] uppercase tracking-wider">{m.role}</Badge>
+            <Badge className="rounded-full font-mono text-[11.5px] uppercase tracking-wider">{m.role}</Badge>
           )}
         </TableCell>
-        <TableCell className="max-w-[18rem] whitespace-normal font-mono text-[11px] leading-snug text-muted-foreground">
+        <TableCell className="max-w-[18rem] whitespace-normal font-mono text-[12.5px] leading-snug text-muted-foreground">
           {m.entities.length ? m.entities.map((e) => e.name.replace(/ s\.r\.o\.$/, "")).join(", ") : "—"}
         </TableCell>
         <TableCell>
           {m.mfa_verified
-            ? <Badge className="rounded-full bg-signal font-mono text-[10px] uppercase tracking-wider text-signal-foreground">On</Badge>
-            : <span className="font-mono text-[11px] text-muted-foreground">off</span>}
+            ? <Badge className="rounded-full bg-signal font-mono text-[11.5px] uppercase tracking-wider text-signal-foreground">On</Badge>
+            : <span className="font-mono text-[12.5px] text-muted-foreground">off</span>}
         </TableCell>
         <TableCell>
-          <span className={cn("font-mono text-[11px]", m.is_active ? "text-accent" : "text-destructive")}>
+          <span className={cn("font-mono text-[12.5px]", m.is_active ? "text-accent" : "text-destructive")}>
             {m.is_active ? "active" : "disabled"}
           </span>
         </TableCell>
@@ -269,18 +269,18 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
           <div className="flex flex-wrap items-center justify-end gap-1.5">
             {m.can_manage && (
               <>
-                <Button size="xs" variant="ghost" className="font-mono text-[10px]" disabled={resetPw.isPending}
+                <Button size="xs" variant="ghost" className="font-mono text-[11.5px]" disabled={resetPw.isPending}
                   onClick={() => resetPw.mutate(m.id)}>
                   <KeyRound className="size-3.5" /> Password
                 </Button>
-                <Button size="xs" variant="ghost" className="font-mono text-[10px]" disabled={resetMfa.isPending || !m.mfa_verified}
+                <Button size="xs" variant="ghost" className="font-mono text-[11.5px]" disabled={resetMfa.isPending || !m.mfa_verified}
                   onClick={() => resetMfa.mutate(m.id)}
                   title={m.mfa_verified
                     ? "Reset MFA — removes the user's authenticator so they can re-enrol"
                     : "This user has no MFA to reset. Turning MFA on can only be done by the user themselves (Account → Two-factor)."}>
                   <Smartphone className="size-3.5" /> Reset MFA
                 </Button>
-                <Button size="xs" variant="ghost" className={cn("font-mono text-[10px]", m.is_active && "text-destructive")}
+                <Button size="xs" variant="ghost" className={cn("font-mono text-[11.5px]", m.is_active && "text-destructive")}
                   disabled={setActive.isPending}
                   onClick={() => setActive.mutate({ userId: m.id, active: !m.is_active })}>
                   <Power className="size-3.5" /> {m.is_active ? "Disable" : "Enable"}
@@ -292,11 +292,11 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
                         value={confirmRemove} onValueChange={setConfirmRemove}
                         options={removableEntities.map((e) => ({ value: e.id, label: e.name }))} />
                       <button onClick={() => { removeMember.mutate({ entityId: confirmRemove, userId: m.id }); setConfirmRemove(null) }}
-                        className="rounded-md bg-destructive/15 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-destructive">Remove</button>
+                        className="rounded-md bg-destructive/15 px-2 py-1 font-mono text-[11.5px] uppercase tracking-wider text-destructive">Remove</button>
                       <button onClick={() => setConfirmRemove(null)} className="rounded-md p-1 text-muted-foreground hover:bg-foreground/[0.05]"><X className="size-3.5" /></button>
                     </span>
                   ) : (
-                    <Button size="xs" variant="ghost" className="font-mono text-[10px] text-destructive"
+                    <Button size="xs" variant="ghost" className="font-mono text-[11.5px] text-destructive"
                       onClick={() => setConfirmRemove(removableEntities[0].id)}>
                       <Trash2 className="size-3.5" /> Remove
                     </Button>
@@ -311,9 +311,9 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
       {(resetPw.isSuccess || resetMfa.isSuccess || notice.length > 0) && (
         <TableRow>
           <TableCell colSpan={6} className="bg-secondary/30">
-            {resetPw.isSuccess && <p className="font-mono text-[11px] text-accent">✓ Recovery email sent to {m.email}.</p>}
-            {resetMfa.isSuccess && <p className="font-mono text-[11px] text-accent">✓ MFA reset — {resetMfa.data} factor(s) removed.</p>}
-            {notice.map((msg, i) => <p key={i} className="font-mono text-[11px] text-destructive">{msg}</p>)}
+            {resetPw.isSuccess && <p className="font-mono text-[12.5px] text-accent">✓ Recovery email sent to {m.email}.</p>}
+            {resetMfa.isSuccess && <p className="font-mono text-[12.5px] text-accent">✓ MFA reset — {resetMfa.data} factor(s) removed.</p>}
+            {notice.map((msg, i) => <p key={i} className="font-mono text-[12.5px] text-destructive">{msg}</p>)}
           </TableCell>
         </TableRow>
       )}

@@ -57,7 +57,7 @@ export function BatchDetail({
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="font-mono text-sm font-semibold">{fileName}</h3>
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+          <p className="mt-1 font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
             {period.slice(0, 7)} · {status}
           </p>
         </div>
@@ -103,7 +103,7 @@ export function BatchDetail({
           <div data-tour="batch-rows" className="mt-4 max-h-[42vh] overflow-auto rounded-xl border border-border">
             <table className="w-full border-collapse text-xs">
               <thead className="sticky top-0 bg-secondary/60">
-                <tr className="text-left font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <tr className="text-left font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
                   <th className="px-3 py-2">#</th>
                   <th className="px-3 py-2">Account</th>
                   <th className="px-3 py-2">Date</th>
@@ -153,7 +153,7 @@ export function BatchDetail({
                 className="font-mono text-destructive hover:bg-destructive/10">
                 {rejecting ? "Rejecting…" : "Reject"}
               </Button>
-              <span className="font-mono text-[11px] text-muted-foreground">
+              <span className="font-mono text-[12.5px] text-muted-foreground">
                 Flagged &amp; error rows stay behind; only the {summary.ok} clean rows load.
               </span>
             </div>
@@ -191,7 +191,7 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
   // No account codes yet → the columns still need mapping (do that first).
   if (!anyCode) {
     return (
-      <div className="mt-4 rounded-xl border border-border bg-background/40 p-4 font-mono text-[11px] text-muted-foreground">
+      <div className="mt-4 rounded-xl border border-border bg-background/40 p-4 font-mono text-[12.5px] text-muted-foreground">
         No account codes read yet — map the Account column in “Remap columns” above first.
       </div>
     )
@@ -199,7 +199,7 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
   // All codes already in the chart → nothing to map.
   if (!unknown.length) {
     return (
-      <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/[0.06] px-4 py-2.5 font-mono text-[11px] text-accent">
+      <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/[0.06] px-4 py-2.5 font-mono text-[12.5px] text-accent">
         <Check className="size-3.5" /> All account codes are in the chart.
       </div>
     )
@@ -207,7 +207,7 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
 
   return (
     <div className="mt-4">
-      <div className="mb-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+      <div className="mb-2 flex items-center gap-2 font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
         <Wand2 className="size-3.5 text-accent" /> Map accounts — {unknown.length} new code{unknown.length === 1 ? "" : "s"} not in the chart
       </div>
       <ClassifyAccounts
@@ -217,12 +217,12 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
         onCancel={() => { /* nothing to cancel — panel just reflects current state */ }}
       />
       {(upsert.isError || recheck.isError) && (
-        <p role="alert" className="mt-2 font-mono text-[11px] text-destructive">
+        <p role="alert" className="mt-2 font-mono text-[12.5px] text-destructive">
           {((upsert.error || recheck.error) as Error)?.message}
         </p>
       )}
       {recheck.isSuccess && (
-        <p className="mt-2 font-mono text-[11px] text-accent">✓ Accounts added &amp; re-checked — see updated rows above.</p>
+        <p className="mt-2 font-mono text-[12.5px] text-accent">✓ Accounts added &amp; re-checked — see updated rows above.</p>
       )}
     </div>
   )
@@ -313,7 +313,7 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
 
   return (
     <details className="mt-4 rounded-xl border border-border bg-background/40 p-4 open:bg-background/60">
-      <summary className="flex cursor-pointer select-none items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+      <summary className="flex cursor-pointer select-none items-center gap-2 font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
         <Wand2 className="size-3.5 text-accent" /> Remap columns
         <span className="text-foreground/50">(fix mis-read columns &amp; re-check)</span>
       </summary>
@@ -323,12 +323,12 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {REMAP_FIELDS.map((f) => (
           <label key={f.key} className="flex flex-col gap-1.5">
-            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{f.label}</span>
+            <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">{f.label}</span>
             <SimpleSelect size="sm" className="w-full" aria-label={f.label}
               value={map[f.key] ?? NONE} onValueChange={(v) => setMap((m) => ({ ...m, [f.key]: v }))}
               options={options} />
             {map[f.key] && map[f.key] !== NONE && (
-              <span className="truncate font-mono text-[10px] text-foreground/50">
+              <span className="truncate font-mono text-[11.5px] text-foreground/50">
                 e.g. {String((sample as Record<string, unknown>)[map[f.key]] ?? "—")}
               </span>
             )}
@@ -339,8 +339,8 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
         <Button size="sm" className="font-mono" disabled={reprocess.isPending} onClick={apply}>
           {reprocess.isPending ? "Re-checking…" : "Apply mapping & re-check"}
         </Button>
-        {reprocess.isError && <span className="font-mono text-[11px] text-destructive">{(reprocess.error as Error).message}</span>}
-        {reprocess.isSuccess && <span className="font-mono text-[11px] text-accent">✓ Re-checked — see updated rows above.</span>}
+        {reprocess.isError && <span className="font-mono text-[12.5px] text-destructive">{(reprocess.error as Error).message}</span>}
+        {reprocess.isSuccess && <span className="font-mono text-[12.5px] text-accent">✓ Re-checked — see updated rows above.</span>}
       </div>
     </details>
   )
@@ -356,7 +356,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: "ok"
   return (
     <div data-live={`${label}: ${value}`} className="rounded-xl border border-border p-3">
       <div className={cn("font-mono text-2xl font-semibold tabular-nums", toneClass)}>{value}</div>
-      <div className="mt-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{label}</div>
+      <div className="mt-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">{label}</div>
     </div>
   )
 }
@@ -377,7 +377,7 @@ function RowStatus({ state, row }: { state: RowState; row: StagingRowView }) {
         <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
         <span>
           <span className="block">{why.plain}</span>
-          {why.stats && <span className="block text-[10px] text-muted-foreground">{why.stats}</span>}
+          {why.stats && <span className="block text-[11.5px] text-muted-foreground">{why.stats}</span>}
         </span>
       </span>
     )

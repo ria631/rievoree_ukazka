@@ -71,20 +71,20 @@ export function DemoGateHost() {
               <source src="/img/demo-peek.webm" type="video/webm" />
               <source src="/img/demo-peek.mp4" type="video/mp4" />
             </video>
-            <figcaption className="mt-2.5 text-center text-[12px] text-muted-foreground">The real demo, recorded — overview · X-ray security check · P&amp;L · rent roll</figcaption>
+            <figcaption className="mt-2.5 text-center text-[13px] text-muted-foreground">The real demo, recorded — overview · X-ray security check · P&amp;L · rent roll</figcaption>
           </figure>
           <div className="flex flex-col p-6 sm:p-7">
             <Dialog.Title className="pr-8 font-display text-2xl font-extrabold uppercase leading-none">Open the live demo</Dialog.Title>
             <Dialog.Description className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
               The whole product, read-only, on sample data. No password, no sign-up — just your e-mail.
             </Dialog.Description>
-            <ul className="mt-4 grid gap-2 text-[13.5px] leading-snug">
+            <ul className="mt-4 grid gap-2 text-[14.5px] leading-snug">
               {INSIDE.map((t) => (
                 <li key={t} className="flex gap-2"><Check className="mt-0.5 size-4 flex-none text-accent" />{t}</li>
               ))}
             </ul>
             <form onSubmit={submit} className="mt-5 flex flex-col gap-3">
-              <label className="text-[13px] font-semibold" htmlFor="demo-email">E-mail</label>
+              <label className="text-[14px] font-semibold" htmlFor="demo-email">E-mail</label>
               <input id="demo-email" ref={input} type="email" required autoComplete="email" inputMode="email" maxLength={254}
                 value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
                 className="h-12 rounded-lg border border-border bg-background px-4 text-[15px] outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40" />
@@ -94,7 +94,7 @@ export function DemoGateHost() {
                 {busy ? "Opening the demo…" : "Open the demo"}
               </button>
             </form>
-            <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
+            <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
               I keep your e-mail only to follow up about this project — no newsletter, never shared. Ask and it's deleted.
             </p>
           </div>

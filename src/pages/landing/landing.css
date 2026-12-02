@@ -13,8 +13,8 @@
   --f-disp:"Saira Condensed","Saira",ui-sans-serif,sans-serif;
   --f-stencil:"Big Shoulders Stencil Display","Saira Condensed",sans-serif;
   --f-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
-  --fs-name:clamp(3.2rem,min(7.4vw,13.5vh),7.6rem);
-  --fs-h2:clamp(2rem,3.8vw,3.25rem);
+  --fs-name:clamp(48px,min(7.4vw,13.5vh),114px);
+  --fs-h2:clamp(30px,3.8vw,48.75px);
   --fs-h3:22px;
   --fs-lede:clamp(17px,1.35vw,19px);
   --fs-body:16px;

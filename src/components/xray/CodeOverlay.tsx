@@ -151,7 +151,7 @@ export function CodeOverlay() {
           className="fixed inset-0 z-[70] flex flex-col bg-[#1e1e1e] font-mono text-[#d4d4d4]"
           style={{ ["--code-size" as string]: `${codeSize.size}px` }}>
           {/* Title bar */}
-          <div className="flex h-9 shrink-0 items-center bg-[#323233] px-3 text-[12px] text-white/55">
+          <div className="flex h-9 shrink-0 items-center bg-[#323233] px-3 text-[13px] text-white/55">
             <div className="flex gap-2">
               <button onClick={closeCode} aria-label="Close" className="size-3 rounded-full bg-[#ff5f57]" />
               <span className="size-3 rounded-full bg-[#febc2e]" />
@@ -160,15 +160,15 @@ export function CodeOverlay() {
             <span className="mx-auto truncate">{name} — xray-reporting-engine</span>
             <CodeSizeControl {...codeSize} />
             <button onClick={closeCode} aria-label="Close code view"
-              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-[11px] text-white/70 transition hover:bg-white/10 hover:text-white">
-              Close <kbd className="rounded bg-white/10 px-1 text-[10px]">Esc</kbd> <X className="size-3.5" />
+              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-[12.5px] text-white/70 transition hover:bg-white/10 hover:text-white">
+              Close <kbd className="rounded bg-white/10 px-1 text-[11.5px]">Esc</kbd> <X className="size-3.5" />
             </button>
           </div>
 
           <div className="flex min-h-0 flex-1">
             {/* Explorer */}
-            <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-[#252526] py-2 text-[12px] md:flex">
-              <p className="px-4 pb-2 text-[10px] uppercase tracking-widest text-white/40">Explorer</p>
+            <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-[#252526] py-2 text-[13px] md:flex">
+              <p className="px-4 pb-2 text-[11.5px] uppercase tracking-widest text-white/40">Explorer</p>
               {tree.map((g) => (
                 <div key={g.folder} className="mb-1">
                   <div className="flex items-center gap-1.5 px-3 py-0.5 text-white/45">
@@ -192,7 +192,7 @@ export function CodeOverlay() {
 
             <div className="flex min-w-0 flex-1 flex-col">
               {/* Tabs — one per related file */}
-              <div className="flex shrink-0 items-stretch overflow-x-auto bg-[#252526] text-[12px]">
+              <div className="flex shrink-0 items-stretch overflow-x-auto bg-[#252526] text-[13px]">
                 {tabs.map((t, i) => {
                   const on = i === active
                   return (
@@ -202,7 +202,7 @@ export function CodeOverlay() {
                       <button onClick={() => setActive(i)} className="flex items-center gap-2 py-2">
                         <Code2 className={cn("size-3.5", on ? "text-accent" : "text-white/40")} />
                         <span>{t.file.split("/").pop()}</span>
-                        {t.label && <span className="text-[10px] text-white/40">· {t.label}</span>}
+                        {t.label && <span className="text-[11.5px] text-white/40">· {t.label}</span>}
                       </button>
                       <button onClick={() => closeTab(i)} aria-label="Close tab"
                         className="rounded p-0.5 text-white/30 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white">
@@ -214,7 +214,7 @@ export function CodeOverlay() {
               </div>
 
               {/* Breadcrumb + what's highlighted */}
-              <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-black/40 px-4 py-1.5 text-[11px]">
+              <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-black/40 px-4 py-1.5 text-[12.5px]">
                 <span className="text-white/35">{[...dir, name].join("  ›  ")}</span>
                 {range && (
                   <span className="inline-flex items-center gap-1.5 rounded bg-[#A3E635]/12 px-2 py-0.5 text-[#c6f36b]">
@@ -230,14 +230,14 @@ export function CodeOverlay() {
                   // Safe: Shiki's escaped output of our OWN build-time source (?raw).
                   <div dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
-                  <pre className="px-6 py-6 text-[13px] leading-[1.7] text-white/70">{raw ?? "loading source…"}</pre>
+                  <pre className="px-6 py-6 text-[14px] leading-[1.7] text-white/70">{raw ?? "loading source…"}</pre>
                 )}
               </div>
             </div>
           </div>
 
           {/* Status bar */}
-          <div className="flex h-6 shrink-0 items-center gap-4 bg-accent px-3 text-[11px] font-medium text-accent-foreground">
+          <div className="flex h-6 shrink-0 items-center gap-4 bg-accent px-3 text-[12.5px] font-medium text-accent-foreground">
             <span>⎇ main</span>
             {title && <span className="hidden sm:inline">◎ {title}</span>}
             <span className="ml-auto">{LANG_LABEL[langOf(file)]}</span>

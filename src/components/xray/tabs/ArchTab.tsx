@@ -69,7 +69,7 @@ export function ArchTab() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <p className="border-b border-border px-4 py-3 font-mono text-[11px] leading-relaxed text-muted-foreground">
+      <p className="border-b border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
         Where it runs. Highlighted = exercised this session, derived from real{" "}
         <span className="text-foreground">CALLS</span> +{" "}
         <span className="text-foreground">PIPELINE</span> signals. Server-internal
@@ -112,11 +112,11 @@ function ArchRow({ layer, activity }: { layer: Layer; activity: Activity }) {
           <span className={cn("font-mono text-xs", active ? "text-accent" : "text-foreground")}>
             {layer.title}
           </span>
-          <span className="shrink-0 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
             {unobservable ? "server-side" : active ? "active" : "idle"}
           </span>
         </div>
-        <p className="mt-0.5 font-mono text-[10px] leading-snug text-muted-foreground">
+        <p className="mt-0.5 font-mono text-[11.5px] leading-snug text-muted-foreground">
           {layer.detail}
         </p>
       </div>
@@ -126,7 +126,7 @@ function ArchRow({ layer, activity }: { layer: Layer; activity: Activity }) {
 
 function Legend() {
   return (
-    <p className="mt-auto border-t border-border px-4 py-3 font-mono text-[10px] leading-snug text-muted-foreground">
+    <p className="mt-auto border-t border-border px-4 py-3 font-mono text-[11.5px] leading-snug text-muted-foreground">
       <span className="text-accent">●</span> active this session ·{" "}
       <span className="opacity-60">▢ idle</span> · server-side = no
       client-observable signal (e.g. the ETL worker, which runs in the local

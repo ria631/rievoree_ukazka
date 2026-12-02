@@ -71,7 +71,7 @@ export function EntityManager() {
                     className="rounded-md p-2 text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground"><Pencil className="size-4" /></button>
                   {confirmId === e.id ? (
                     <button onClick={() => { remove.mutate(e.id); setConfirmId(null) }}
-                      className="rounded-md bg-destructive/15 px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-destructive">
+                      className="rounded-md bg-destructive/15 px-2 py-1.5 font-mono text-[11.5px] uppercase tracking-wider text-destructive">
                       Confirm delete
                     </button>
                   ) : (
@@ -88,11 +88,11 @@ export function EntityManager() {
       {/* Create */}
       <form onSubmit={submitCreate} className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">New entity name</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New entity name</span>
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. My second company" className={inputClass} />
         </label>
         <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Data</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Data</span>
           <SimpleSelect
             size="default" className="w-full sm:w-44" aria-label="Starting data"
             value={newMode} onValueChange={(v) => setNewMode(v as ProvisionMode)}

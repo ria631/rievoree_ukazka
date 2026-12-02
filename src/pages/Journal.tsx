@@ -94,7 +94,7 @@ export function Journal() {
           <div data-tour="jr-types" className="flex flex-wrap gap-2">
             {[{ key: "all", label: "All documents" }, ...DOC_TYPES.filter((d) => (summary ? scoped.some((s) => s.doc_type === d.key) : d.key !== "UP"))].map((d) => (
               <button key={d.key} data-tour={`jr-type-${d.key}`} onClick={() => setType(d.key)}
-                className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-widest ring-1 transition",
+                className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest ring-1 transition",
                   type === d.key ? "bg-accent text-accent-foreground ring-accent" : "text-muted-foreground ring-border hover:text-foreground")}>
                 {d.key !== "all" && <span className="size-2 rounded-full" style={{ background: DOC_COLORS[d.key] }} />}
                 {d.key === "all" ? d.label : `${d.key} · ${d.label}`}
@@ -122,14 +122,14 @@ export function Journal() {
             </ChartCard>
             <TableCard tour="jr-tb" title="Trial balance" hint={period === "all" ? `${months.length} months` : mLong(mk(period))}>
               <div className="max-h-[300px] overflow-auto">
-                <table className="w-full text-[12.5px]">
-                  <thead className="sticky top-0 font-mono text-[10px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
+                <table className="w-full text-[13.5px]">
+                  <thead className="sticky top-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
                     <tr className="border-b border-border"><th className="px-5 py-2 text-left font-normal">Account</th><th className="px-2 py-2 text-right font-normal">Debit</th><th className="px-5 py-2 text-right font-normal">Credit</th></tr>
                   </thead>
                   <tbody className="font-mono tabular-nums">
                     {tb.lines.map((l) => (
                       <tr key={l.code} className="border-b border-border/40">
-                        <td className="max-w-[200px] truncate px-5 py-1.5 font-sans"><span className="mr-2 font-mono text-[11px] text-muted-foreground">{l.code}</span>{l.name}</td>
+                        <td className="max-w-[200px] truncate px-5 py-1.5 font-sans"><span className="mr-2 font-mono text-[12.5px] text-muted-foreground">{l.code}</span>{l.name}</td>
                         <td className="px-2 py-1.5 text-right">{l.debit ? money(l.debit) : "—"}</td>
                         <td className="px-5 py-1.5 text-right">{l.credit ? money(l.credit) : "—"}</td>
                       </tr>
@@ -146,8 +146,8 @@ export function Journal() {
           <TableCard tour="jr-docs" title="Documents"
             hint={<span className={cn(isFetching && "animate-pulse")}>{total ? `${page * PAGE_SIZE + 1}–${Math.min(total, (page + 1) * PAGE_SIZE)} of ${num.format(total)}` : "no match"}</span>}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-[13px]">
-                <thead className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+              <table className="w-full min-w-[760px] text-[14px]">
+                <thead className="font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
                   <tr className="border-b border-border">
                     <th className="w-8 px-3 py-2.5" /><th className="px-2 py-2.5 text-left font-normal">Date</th>
                     <th className="px-2 py-2.5 text-left font-normal">Document</th>
@@ -170,7 +170,7 @@ export function Journal() {
                           <td className="px-2 py-2 font-mono text-xs">
                             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: DOC_COLORS[d.doc_type] ?? "#78889b" }} />{d.doc_no}</span>
                           </td>
-                          {entityId === "all" && <td className="whitespace-nowrap px-2 py-2 font-mono text-[11px] text-muted-foreground">{short(names.get(d.entity_id))}</td>}
+                          {entityId === "all" && <td className="whitespace-nowrap px-2 py-2 font-mono text-[12.5px] text-muted-foreground">{short(names.get(d.entity_id))}</td>}
                           <td className="max-w-[340px] truncate px-2 py-2 text-foreground/85">{d.description}</td>
                           <td className="px-2 py-2 text-right font-mono tabular-nums text-muted-foreground">{d.lines}</td>
                           <td className="px-2 py-2 text-right font-mono tabular-nums">{money(d.debit)}</td>
@@ -184,7 +184,7 @@ export function Journal() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-border px-5 py-3 font-mono text-[11px] text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-border px-5 py-3 font-mono text-[12.5px] text-muted-foreground">
               <span>{type === "all" ? "All types" : docLabel(type)} · {period === "all" ? "all months" : mLong(mk(period))}{last ? ` · closed to ${mLong(last)}` : ""}</span>
               <span className="flex items-center gap-2">
                 <button aria-label="Previous page" disabled={page === 0} onClick={() => setPage((p) => p - 1)}
@@ -208,15 +208,15 @@ function DocLines({ doc, names, span }: { doc: JournalDoc; names: Map<string, st
     <tr className="border-b border-border/60 bg-background/40">
       <td />
       <td colSpan={span} className="px-2 py-3">
-        <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <p className="mb-2 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
           {docLabel(doc.doc_type)} · {(names.get(doc.entity_id) ?? "").replace(/ s\.r\.o\.$/, "")}
         </p>
         {isLoading ? <p className="font-mono text-xs text-muted-foreground">loading lines…</p> : (
-          <table className="w-full text-[12.5px]">
+          <table className="w-full text-[13.5px]">
             <tbody className="font-mono tabular-nums">
               {(data ?? []).map((l) => (
                 <tr key={l.id} className="border-b border-border/30 last:border-0">
-                  <td className="w-[230px] py-1.5 pr-3 font-sans"><span className="mr-2 font-mono text-[11px] text-muted-foreground">{l.accounts?.code}</span>{l.accounts?.name}</td>
+                  <td className="w-[230px] py-1.5 pr-3 font-sans"><span className="mr-2 font-mono text-[12.5px] text-muted-foreground">{l.accounts?.code}</span>{l.accounts?.name}</td>
                   <td className="py-1.5 pr-3 font-sans text-muted-foreground">{l.description}{l.flow && <span className="ml-2"><Chip tone="muted">cash · {l.flow.replace(/_/g, " ")}</Chip></span>}</td>
                   <td className="w-[120px] py-1.5 pr-3 text-right">{l.debit ? money(l.debit) : ""}</td>
                   <td className="w-[120px] py-1.5 text-right">{l.credit ? money(l.credit) : ""}</td>

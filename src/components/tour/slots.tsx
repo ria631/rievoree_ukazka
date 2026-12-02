@@ -11,7 +11,7 @@ export function OpenPageCode() {
   const { openCode } = useXrayPanel()
   return (
     <button onClick={() => openCode({ kind: "page" })}
-      className="inline-flex items-center gap-2 rounded-full bg-[#0b0f0a] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-accent ring-1 ring-accent transition hover:bg-[#121a0e]">
+      className="inline-flex items-center gap-2 rounded-full bg-[#0b0f0a] px-4 py-2 font-mono text-[11.5px] font-bold uppercase tracking-widest text-accent ring-1 ring-accent transition hover:bg-[#121a0e]">
       <Code2 className="size-3.5" /> Open it full screen
     </button>
   )
@@ -56,7 +56,7 @@ export function AskFeedback({ step, question }: { step: string; question: string
         <form onSubmit={(e) => { e.preventDefault(); void send(false, true) }} className="mt-2 flex gap-2">
           <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder="what were you hoping to try?"
             className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs outline-none focus:border-accent" />
-          <button type="submit" className="shrink-0 rounded-md bg-foreground px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-background">Send</button>
+          <button type="submit" className="shrink-0 rounded-md bg-foreground px-3 py-2 font-mono text-[11.5px] uppercase tracking-widest text-background">Send</button>
         </form>
       )}
     </div>
@@ -79,21 +79,21 @@ export function TourCloseSlot() {
     <div className="space-y-3">
       <AskFeedback step="end" question="Was the tour useful?" />
       <div className="rounded-xl border border-border bg-background/40 p-3">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Leave an email (optional)</p>
+        <p className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Leave an email (optional)</p>
         {sentEmail ? (
           <p className="mt-2 flex items-center gap-1.5 text-sm text-accent"><Check className="size-4" /> Noted — thank you.</p>
         ) : (
           <form onSubmit={sendEmail} className="mt-2 flex gap-2">
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com"
               className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-xs outline-none transition focus:border-accent" />
-            <button type="submit" className="shrink-0 rounded-md bg-foreground px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-background">Send</button>
+            <button type="submit" className="shrink-0 rounded-md bg-foreground px-3 py-2 font-mono text-[11.5px] uppercase tracking-widest text-background">Send</button>
           </form>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <a href="/register" className="rounded-full bg-accent px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">Create account</a>
-        <a href="/login" className="rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-foreground transition hover:border-accent">Sign in</a>
-        <a href="https://github.com/ria631/rievoree_ukazka" target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-foreground transition hover:border-accent">Code ↗</a>
+        <a href="/register" className="rounded-full bg-accent px-4 py-2 font-mono text-[11.5px] font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">Create account</a>
+        <a href="/login" className="rounded-full border border-border px-4 py-2 font-mono text-[11.5px] uppercase tracking-widest text-foreground transition hover:border-accent">Sign in</a>
+        <a href="https://github.com/ria631/rievoree_ukazka" target="_blank" rel="noreferrer" className="rounded-full border border-border px-4 py-2 font-mono text-[11.5px] uppercase tracking-widest text-foreground transition hover:border-accent">Code ↗</a>
       </div>
     </div>
   )

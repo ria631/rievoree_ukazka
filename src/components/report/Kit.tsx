@@ -40,7 +40,7 @@ export function PageIntro({ eyebrow, title, children, actions, status, guide }: 
         </nav>
         <span className="flex-1" />
         {status && (
-          <span className="inline-flex h-[34px] items-center gap-2 rounded-full border border-border bg-card px-3 text-[13px] font-semibold text-foreground">
+          <span className="inline-flex h-[34px] items-center gap-2 rounded-full border border-border bg-card px-3 text-[14px] font-semibold text-foreground">
             <span className="size-2 rounded-full bg-signal" />{status}
           </span>
         )}
@@ -59,15 +59,18 @@ export function PageIntro({ eyebrow, title, children, actions, status, guide }: 
         {actions && <div className="flex flex-wrap items-center gap-2.5 min-[900px]:ml-auto">{actions}</div>}
       </div>
       {guide && guide.length > 0 && (
-        <ul aria-label="How to read this page" className="mt-5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+        <ul aria-label="How to read this page"
+          className="mt-6 grid gap-x-8 gap-y-3 rounded-2xl bg-card/60 px-5 py-4 ring-1 ring-border sm:grid-cols-[repeat(auto-fit,minmax(260px,1fr))]">
           {guide.map(([kind, text], i) => {
             const Icon = kind === "try" ? MousePointerClick : Eye
             return (
-              <li key={i} className="flex items-start gap-2.5 rounded-xl bg-card/70 px-3.5 py-3 text-[13.5px] leading-snug text-muted-foreground ring-1 ring-border [&_b]:font-semibold [&_b]:text-foreground">
-                <span className={cn("mt-px grid size-6 flex-none place-items-center rounded-md", kind === "try" ? "bg-accent/15 text-accent" : "bg-secondary text-foreground")}>
-                  <Icon className="size-3.5" strokeWidth={2.2} />
+              <li key={i} className="flex items-start gap-3 text-[15px] leading-relaxed text-muted-foreground [&_b]:font-semibold [&_b]:text-foreground">
+                <span title={kind === "try" ? "Try this" : "What you see"}
+                  className={cn("mt-0.5 grid size-7 flex-none place-items-center rounded-full",
+                    kind === "try" ? "bg-accent text-accent-foreground" : "bg-secondary text-foreground ring-1 ring-border")}>
+                  <Icon className="size-4" strokeWidth={2.2} />
                 </span>
-                <span><b className="mr-1 font-mono text-[10.5px] uppercase tracking-wider">{kind === "try" ? "Try" : "See"}</b>{text}</span>
+                <span>{text}</span>
               </li>
             )
           })}
@@ -89,7 +92,7 @@ export function useEntityScope() {
 
 export function FilterLabel({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+    <label className="flex items-center gap-2 text-[14px] text-muted-foreground">
       {label}
       {children}
     </label>
@@ -120,7 +123,7 @@ export function Segmented<T extends string>({ options, value, onChange, tour }: 
     <div data-tour={tour} role="group" className="inline-flex gap-[3px] rounded-lg border border-border bg-card p-[3px]">
       {options.map((o) => (
         <button key={o.value} data-tour={tour ? `${tour}-${o.value}` : undefined} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("rounded-md px-3 py-1.5 text-[13px] font-semibold transition-colors",
+          className={cn("rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors",
             value === o.value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>
@@ -140,7 +143,7 @@ export function KpiTile({ label, value, format, hint, delta, goodUp = true, spar
     <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: i * 0.05, ease: "easeOut" }}
       data-live={`${label} ${format(value)}`}
       className="@container grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 gap-y-0.5 rounded-xl border border-border bg-card px-4 pb-3.5 pt-4 sm:px-[18px]">
-      <span className="col-span-2 text-[13.5px] text-muted-foreground">{label}</span>
+      <span className="col-span-2 text-[14.5px] text-muted-foreground">{label}</span>
       <div className={cn("min-w-0 font-display text-[clamp(1.5rem,2.4vw,2.25rem)] font-bold leading-[1.1] tabular-nums",
         tone === "good" && "text-signal", tone === "bad" && "text-destructive")}>
         <CountUp value={value} format={format} delay={i * 0.05} />
@@ -148,7 +151,7 @@ export function KpiTile({ label, value, format, hint, delta, goodUp = true, spar
       {/* The sparkline only where the tile is wide enough to keep the number clear of it. */}
       {hasSpark ? <div className="hidden h-8 w-[84px] self-end @min-[19rem]:block"><Sparkline data={spark} color={color} /></div> : <span />}
       {(delta != null || hint) && (
-        <div className="col-span-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] leading-snug text-muted-foreground">
+        <div className="col-span-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-snug text-muted-foreground">
           {delta != null && <DeltaChip delta={delta} goodUp={goodUp} />}
           {hint && <span>{hint}</span>}
         </div>
@@ -158,11 +161,11 @@ export function KpiTile({ label, value, format, hint, delta, goodUp = true, spar
 }
 
 function DeltaChip({ delta, goodUp }: { delta: number; goodUp: boolean }) {
-  if (Math.abs(delta) < 0.05) return <span className="whitespace-nowrap rounded bg-white/5 px-1.5 py-0.5 font-mono text-[11.5px] tabular-nums">0.0%</span>
+  if (Math.abs(delta) < 0.05) return <span className="whitespace-nowrap rounded bg-white/5 px-1.5 py-0.5 font-mono text-[13px] tabular-nums">0.0%</span>
   const up = delta >= 0
   const good = goodUp ? up : !up
   return (
-    <span className={cn("whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[11.5px] font-medium tabular-nums",
+    <span className={cn("whitespace-nowrap rounded px-1.5 py-0.5 font-mono text-[13px] font-medium tabular-nums",
       good ? "bg-signal/[0.13] text-signal" : "bg-destructive/[0.13] text-destructive")}>
       {up ? "+" : "−"}{Math.abs(delta).toFixed(1)}%
     </span>
@@ -179,12 +182,12 @@ export function RatioTile({ label, value, hint, good, verdict, fill, mark }: {
 }) {
   return (
     <div data-live={`${label} ${value}`} className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5 sm:px-[18px]">
-      <div className="flex items-center gap-2 text-[13.5px] text-muted-foreground">
+      <div className="flex items-center gap-2 text-[14.5px] text-muted-foreground">
         <span className="min-w-0 truncate">{label}</span>
-        <span className={cn("ml-auto whitespace-nowrap font-mono text-[11px]", good ? "text-signal" : "text-gold")}>{verdict ?? (good ? "healthy" : "watch")}</span>
+        <span className={cn("ml-auto whitespace-nowrap font-mono text-[12.5px]", good ? "text-signal" : "text-gold")}>{verdict ?? (good ? "healthy" : "watch")}</span>
       </div>
       <div className="font-display text-[26px] font-bold leading-[1.1] tabular-nums">{value}</div>
-      <div className="text-[12.5px] leading-snug text-cold">{hint}</div>
+      <div className="text-[13.5px] leading-snug text-cold">{hint}</div>
       {fill != null && (
         <div className="relative mt-1.5 h-1 rounded-sm bg-border">
           <i className={cn("absolute inset-y-0 left-0 rounded-sm", good ? "bg-signal" : "bg-gold")} style={{ width: `${Math.max(0, Math.min(1, fill)) * 100}%` }} />
@@ -213,7 +216,7 @@ export function TieOut({ tour, label, left, right, leftLabel, rightLabel }: {
         <span className="mx-2 text-muted-foreground/60">{ok ? "=" : "≠"}</span>
         {rightLabel} <span className="text-foreground">{money(right)}</span>
       </span>
-      <span className={cn("font-mono text-[11px]", ok ? "text-signal" : "text-destructive")}>
+      <span className={cn("font-mono text-[12.5px]", ok ? "text-signal" : "text-destructive")}>
         {ok ? "reconciled" : `difference ${money(left - right)}`}
       </span>
     </div>
@@ -240,7 +243,7 @@ export function TableCard({ tour, title, hint, children, className }: { tour?: s
     <div data-tour={tour} className={cn("min-w-0 overflow-hidden rounded-xl border border-border bg-card", className)}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 pb-3 pt-4 sm:px-[18px]">
         <h3 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em]">{title}</h3>
-        {hint && <span className="text-[13px] text-muted-foreground">{hint}</span>}
+        {hint && <span className="text-[14px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
     </div>

@@ -74,20 +74,20 @@ export function Forecast() {
             <div className="flex flex-wrap items-center gap-3">
               <Segmented tour="fc-scenario" value={scenario} onChange={pick}
                 options={[{ value: "downside", label: "Downside" }, { value: "base", label: "Base" }, { value: "upside", label: "Upside" }, { value: "custom", label: "Custom" }]} />
-              <span className="ml-auto font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="ml-auto font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
                 {mLong(fc.months[0].month)} – {mLong(fc.months[fc.months.length - 1].month)}
               </span>
             </div>
             <div data-tour="fc-drivers" className="grid gap-x-6 gap-y-4 sm:grid-cols-2 @min-[700px]:grid-cols-5">
               {DRIVERS.map((d) => (
                 <label key={d.key} className="block">
-                  <span className="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+                  <span className="flex items-baseline justify-between font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
                     {d.label}<span className="text-sm normal-case tracking-normal text-foreground tabular-nums">{drivers[d.key]}{d.unit}</span>
                   </span>
                   <input type="range" min={d.min} max={d.max} step={d.step} value={drivers[d.key]}
                     onChange={(e) => { setScenario("custom"); setDrivers((cur) => ({ ...cur, [d.key]: Number(e.target.value) })) }}
                     className="mt-2 w-full accent-accent" aria-label={d.label} />
-                  <span className="font-mono text-[10px] text-muted-foreground/70">{d.hint}</span>
+                  <span className="font-mono text-[11.5px] text-muted-foreground/70">{d.hint}</span>
                 </label>
               ))}
             </div>
@@ -110,8 +110,8 @@ export function Forecast() {
           <div className="grid gap-5 @min-[860px]:grid-cols-[1.25fr_1fr]">
             <TableCard tour="fc-outlook" title={`Full-year outlook · FY ${fc.outlookYear}`} hint="€ thousands">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[520px] text-[13px]">
-                  <thead className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <table className="w-full min-w-[520px] text-[14px]">
+                  <thead className="font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
                     <tr className="border-b border-border">
                       <th className="px-5 py-2.5 text-left font-normal">Line</th>
                       <th className="px-2 py-2.5 text-right font-normal">Actual YTD</th>
@@ -141,7 +141,7 @@ export function Forecast() {
                 </table>
               </div>
               {noiRow && (
-                <p className="border-t border-border px-5 py-3 font-mono text-[11px] text-muted-foreground">
+                <p className="border-t border-border px-5 py-3 font-mono text-[12.5px] text-muted-foreground">
                   NOI outlook <span className="text-foreground">{eurShort(noiRow.outlook)}</span> vs budget {eurShort(noiRow.budget)} —{" "}
                   {pct(noiRow.budget ? ((noiRow.outlook - noiRow.budget) / Math.abs(noiRow.budget)) * 100 : 0)} {noiRow.outlook >= noiRow.budget ? "ahead" : "short"}.
                 </p>
@@ -156,7 +156,7 @@ export function Forecast() {
                   <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm">{e.tenant ?? `Unit ${e.unit} — vacant`}</div>
-                      <div className="truncate font-mono text-[10px] text-muted-foreground">
+                      <div className="truncate font-mono text-[11.5px] text-muted-foreground">
                         {e.property.replace(/ s\.r\.o\.$/, "")} · {e.unit} · ERV {eurShort(e.ervPa)} p.a.
                       </div>
                     </div>

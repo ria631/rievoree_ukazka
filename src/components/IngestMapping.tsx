@@ -203,14 +203,14 @@ export function IngestMapping({
         </h3>
         {ok && (
           <button type="button" onClick={() => setExpanded(false)}
-            className="ml-auto rounded-md bg-accent px-3 py-1 text-[12px] font-semibold text-accent-foreground transition hover:brightness-110">
+            className="ml-auto rounded-md bg-accent px-3 py-1 text-[13px] font-semibold text-accent-foreground transition hover:brightness-110">
             Done
           </button>
         )}
         <button
           type="button"
           onClick={() => setShowPreview((s) => !s)}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground transition hover:bg-secondary"
+          className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground transition hover:bg-secondary"
         >
           {showPreview ? <EyeOff className="size-3" /> : <Eye className="size-3" />}
           {showPreview ? "Hide data" : "Preview data"}
@@ -219,7 +219,7 @@ export function IngestMapping({
 
       {/* How are amounts stored? — a second way to map money columns. */}
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Amounts</span>
+        <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Amounts</span>
         <div className="inline-flex overflow-hidden rounded-lg border border-border">
           {([["split", "Separate Debit & Credit"], ["signed", "One signed Amount"]] as const).map(([mode, label]) => (
             <button
@@ -227,7 +227,7 @@ export function IngestMapping({
               type="button"
               onClick={() => setAmountMode(mode)}
               className={
-                "px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest transition " +
+                "px-3 py-1.5 font-mono text-[11.5px] uppercase tracking-widest transition " +
                 (amountMode === mode ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-secondary")
               }
             >
@@ -240,7 +240,7 @@ export function IngestMapping({
       {/* Optional preview of the file's columns + sample values. */}
       {showPreview && (
         <div className="mt-3 overflow-x-auto rounded-lg border border-border bg-card/60">
-          <table className="w-full border-collapse text-left font-mono text-[11px]">
+          <table className="w-full border-collapse text-left font-mono text-[12.5px]">
             <thead>
               <tr className="text-muted-foreground">
                 {headers.map((h, i) => (
@@ -271,7 +271,7 @@ export function IngestMapping({
           const preview = chosen ? sampleFor(parsed, chosen) : ""
           return (
             <label key={f.key} className="flex flex-col gap-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
                 {f.label}{f.required && <span className="text-accent"> *</span>}
               </span>
               <SimpleSelect
@@ -280,7 +280,7 @@ export function IngestMapping({
                 onValueChange={(v) => setMap((m) => ({ ...m, [f.key]: v === NONE ? "" : v }))}
                 options={options}
               />
-              <span className="font-mono text-[10px] leading-tight text-muted-foreground">
+              <span className="font-mono text-[11.5px] leading-tight text-muted-foreground">
                 {chosen
                   ? <>→ <span className="text-foreground/80">{preview || "(empty in sample)"}</span></>
                   : f.hint}
@@ -289,7 +289,7 @@ export function IngestMapping({
           )
         })}
       </div>
-      <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+      <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
         <span className="text-accent">*</span> required. Your choice is remembered for this company's next upload.
       </p>
     </div>
