@@ -55,8 +55,24 @@ begin
 end;
 $$;
 
+-- Build every case first, in its own statement: a query does not see rows that
+-- a function it calls inserts (its snapshot is older), so the checks come after.
+create temp table t_cases (n int primary key, batch uuid not null);
+insert into t_cases values
+  (1, pg_temp.case_batch(1, true, 102)),
+  (2, pg_temp.case_batch(2, true, 5000)),
+  (3, pg_temp.case_batch(3, true, 102, false)),
+  (4, pg_temp.case_batch(4, false, 102)),
+  (5, pg_temp.case_batch(5, true, 100, true, true)),
+  (6, pg_temp.case_batch(6, true, 150, true, true));
+
+create or replace function pg_temp.case_status(p_n int) returns text
+language sql as $$
+  select b.status::text from public.ingest_batches b join t_cases c on c.batch = b.id where c.n = p_n
+$$;
+
 -- 1–2. On, a normal month with enough history → loaded on its own, recorded as auto.
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(1, true, 102)),
+select is(pg_temp.case_status(1),
   'loaded', 'auto-approve on: a clean month loads without a person');
 select ok(exists(select 1 from public.pipeline_events
                  where batch_id = '33333333-cccc-4ccc-8ccc-0000000000c1' and stage = 'approved' and (detail ->> 'auto')::boolean),
@@ -65,21 +81,21 @@ select is((select count(*)::int from public.journal_entries where batch_id = '33
   2, 'its rows are in the books');
 
 -- 3. On, but the month is far out of line → waits for a person.
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(2, true, 5000)),
+select is(pg_temp.case_status(2),
   'awaiting_review', 'auto-approve on: an unusual month still waits');
 
 -- 4. On, but the company has no history → the check could not judge → waits.
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(3, true, 102, false)),
+select is(pg_temp.case_status(3),
   'awaiting_review', 'auto-approve on: no history to judge against → waits');
 
 -- 5. Off (the default) → a clean month waits as always.
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(4, false, 102)),
+select is(pg_temp.case_status(4),
   'awaiting_review', 'auto-approve off: a clean month waits for a person');
 
 -- 6–7. Flat history (stddev 0): the same value goes in; a different one waits.
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(5, true, 100, true, true)),
+select is(pg_temp.case_status(5),
   'loaded', 'flat history, same value → auto-approved');
-select is((select status::text from public.ingest_batches where id = pg_temp.case_batch(6, true, 150, true, true)),
+select is(pg_temp.case_status(6),
   'awaiting_review', 'flat history, a different value → waits (the z-score cannot judge it)');
 
 select * from finish();
