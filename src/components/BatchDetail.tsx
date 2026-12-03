@@ -141,7 +141,12 @@ export function BatchDetail({
           {/* Per-row detail — the stopped rows first, so the reviewer sees what needs a look */}
           {(() => {
             const active = filter === "auto" ? (summary.flagged ? "flagged" : summary.errors ? "error" : "all") : filter
-            const shown = active === "all" ? rows! : rows!.filter((r) => rowState(r) === active)
+            const picked = active === "all" ? rows! : rows!.filter((r) => rowState(r) === active)
+            // The check judges an account's total for the month, not one row — so in the
+            // stopped view an account's rows sit together and the reason is said once.
+            const shown = active === "flagged"
+              ? [...picked].sort((a, b) => (a.account_code ?? "").localeCompare(b.account_code ?? "", undefined, { numeric: true }) || a.row_num - b.row_num)
+              : picked
             const tabs: { key: "all" | RowState; label: string; n: number }[] = [
               { key: "flagged", label: "Stopped", n: summary.flagged },
               { key: "error", label: "Errors", n: summary.errors },
@@ -174,8 +179,9 @@ export function BatchDetail({
                       </tr>
                     </thead>
                     <tbody>
-                      {shown.map((r) => {
+                      {shown.map((r, i) => {
                         const st = rowState(r)
+                        const sameAccount = st === "flagged" && i > 0 && rowState(shown[i - 1]) === "flagged" && shown[i - 1].account_code === r.account_code
                         return (
                           <tr key={r.id} title={`Row ${r.row_num} of the file`}
                             className={cn("border-t border-border align-top",
@@ -191,7 +197,11 @@ export function BatchDetail({
                             <td className="whitespace-nowrap px-4 py-2.5 font-mono tabular-nums">{r.txn_date ?? "—"}</td>
                             <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">{r.debit ? eur.format(Number(r.debit)) : "·"}</td>
                             <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">{r.credit ? eur.format(Number(r.credit)) : "·"}</td>
-                            <td className="px-4 py-2.5"><RowStatus state={st} row={r} /></td>
+                            <td className="px-4 py-2.5">
+                              {sameAccount
+                                ? <span className="text-[13px] text-muted-foreground">↑ same account — see above</span>
+                                : <RowStatus state={st} row={r} account={r.account_code ? `${r.account_code}${accountName.get(r.account_code) ? ` ${accountName.get(r.account_code)}` : ""}` : null} />}
+                            </td>
                           </tr>
                         )
                       })}
@@ -434,7 +444,7 @@ function Stat({ label, value, tone }: { label: string; value: number; tone: "ok"
   )
 }
 
-function RowStatus({ state, row }: { state: RowState; row: StagingRowView }) {
+function RowStatus({ state, row, account }: { state: RowState; row: StagingRowView; account?: string | null }) {
   if (state === "error") {
     return (
       <span className="inline-flex items-start gap-1.5 text-destructive">
@@ -446,9 +456,12 @@ function RowStatus({ state, row }: { state: RowState; row: StagingRowView }) {
   if (state === "flagged") {
     const why = explainAnomaly(row.anomaly_reason)
     return (
-      <span className="inline-flex items-start gap-1.5 font-medium text-gold" title={why.stats ?? row.anomaly_reason ?? undefined}>
+      <span className="inline-flex items-start gap-1.5 text-gold" title={why.stats ?? row.anomaly_reason ?? undefined}>
         <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-        <span>{why.plain}</span>
+        <span>
+          {account && <span className="block text-[13px] font-normal text-muted-foreground">Account {account} — its total for the month:</span>}
+          <span className="font-medium">{why.plain}</span>
+        </span>
       </span>
     )
   }

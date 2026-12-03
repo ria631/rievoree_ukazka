@@ -233,7 +233,9 @@ export function Ingest() {
                 {!entityId ? "First choose a company in step 1."
                   : !period ? "Choose the month in step 1."
                   : !file ? "Choose a file in step 2."
-                  : "Every row is checked. Anything unusual waits for your approval below."}
+                  : eff.data?.rules.auto_approve
+                    ? "Every row is checked. Clean files go straight into the reports; anything unusual waits for you below."
+                    : "Every row is checked. Anything unusual waits for your approval below."}
               </p>
             </div>
             {mapError && <p role="alert" className="mt-3 text-sm text-destructive">{mapError}</p>}
