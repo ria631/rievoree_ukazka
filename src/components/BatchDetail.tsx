@@ -51,6 +51,9 @@ export function BatchDetail({
   onClose: () => void
 }) {
   const { data: rows, isLoading, error } = useBatchRows(batchId)
+  const { data: chart } = useEntityAccounts(entityId || undefined)
+  const accountName = useMemo(() => new Map((chart ?? []).map((a) => [a.code, a.name])), [chart])
+  const [filter, setFilter] = useState<"auto" | RowState | "all">("auto")
 
   const summary = useMemo(() => {
     const rs = rows ?? []
@@ -97,22 +100,21 @@ export function BatchDetail({
         <>
           {/* Summary + the checks that make approval mean something */}
           <div data-tour="batch-summary">
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Will load" value={summary.ok} tone="ok" />
-            <Stat label="Flagged (held)" value={summary.flagged} tone={summary.flagged ? "flagged" : "muted"} />
-            <Stat label="Errors (skipped)" value={summary.errors} tone={summary.errors ? "error" : "muted"} />
-            <Stat label="Rows total" value={summary.total} tone="muted" />
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+            <Stat label="Go into the reports" value={summary.ok} tone="ok" />
+            <Stat label="Stopped — check these" value={summary.flagged} tone={summary.flagged ? "flagged" : "muted"} />
+            <Stat label="Errors — left out" value={summary.errors} tone={summary.errors ? "error" : "muted"} />
           </div>
 
           <div data-live={summary.balanced ? "Debits = credits ✓" : "Debits ≠ credits ✗"} className={cn(
-            "mt-3 flex items-center gap-2 rounded-xl border p-3 font-mono text-xs",
+            "mt-3 flex items-center gap-2 rounded-xl border px-4 py-3 text-sm",
             summary.balanced ? "border-accent/40 bg-accent/10 text-accent" : "border-destructive/40 bg-destructive/10 text-destructive",
           )}>
             <Scale className="size-4" />
             {summary.balanced ? (
-              <span>Balanced — debits {eur.format(summary.debit)} = credits {eur.format(summary.credit)}.</span>
+              <span>{summary.total} rows · balanced — debits {eur.format(summary.debit)} = credits {eur.format(summary.credit)}.</span>
             ) : (
-              <span>Unbalanced — debits {eur.format(summary.debit)} vs credits {eur.format(summary.credit)} (off by {eur.format(Math.abs(summary.debit - summary.credit))}).</span>
+              <span>{summary.total} rows · unbalanced — debits {eur.format(summary.debit)} vs credits {eur.format(summary.credit)} (off by {eur.format(Math.abs(summary.debit - summary.credit))}).</span>
             )}
           </div>
 
@@ -136,38 +138,69 @@ export function BatchDetail({
           )}
           </div>
 
-          {/* Per-row detail */}
-          <div data-tour="batch-rows" className="mt-4 max-h-[42vh] overflow-auto rounded-xl border border-border">
-            <table className="w-full border-collapse text-xs">
-              <thead className="sticky top-0 bg-secondary/60">
-                <tr className="text-left font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
-                  <th className="px-3 py-2">#</th>
-                  <th className="px-3 py-2">Account</th>
-                  <th className="px-3 py-2">Date</th>
-                  <th className="px-3 py-2 text-right">Debit</th>
-                  <th className="px-3 py-2 text-right">Credit</th>
-                  <th className="px-3 py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody className="font-mono">
-                {rows!.map((r) => {
-                  const s = rowState(r)
-                  return (
-                    <tr key={r.id} className="border-t border-border align-top">
-                      <td className="px-3 py-2 text-muted-foreground tabular-nums">{r.row_num}</td>
-                      <td className="px-3 py-2">{r.account_code ?? "—"}</td>
-                      <td className="px-3 py-2 tabular-nums">{r.txn_date ?? "—"}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{r.debit ? eur.format(Number(r.debit)) : "·"}</td>
-                      <td className="px-3 py-2 text-right tabular-nums">{r.credit ? eur.format(Number(r.credit)) : "·"}</td>
-                      <td className="px-3 py-2">
-                        <RowStatus state={s} row={r} />
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          {/* Per-row detail — the stopped rows first, so the reviewer sees what needs a look */}
+          {(() => {
+            const active = filter === "auto" ? (summary.flagged ? "flagged" : summary.errors ? "error" : "all") : filter
+            const shown = active === "all" ? rows! : rows!.filter((r) => rowState(r) === active)
+            const tabs: { key: "all" | RowState; label: string; n: number }[] = [
+              { key: "flagged", label: "Stopped", n: summary.flagged },
+              { key: "error", label: "Errors", n: summary.errors },
+              { key: "ok", label: "Go in", n: summary.ok },
+              { key: "all", label: "All rows", n: summary.total },
+            ]
+            return (
+              <>
+                <div role="tablist" aria-label="Show rows" className="mt-5 flex flex-wrap gap-2">
+                  {tabs.map((t) => (
+                    <button key={t.key} type="button" role="tab" aria-selected={active === t.key} onClick={() => setFilter(t.key)}
+                      disabled={t.n === 0 && t.key !== "all"}
+                      className={cn("inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-40",
+                        active === t.key ? "border-accent bg-accent text-accent-foreground" : "border-border text-foreground hover:border-accent/60")}>
+                      {t.label}
+                      <span className={cn("rounded-full px-1.5 text-[12px] tabular-nums", active === t.key ? "bg-accent-foreground/15" : "bg-secondary")}>{t.n}</span>
+                    </button>
+                  ))}
+                </div>
+                <div data-tour="batch-rows" className="mt-3 max-h-[52vh] overflow-auto rounded-xl border border-border">
+                  <table className="w-full border-collapse text-sm">
+                    <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
+                      <tr className="text-left text-[13px] font-semibold text-muted-foreground">
+                        <th className="px-4 py-2.5">Account</th>
+                        <th className="px-4 py-2.5">Description</th>
+                        <th className="px-4 py-2.5">Date</th>
+                        <th className="px-4 py-2.5 text-right">Debit</th>
+                        <th className="px-4 py-2.5 text-right">Credit</th>
+                        <th className="px-4 py-2.5">Result</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {shown.map((r) => {
+                        const st = rowState(r)
+                        return (
+                          <tr key={r.id} title={`Row ${r.row_num} of the file`}
+                            className={cn("border-t border-border align-top",
+                              st === "flagged" && "bg-gold/[0.06] shadow-[inset_3px_0_0_var(--gold)]",
+                              st === "error" && "bg-destructive/[0.06] shadow-[inset_3px_0_0_var(--destructive)]")}>
+                            <td className="px-4 py-2.5">
+                              <span className="font-mono tabular-nums text-foreground">{r.account_code ?? "—"}</span>
+                              {r.account_code && accountName.get(r.account_code) && (
+                                <span className="block text-[13px] text-muted-foreground">{accountName.get(r.account_code)}</span>
+                              )}
+                            </td>
+                            <td className="max-w-[260px] truncate px-4 py-2.5 text-muted-foreground" title={r.description ?? undefined}>{r.description || "—"}</td>
+                            <td className="whitespace-nowrap px-4 py-2.5 font-mono tabular-nums">{r.txn_date ?? "—"}</td>
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">{r.debit ? eur.format(Number(r.debit)) : "·"}</td>
+                            <td className="whitespace-nowrap px-4 py-2.5 text-right font-mono tabular-nums">{r.credit ? eur.format(Number(r.credit)) : "·"}</td>
+                            <td className="px-4 py-2.5"><RowStatus state={st} row={r} /></td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )
+          })()}
 
           {/* Review-time column remap — fix mis-mapped source columns (common with
               connector/webhook data whose headers we don't control) and re-run the
@@ -183,15 +216,17 @@ export function BatchDetail({
 
           {canApprove && status === "awaiting_review" && (
             <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Button onClick={onApprove} disabled={approving || rejecting} className="font-mono">
-                {approving ? "Approving…" : `Approve — load ${summary.ok} row${summary.ok === 1 ? "" : "s"}`}
+              <Button onClick={onApprove} disabled={approving || rejecting} size="lg" className="font-semibold">
+                {approving ? "Approving…" : `Approve — add ${summary.ok} row${summary.ok === 1 ? "" : "s"} to the reports`}
               </Button>
-              <Button variant="outline" onClick={onReject} disabled={approving || rejecting}
-                className="font-mono text-destructive hover:bg-destructive/10">
+              <Button variant="outline" size="lg" onClick={onReject} disabled={approving || rejecting}
+                className="font-semibold text-destructive hover:bg-destructive/10">
                 {rejecting ? "Rejecting…" : "Reject"}
               </Button>
-              <span className="font-mono text-[12.5px] text-muted-foreground">
-                Flagged &amp; error rows stay behind; only the {summary.ok} clean rows load.
+              <span className="text-sm text-muted-foreground">
+                {summary.flagged + summary.errors > 0
+                  ? <>The {summary.flagged + summary.errors} stopped or wrong rows stay out — only the {summary.ok} good rows go into the reports.</>
+                  : <>All {summary.ok} rows go into the reports.</>}
               </span>
             </div>
           )}
@@ -229,15 +264,15 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
   if (!anyCode) {
     return (
       <div className="mt-4 rounded-xl border border-border bg-background/40 p-4 font-mono text-[12.5px] text-muted-foreground">
-        No account codes read yet — map the Account column in “Remap columns” above first.
+        No account numbers read yet — match the Account column in “Columns read wrong?” above first.
       </div>
     )
   }
   // All codes already in the chart → nothing to map.
   if (!unknown.length) {
     return (
-      <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/[0.06] px-4 py-2.5 font-mono text-[12.5px] text-accent">
-        <Check className="size-3.5" /> All account codes are in the chart.
+      <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-accent/30 bg-accent/[0.06] px-4 py-2.5 text-sm font-semibold text-accent">
+        <Check className="size-3.5" /> All account numbers are known.
       </div>
     )
   }
@@ -350,9 +385,9 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
 
   return (
     <details className="mt-4 rounded-xl border border-border bg-background/40 p-4 open:bg-background/60">
-      <summary className="flex cursor-pointer select-none items-center gap-2 font-mono text-[12.5px] uppercase tracking-widest text-muted-foreground">
-        <Wand2 className="size-3.5 text-accent" /> Remap columns
-        <span className="text-foreground/50">(fix mis-read columns &amp; re-check)</span>
+      <summary className="flex cursor-pointer select-none items-center gap-2 text-sm font-semibold  text-muted-foreground">
+        <Wand2 className="size-3.5 text-accent" /> Columns read wrong?
+        <span className="text-foreground/50">match them again and re-check</span>
       </summary>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Pick which source column feeds each field, then re-run validation — no re-upload.
@@ -386,14 +421,15 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
 function Stat({ label, value, tone }: { label: string; value: number; tone: "ok" | "flagged" | "error" | "muted" }) {
   const toneClass = {
     ok: "text-accent",
-    flagged: "text-cold",
+    flagged: "text-gold",
     error: "text-destructive",
-    muted: "text-foreground",
+    muted: "text-muted-foreground",
   }[tone]
   return (
-    <div data-live={`${label}: ${value}`} className="rounded-xl border border-border p-3">
-      <div className={cn("font-mono text-2xl font-semibold tabular-nums", toneClass)}>{value}</div>
-      <div className="mt-1 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">{label}</div>
+    <div data-live={`${label}: ${value}`} className="rounded-xl border border-border bg-background/40 px-4 py-3.5">
+      <div className={cn("font-display text-4xl font-extrabold leading-none tabular-nums", toneClass)}>{value}</div>
+      <div className="mt-1.5 text-sm font-semibold text-foreground">{label}</div>
+      <div className="text-[13px] text-muted-foreground">{value === 1 ? "row" : "rows"}</div>
     </div>
   )
 }
@@ -410,18 +446,15 @@ function RowStatus({ state, row }: { state: RowState; row: StagingRowView }) {
   if (state === "flagged") {
     const why = explainAnomaly(row.anomaly_reason)
     return (
-      <span className="inline-flex items-start gap-1.5 text-gold" title={row.anomaly_reason ?? undefined}>
-        <AlertTriangle className="mt-0.5 size-3.5 shrink-0" />
-        <span>
-          <span className="block">{why.plain}</span>
-          {why.stats && <span className="block text-[11.5px] text-muted-foreground">{why.stats}</span>}
-        </span>
+      <span className="inline-flex items-start gap-1.5 font-medium text-gold" title={why.stats ?? row.anomaly_reason ?? undefined}>
+        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+        <span>{why.plain}</span>
       </span>
     )
   }
   return (
     <span className="inline-flex items-center gap-1.5 text-accent">
-      <Check className="size-3.5" /> will load
+      <Check className="size-4" /> goes in
     </span>
   )
 }

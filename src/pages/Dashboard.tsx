@@ -7,6 +7,9 @@ import { buildRentRoll, rollKpis, occupancySeries } from "@/lib/data/rentroll"
 import { addMonths, lastClosed, mLabel, mLong, monthEnd, monthRange } from "@/lib/data/period"
 import { ChartCard, NoiTrend, ExpenseTreemap, RankBars, COLORS, eurShort } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, RatioTile, EntitySelect, useEntityScope, eur, pct } from "@/components/report/Kit"
+import { ExportButton } from "@/components/report/ExportButton"
+import { scopeName } from "@/lib/excel/report"
+import { overviewSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 
 /**
@@ -60,7 +63,8 @@ export function Dashboard() {
           ["try", <>Pick <b>one company</b> at the top — every number and chart follows.</>],
         ]}
         status={last ? <>Books closed to {mLong(last)}</> : undefined}
-        actions={<div data-tour="dash-filter"><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} /></div>}>
+        actions={<><div data-tour="dash-filter"><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} /></div>
+          <ExportButton disabled={!last} build={() => last ? overviewSpec({ scope: scopeName(entityId, names), last, series, byBuilding, costs }) : null} /></>}>
         How the portfolio did last month — what it earns, how full it is, how much cash is in the bank —
         and whether the lender would be comfortable. Showing <span className="text-foreground">{scopeLabel}</span>.
       </PageIntro>
