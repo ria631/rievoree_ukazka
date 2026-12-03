@@ -18,12 +18,26 @@ describe("Excel report specs", () => {
     expect(sheet.rows[0]._kind).toBe("section")
   })
 
-  it("journal: one row per month and document type across companies", () => {
-    const row = (entity: string, docs: number) => ({ entity_id: entity, period: "2026-09-01", doc_type: "SI", docs, lines: docs * 2, debit: docs * 10, credit: docs * 10, unbalanced: 0 })
-    const spec = journalSpec({ scope: "All companies (2)", periodLabel: "All months", tb: { lines: [], debit: 0, credit: 0 }, summary: [row("a", 3), row("b", 4)] })
-    const docs = spec.sheets[1].rows
-    expect(docs).toHaveLength(1)
-    expect(docs[0]).toMatchObject({ type: "Sales invoices", docs: 7, lines: 14, debit: 70 })
+  it("journal: one row per month, a column per document type, summed across companies", () => {
+    const row = (entity: string, type: string, docs: number) => ({ entity_id: entity, period: "2026-09-01", doc_type: type, docs, lines: docs * 2, debit: docs * 10, credit: docs * 10, unbalanced: 0 })
+    const spec = journalSpec({ scope: "All companies (2)", periodLabel: "All months", tb: { lines: [], debit: 0, credit: 0 },
+      summary: [row("a", "SI", 3), row("b", "SI", 4), row("a", "BS", 2)] })
+    const sheet = spec.sheets[1]
+    expect(sheet.columns.map((c) => c.header)).toEqual(["Month", "Sales invoices", "Bank statements", "Documents", "Lines", "Debit", "Credit"])
+    expect(sheet.rows).toHaveLength(2) // September + total
+    expect(sheet.rows[0]).toMatchObject({ t_SI: 7, t_BS: 2, docs: 9, lines: 18, debit: 90 })
+    expect(sheet.rows[1]).toMatchObject({ _kind: "total", docs: 9 })
+  })
+
+  it("trial balance groups accounts by type with a subtotal each, and the first sheet has key figures", () => {
+    const tb = { lines: [
+      { code: "4000", name: "Rental income", type: "revenue", debit: 0, credit: 100 },
+      { code: "1100", name: "Receivables", type: "asset", debit: 100, credit: 0 },
+    ], debit: 100, credit: 100 }
+    const sheet = journalSpec({ scope: "X", periodLabel: "Sep 2026", tb, summary: [] }).sheets[0]
+    expect(sheet.rows.map((r) => r._kind ?? "line")).toEqual(["section", "line", "subtotal", "section", "line", "subtotal", "total"])
+    expect(sheet.rows[0].code).toBe("Assets")
+    expect(sheet.kpis?.[3]).toMatchObject({ value: 0, tone: "good" })
   })
 
   it("file names name the report, the companies and the period", () => {

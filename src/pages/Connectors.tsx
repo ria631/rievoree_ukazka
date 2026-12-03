@@ -85,11 +85,11 @@ export function Connectors() {
           ["try", <>Press <b>Sync now</b> on the shared spreadsheet below — the database fetches it and checks every row, live.</>],
           ["see", <>Adding your own sheet needs your own account — real data never goes into the shared demo.</>],
         ] : [
-          ["see", <><b>Connect a sheet once</b> — a Google Sheet or CSV link; the app re-reads it every hour.</>],
-          ["try", <>No sheet yet? <b>Use the sample sheet</b> in the form, save, then press <b>Sync now</b>.</>],
+          ["see", <><b>What a connector is</b> — a saved link to a spreadsheet (Google Sheets, or any link to a .csv file). It replaces the monthly upload.</>],
+          ["try", <><b>Try it in three clicks:</b> in the form below press <b>Use the sample sheet</b>, pick a company and <b>Save</b>, then press <b>Sync now</b> on the new connector. Its rows appear on the <b>Ingest</b> page.</>],
         ]}>
-        Connect a spreadsheet once and the app re-reads it every hour, importing new rows with the same checks
-        and approval as an upload.
+        Instead of uploading a file every month, give the app a link to your spreadsheet. Every hour it opens the
+        link by itself and brings in the new rows — checked the same way as an upload.
       </PageIntro>
 
       {/* In the demo the one thing to do is Sync now — so the shared sheet comes first. */}

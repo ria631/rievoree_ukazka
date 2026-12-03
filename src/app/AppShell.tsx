@@ -15,6 +15,7 @@ import { supabase } from "@/lib/supabase"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { openDemoGate, switchDemoIdentity } from "@/lib/demoSession"
 import { DemoGateHost } from "@/components/DemoGate"
+import { GlobalTooltip } from "@/components/GlobalTooltip"
 import { requestTourStart } from "@/lib/tourBus"
 import { cn } from "@/lib/utils"
 
@@ -61,6 +62,7 @@ export function AppShell() {
       {onPaper ? <PaperLayout path={path} /> : <AppLayout path={path} role={role} email={session?.user.email ?? ""} isDemo={isDemo} />}
       <CodeOverlay />
       <DemoGateHost />
+      <GlobalTooltip />
     </XrayPanelProvider>
   )
 }

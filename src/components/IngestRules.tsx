@@ -36,6 +36,7 @@ export function IngestRules({ entityId, entityName }: { entityId: string | undef
 
   const [threshold, setThreshold] = useState(3.0)
   const [currencies, setCurrencies] = useState<string[]>(["EUR", "USD", "GBP"])
+  const [autoApprove, setAutoApprove] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [advanced, setAdvanced] = useState(false)
 
@@ -44,6 +45,7 @@ export function IngestRules({ entityId, entityName }: { entityId: string | undef
     if (!eff) return
     setThreshold(eff.rules.zscore?.threshold ?? 3.0)
     setCurrencies(eff.rules.allowed_currencies ?? ["EUR"])
+    setAutoApprove(!!eff.rules.auto_approve)
     setDirty(false)
   }, [eff])
 
@@ -62,6 +64,7 @@ export function IngestRules({ entityId, entityName }: { entityId: string | undef
       ...eff.rules,
       allowed_currencies: currencies.length ? currencies : ["EUR"],
       zscore: { ...eff.rules.zscore, threshold },
+      auto_approve: autoApprove,
     }
     save.mutate(next)
     setDirty(false)
@@ -144,6 +147,28 @@ export function IngestRules({ entityId, entityName }: { entityId: string | undef
                 )
               })}
             </div>
+          </div>
+
+          <div>
+            <h3 className="text-base font-semibold text-foreground">3 · Approve automatically?</h3>
+            <label className={cn("mt-3 flex cursor-pointer items-start gap-4 rounded-xl border p-4 transition",
+              autoApprove ? "border-accent bg-accent/10 ring-1 ring-accent/40" : "border-border hover:border-accent/60")}>
+              <input type="checkbox" checked={autoApprove} onChange={(e) => { setAutoApprove(e.target.checked); setDirty(true) }}
+                className="peer sr-only" />
+              <span aria-hidden className={cn("relative mt-0.5 h-6 w-11 flex-none rounded-full transition peer-focus-visible:ring-2 peer-focus-visible:ring-accent/60",
+                autoApprove ? "bg-accent" : "bg-secondary ring-1 ring-border")}>
+                <span className={cn("absolute top-0.5 size-5 rounded-full bg-background shadow transition-all", autoApprove ? "left-[22px]" : "left-0.5")} />
+              </span>
+              <span className="text-sm leading-relaxed text-muted-foreground">
+                <b className="block text-[15px] font-semibold text-foreground">
+                  {autoApprove ? "On — clean files go straight into the reports" : "Off — every file waits for you"}
+                </b>
+                When it's on, a file goes into the reports without waiting for you — but only if <b className="text-foreground">nothing
+                was stopped</b>, <b className="text-foreground">no row has an error</b>, <b className="text-foreground">debits equal
+                credits</b>, and every account had <b className="text-foreground">at least 3 earlier months</b> to compare with.
+                Anything else still waits for you. Every automatic approval is recorded.
+              </span>
+            </label>
           </div>
 
           {/* For experts only: the exact number behind the three choices. */}

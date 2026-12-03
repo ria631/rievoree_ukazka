@@ -13,6 +13,8 @@ export interface RulesetRules {
   allowed_currencies: string[]
   amount_mode: "split" | "signed"
   zscore: { threshold?: number; min_history_periods?: number; trailing_months?: number }
+  /** Load a batch on its own when nothing was stopped (see the auto-approve migration). */
+  auto_approve?: boolean
 }
 
 export interface EffectiveRuleset {
