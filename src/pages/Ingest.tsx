@@ -42,8 +42,8 @@ function canManage(role: string | null) {
 function statusTone(status: string): string {
   if (status === "loaded") return "bg-signal text-signal-foreground"
   if (status === "awaiting_review") return "bg-cold/15 text-cold ring-1 ring-cold/30"
-  if (status === "rejected" || status === "failed")
-    return "bg-destructive text-destructive-foreground"
+  if (status === "failed") return "bg-destructive text-destructive-foreground"
+  if (status === "rejected") return "bg-secondary text-muted-foreground line-through decoration-1 ring-1 ring-border"
   return "bg-secondary text-muted-foreground ring-1 ring-border" // in-flight
 }
 
@@ -52,7 +52,7 @@ function statusLabel(status: string): string {
   switch (status) {
     case "loaded": return "Done"
     case "awaiting_review": return "Needs review"
-    case "rejected":
+    case "rejected": return "Rejected"
     case "failed": return "Failed"
     case "received":
     case "queued": return "Waiting"
@@ -80,6 +80,7 @@ export function Ingest() {
 
   const eff = useEntityRuleset(entityId || undefined)
   const saveRules = useSaveRuleset(entityId || undefined)
+  const saveAuto = useSaveRuleset(entityId || undefined)
   const accounts = useEntityAccounts(entityId || undefined)
   const upsertAccounts = useUpsertAccounts(entityId || undefined)
 
@@ -206,6 +207,15 @@ export function Ingest() {
               />
               <MonthPicker value={period} onChange={setPeriod} />
             </div>
+            {/* The company's auto-approval switch, right where files go in (also under Advanced settings). */}
+            {entityId && eff.data && (
+              <AutoApproveSwitch
+                on={!!eff.data.rules.auto_approve}
+                busy={saveAuto.isPending}
+                error={saveAuto.isError ? (saveAuto.error as Error).message : null}
+                onToggle={(next) => { if (eff.data) saveAuto.mutate({ ...eff.data.rules, auto_approve: next }) }}
+              />
+            )}
           </Step>
 
           <Step n={2} title="Choose your file" done={!!file}>
@@ -364,6 +374,12 @@ export function Ingest() {
       </section>
 
       {/* Advanced: how strict the checks are + the chart of accounts — folded away. */}
+      {canManage(role) && !entityId && (
+        <p className="mt-12 rounded-2xl bg-card/50 px-5 py-4 text-sm text-muted-foreground ring-1 ring-border">
+          <b className="text-foreground">Advanced settings</b> — automatic approval, how strict the checks are and the
+          company's accounts — appear here once you pick a company in step 1.
+        </p>
+      )}
       {canManage(role) && entityId && (
         <details className="group mt-12 rounded-2xl bg-card/50 ring-1 ring-border open:bg-card/70">
           <summary className="cursor-pointer select-none list-none px-5 py-4 text-sm font-semibold text-foreground">
@@ -512,6 +528,32 @@ function FilePicker({ file, accept, onPick, hint }: { file: File | null; accept:
           <span className="block text-sm text-muted-foreground">{file ? "Click to choose a different file" : `or drag it here · ${hint}`}</span>
         </span>
       </label>
+    </div>
+  )
+}
+
+/** On / off for "clean files go straight into the reports" — saved at once as a
+ *  new version of the company's checking rules. */
+function AutoApproveSwitch({ on, busy, error, onToggle }: { on: boolean; busy: boolean; error: string | null; onToggle: (next: boolean) => void }) {
+  return (
+    <div className="mt-4">
+      <button type="button" role="switch" aria-checked={on} disabled={busy} onClick={() => onToggle(!on)}
+        data-tour="auto-approve"
+        className={cn("flex w-full items-center gap-4 rounded-xl border p-4 text-left transition disabled:opacity-60",
+          on ? "border-accent bg-accent/10 ring-1 ring-accent/40" : "border-border hover:border-accent/60")}>
+        <span aria-hidden className={cn("relative h-6 w-11 flex-none rounded-full transition", on ? "bg-accent" : "bg-secondary ring-1 ring-border")}>
+          <span className={cn("absolute top-0.5 size-5 rounded-full bg-background shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
+        </span>
+        <span className="text-sm leading-relaxed text-muted-foreground">
+          <b className="block text-[15px] font-semibold text-foreground">
+            Approve clean files automatically: {busy ? "saving…" : on ? "On" : "Off"}
+          </b>
+          {on
+            ? "A file with nothing unusual, no errors and balanced debits and credits goes straight into the reports. Anything else waits for you."
+            : "Every file waits for you to approve it. Turn on to let clean files go straight into the reports."}
+        </span>
+      </button>
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">Could not save: {error}</p>}
     </div>
   )
 }
