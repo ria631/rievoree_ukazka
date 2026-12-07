@@ -361,6 +361,22 @@ html.tour-rail .app-main {
   padding-left: calc(var(--tour-left, 408px) + 36px);
 }
 
+/* Guided tour on a phone or tablet: the card is a bottom sheet (44vh). The
+   X-ray button, the X-ray drawer and the phone menu end above it, so nothing
+   covers the card's buttons. While the tour chooser is open the button hides. */
+html.tour-sheet [data-tour="xray-button"] {
+  bottom: calc(44vh + 1rem);
+}
+html.tour-sheet .xray-sheet,
+html.tour-sheet [data-mobile-menu] {
+  bottom: calc(44vh + 0.75rem);
+  height: auto;
+}
+html.tour-choosing [data-tour="xray-button"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* The X-ray drawer sits under the page: a torn lime lip along its left edge. */
 .torn-lip::before {
   content: "";

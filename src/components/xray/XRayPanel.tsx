@@ -87,7 +87,7 @@ export function XRayPanel() {
           showCloseButton={false}
           onInteractOutside={(e) => e.preventDefault()}
           onPointerDownOutside={(e) => e.preventDefault()}
-          className="dark torn-lip z-[75] flex w-full flex-col gap-0 border-l border-border bg-[#030C0B] p-0 text-foreground shadow-[-30px_0_60px_-30px_rgba(0,0,0,0.9)] sm:max-w-[520px]"
+          className="dark torn-lip xray-sheet z-[75] flex w-full flex-col gap-0 border-l border-border bg-[#030C0B] p-0 text-foreground shadow-[-30px_0_60px_-30px_rgba(0,0,0,0.9)] sm:max-w-[520px]"
         >
           <div className="flex items-center gap-3 border-b border-border px-[18px] py-4">
             <SheetTitle className="font-display text-xl font-extrabold uppercase leading-none">X-ray</SheetTitle>

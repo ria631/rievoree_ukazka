@@ -6,7 +6,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth/useAuth"
-import { tourControl, useTourStartRequest } from "@/lib/tourBus"
+import { requestMobileMenu, tourControl, useTourStartRequest } from "@/lib/tourBus"
 import { prewarmHighlighter } from "@/lib/code-xray"
 import { useXrayPanel } from "@/components/xray/XrayPanelContext"
 import { CODE_MAP } from "@/components/xray/codeMap"
@@ -41,6 +41,8 @@ const PAD = 10 // spotlight padding around the target
 const RAIL_X = 14
 const RAIL_W = 368
 const RAIL_MIN_VW = 1180 // below this the card is a bottom sheet (rail + page must fit)
+const PHONE_MENU_VW = 900 // below this the header's role switch and page list are in the phone menu
+const MENU_TARGETS = new Set(["role-switch", "main-nav"])
 const SHEET_VH = 0.44
 
 // Pacing — unhurried, so a visitor can follow every move.
@@ -61,10 +63,16 @@ function shown(el: Element | null): el is HTMLElement {
   return r.width > 0 && r.height > 0
 }
 
+/** The visible match: the header and the phone menu both carry some targets. */
+function pick(selector: string): HTMLElement | null {
+  const all = [...document.querySelectorAll<HTMLElement>(selector)]
+  return all.find(shown) ?? all[0] ?? null
+}
+
 async function waitFor(selector: string, timeout: number, alive: () => boolean) {
   const t0 = performance.now()
   while (alive() && performance.now() - t0 < timeout) {
-    const el = document.querySelector(selector)
+    const el = pick(selector)
     if (shown(el)) return el
     await sleep(100)
   }
@@ -180,6 +188,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
       const on = railMode()
       setRail(on)
       html.classList.toggle("tour-rail", on)
+      html.classList.toggle("tour-sheet", !on)
       html.style.setProperty("--tour-left", `${RAIL_X + RAIL_W + 26}px`)
     }
     apply()
@@ -189,7 +198,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
     prewarmHighlighter() // "Show the code" opens instantly
     return () => {
       window.removeEventListener("resize", apply)
-      html.classList.remove("tour-rail")
+      html.classList.remove("tour-rail", "tour-sheet")
       html.style.overflowAnchor = prev[0]; body.style.paddingBottom = prev[1]
     }
   }, [running])
@@ -207,7 +216,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
 
       // 1 · the target (cached; re-queried only if it changed or re-mounted)
       if (!st.sel) st.el = null
-      else if (!st.el || !st.el.isConnected || st.elSel !== st.sel) { st.el = document.querySelector<HTMLElement>(st.sel); st.elSel = st.sel }
+      else if (!st.el || !st.el.isConnected || st.elSel !== st.sel) { st.el = pick(st.sel); st.elSel = st.sel }
       let r: DOMRect | null = null
       if (st.el) { const b = st.el.getBoundingClientRect(); if (b.width > 0 && b.height > 0) r = b }
 
@@ -338,6 +347,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
       if (s.xray === "keep") { /* leave the panel as is */ }
       else if (s.xray) openTo(s.xray)
       else setOpen(false)
+      requestMobileMenu(!!s.target && MENU_TARGETS.has(s.target) && window.innerWidth < PHONE_MENU_VW)
 
       if (s.target) {
         const el = await waitFor(sel(s.target), s.optional ? 3500 : 6000, alive)
@@ -389,7 +399,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
         if (!alive()) return
         if (s.target) {
           st.sel = sel(s.target)
-          const el = document.querySelector<HTMLElement>(sel(s.target))
+          const el = pick(sel(s.target))
           if (el) {
             const r = el.getBoundingClientRect()
             // Off screen — or grown past the fold by what the action opened.
@@ -464,6 +474,7 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
     runId.current++
     tourControl("entity", "all") // leave the reports as the visitor found them
     setRunning(false); setOpen(false); setReadyStep(-1)
+    requestMobileMenu(false)
     setCursor((p) => ({ ...p, on: false })); setAuto(false)
     stage.current = freshStage()
   }
@@ -477,17 +488,64 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
   // The menu's "Tour" button asks over the bus; offer the routes again.
   useTourStartRequest(() => { if (!running) setChoice("pending") })
 
+  // The chooser is a modal dialog: focus stays inside, Esc or a click on the
+  // backdrop means "I'll explore myself".
+  const choosing = choice === "pending" && !running
+  const chooserRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!choosing) return
+    const html = document.documentElement
+    html.classList.add("tour-choosing")
+    const before = document.activeElement as HTMLElement | null
+    const buttons = () => [...(chooserRef.current?.querySelectorAll<HTMLElement>("button") ?? [])]
+    const t = window.setTimeout(() => buttons()[0]?.focus(), 50)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); chooseSelf(); return }
+      if (e.key !== "Tab") return
+      const list = buttons()
+      if (!list.length) return
+      const at = list.indexOf(document.activeElement as HTMLElement)
+      if (e.shiftKey && at <= 0) { e.preventDefault(); list[list.length - 1].focus() }
+      else if (!e.shiftKey && (at === -1 || at === list.length - 1)) { e.preventDefault(); list[0].focus() }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => {
+      window.clearTimeout(t)
+      window.removeEventListener("keydown", onKey)
+      html.classList.remove("tour-choosing")
+      before?.focus?.()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choosing])
+
+  // Keyboard during the tour: arrows step, Esc ends.
+  useEffect(() => {
+    if (!running) return
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t?.closest("input, textarea, select, [contenteditable='true'], [role='listbox'], [role='menu'], [role='slider']")) return
+      if (e.key === "Escape") { e.preventDefault(); end() }
+      else if (e.key === "ArrowRight") { e.preventDefault(); next() }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); back() }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, i, steps.length])
+
   return (
     <>
       {/* First-visit choice — guided agent vs explore yourself */}
       <AnimatePresence>
-        {choice === "pending" && !running && (
+        {choosing && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-6 backdrop-blur-sm">
-            <motion.div initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="w-full max-w-3xl rounded-2xl border border-border bg-card p-6 shadow-soft ring-1 ring-border md:p-8">
+            onClick={(e) => { if (e.target === e.currentTarget) chooseSelf() }}
+            className="fixed inset-0 z-[60] flex items-start justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-sm sm:items-center sm:p-6">
+            <motion.div ref={chooserRef} role="dialog" aria-modal="true" aria-labelledby="tour-chooser-title"
+              initial={{ opacity: 0, y: 20, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="my-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-5 shadow-soft ring-1 ring-border sm:p-6 md:p-8">
               <span className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">Welcome to the demo</span>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">How do you want to look around?</h2>
+              <h2 id="tour-chooser-title" className="mt-2 text-2xl font-semibold tracking-tight">How do you want to look around?</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">It's read-only — nothing you do is saved.</p>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <button onClick={() => start("quick")}
@@ -704,7 +762,7 @@ function ChapterMenu({ steps, chapters, current, onPick }: {
 }) {
   const at = chapters.indexOf(current)
   return (
-    <div className="absolute right-3 top-10 z-10 w-56 rounded-xl bg-card p-1.5 shadow-soft ring-1 ring-border">
+    <div className="absolute right-3 top-10 z-10 max-h-[calc(44vh-3.5rem)] w-56 overflow-y-auto overscroll-contain rounded-xl bg-card p-1.5 shadow-soft ring-1 ring-border min-[1180px]:max-h-[70vh]">
       <p className="px-2.5 pb-1 pt-1.5 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">Jump to</p>
       {chapters.map((c, k) => {
         const n = steps.filter((s) => s.chapter === c).length
