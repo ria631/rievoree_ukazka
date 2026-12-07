@@ -3,7 +3,7 @@
 //
 //   * CSV → typed staging rows (the same shape ingest_connector_rows expects),
 //     with header-alias mapping + formula-injection sanitization (PLAN §9).
-//   * HMAC-SHA256 + constant-time compare (webhook signature + OAuth state).
+//   * HMAC-SHA256 + constant-time compare (webhook signature).
 //
 // Kept dependency-free (Web Crypto only) so it runs in the Deno edge runtime.
 // ============================================================================
@@ -66,32 +66,6 @@ export function timingSafeEqual(a: string, b: string): boolean {
 export async function sha256Hex(text: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", enc.encode(text))
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("")
-}
-
-// ---- Signed OAuth state (HMAC, no DB round-trip) ---------------------------
-
-function b64url(s: string): string {
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-}
-function b64urlDecode(s: string): string {
-  const pad = s.length % 4 === 0 ? "" : "=".repeat(4 - (s.length % 4))
-  return atob(s.replace(/-/g, "+").replace(/_/g, "/") + pad)
-}
-
-export async function signState(secret: string, payload: Record<string, unknown>): Promise<string> {
-  const body = b64url(JSON.stringify(payload))
-  const sig = await hmacHex(secret, body)
-  return `${body}.${sig}`
-}
-
-export async function verifyState(secret: string, state: string): Promise<Record<string, unknown> | null> {
-  const dot = state.lastIndexOf(".")
-  if (dot < 0) return null
-  const body = state.slice(0, dot)
-  const sig = state.slice(dot + 1)
-  const expected = await hmacHex(secret, body)
-  if (!timingSafeEqual(sig, expected)) return null
-  try { return JSON.parse(b64urlDecode(body)) } catch { return null }
 }
 
 // ---- CSV → typed rows ------------------------------------------------------
