@@ -43,3 +43,19 @@ export function useTourStartRequest(handler: () => void) {
     return () => window.removeEventListener(START, on)
   }, [])
 }
+
+/** Below 900px the role switch and the page list live in the phone menu; the
+ *  tour opens it for the steps that point at them. */
+const MENU = "xray-tour-menu"
+export function requestMobileMenu(open: boolean) {
+  window.dispatchEvent(new CustomEvent(MENU, { detail: open }))
+}
+export function useMobileMenuRequest(handler: (open: boolean) => void) {
+  const ref = useRef(handler)
+  ref.current = handler
+  useEffect(() => {
+    const on = (e: Event) => ref.current(!!(e as CustomEvent<boolean>).detail)
+    window.addEventListener(MENU, on)
+    return () => window.removeEventListener(MENU, on)
+  }, [])
+}

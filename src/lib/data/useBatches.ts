@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
+import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 
 export interface Batch {
@@ -55,6 +56,7 @@ export function useUploadBatch() {
       file: File
       rows?: unknown[] | null
     }) => {
+      await assertNotDemo()
       const fileName = args.file.name
 
       const created = await supabase.functions.invoke("ingest-submit", {
@@ -117,6 +119,7 @@ export function useApproveBatch() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (batchId: string) => {
+      await assertNotDemo()
       const { data, error } = await supabase.rpc("approve_batch", {
         p_batch_id: batchId,
       })
@@ -188,6 +191,7 @@ export function useReprocessBatch() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (v: { batchId: string; rows: unknown[] }) => {
+      await assertNotDemo()
       const { error } = await supabase.rpc("process_uploaded_rows", {
         p_batch_id: v.batchId, p_rows: v.rows,
       })
@@ -206,6 +210,7 @@ export function useRecheckBatch() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (batchId: string) => {
+      await assertNotDemo()
       const { error } = await supabase.rpc("recheck_batch", { p_batch_id: batchId })
       if (error) throw new Error(error.message)
     },
@@ -221,6 +226,7 @@ export function useRejectBatch() {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (batchId: string) => {
+      await assertNotDemo()
       const { error } = await supabase.rpc("reject_batch", { p_batch_id: batchId })
       if (error) throw new Error(error.message)
     },

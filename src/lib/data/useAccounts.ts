@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
+import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 import { skAccountType } from "./skChart"
 
@@ -64,6 +65,7 @@ export function useUpsertAccounts(entityId: string | undefined) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (accounts: Account[]) => {
+      await assertNotDemo()
       const { error } = await supabase.rpc("upsert_accounts", {
         p_entity_id: entityId,
         p_accounts: accounts,

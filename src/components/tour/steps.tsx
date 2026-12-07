@@ -390,7 +390,7 @@ export const STEPS: Step[] = [
   {
     id: "role", chapter: "Upload data", route: "/journal", target: "role-switch", code: "role-switch",
     title: "Switching you to a Manager",
-    body: "A Viewer only reads reports. A Manager can also upload data, review it and approve it. In the demo you switch at the top right — I'll click it for you.",
+    body: "A Viewer only reads reports. A Manager can also upload data, review it and approve it. In the demo you switch in the header (in the ☰ menu on a phone) — I'll click it for you.",
     money: "Who may put a number into the books is a control in itself (segregation of duties).",
     tech: "Both demo identities are locked read-only in the database: a trigger refuses their writes, whatever the screen shows.",
     actions: [

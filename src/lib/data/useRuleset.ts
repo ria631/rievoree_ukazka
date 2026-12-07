@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
+import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 
 /**
@@ -76,6 +77,7 @@ export function useSaveRuleset(entityId: string | undefined) {
   const qc = useQueryClient()
   return useMutation({
     mutationFn: async (rules: RulesetRules) => {
+      await assertNotDemo()
       const { data, error } = await supabase.rpc("set_entity_ruleset", {
         p_entity_id: entityId,
         p_rules: rules,

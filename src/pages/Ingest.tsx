@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth/useAuth"
-import { OwnWorkspacePrompt } from "@/components/OwnWorkspacePrompt"
+import { OwnWorkspacePrompt, useLeaveDemo } from "@/components/OwnWorkspacePrompt"
+import { useDemoGuard } from "@/lib/demoReadOnly"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { useEntities } from "@/lib/data/useEntities"
 import { useBatches, useUploadBatch, useApproveBatch, useRejectBatch } from "@/lib/data/useBatches"
@@ -42,8 +43,8 @@ function canManage(role: string | null) {
 function statusTone(status: string): string {
   if (status === "loaded") return "bg-signal text-signal-foreground"
   if (status === "awaiting_review") return "bg-cold/15 text-cold ring-1 ring-cold/30"
-  if (status === "rejected" || status === "failed")
-    return "bg-destructive text-destructive-foreground"
+  if (status === "failed") return "bg-destructive text-destructive-foreground"
+  if (status === "rejected") return "bg-secondary text-muted-foreground line-through decoration-1 ring-1 ring-border"
   return "bg-secondary text-muted-foreground ring-1 ring-border" // in-flight
 }
 
@@ -52,7 +53,7 @@ function statusLabel(status: string): string {
   switch (status) {
     case "loaded": return "Done"
     case "awaiting_review": return "Needs review"
-    case "rejected":
+    case "rejected": return "Rejected"
     case "failed": return "Failed"
     case "received":
     case "queued": return "Waiting"
@@ -77,9 +78,12 @@ export function Ingest() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [pending, setPending] = useState<{ rows: StagingRow[]; codes: string[]; period: string } | null>(null)
   const [mapError, setMapError] = useState<string | null>(null)
+  const [demoPreview, setDemoPreview] = useState<DemoPreviewData | null>(null)
+  const { guard } = useDemoGuard()
 
   const eff = useEntityRuleset(entityId || undefined)
   const saveRules = useSaveRuleset(entityId || undefined)
+  const saveAuto = useSaveRuleset(entityId || undefined)
   const accounts = useEntityAccounts(entityId || undefined)
   const upsertAccounts = useUpsertAccounts(entityId || undefined)
 
@@ -107,6 +111,7 @@ export function Ingest() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setMapError(null)
+    setDemoPreview(null)
     if (!file || !entityId || !period) return
 
     // Effective aliases = the entity ruleset's, plus any manual mapping the user set.
@@ -114,8 +119,8 @@ export function Ingest() {
     const aliases = { ...rules.header_aliases, ...(mapping ?? {}) }
 
     // Persist the mapping onto the entity's ruleset (record of how it was read);
-    // abort the upload if that publish fails.
-    if (mapping && eff.data) {
+    // abort the upload if that publish fails. The demo saves nothing.
+    if (mapping && eff.data && !isDemo) {
       try {
         await saveRules.mutateAsync({
           ...eff.data.rules,
@@ -152,6 +157,10 @@ export function Ingest() {
     // Any account codes not yet in the chart? Classify them first, then upload.
     const have = new Set((accounts.data ?? []).map((a) => a.code))
     const unknown = [...new Set(rows.map((r) => r.account_code).filter((c): c is string => !!c && !have.has(c)))]
+
+    // The demo stops here: the file was read in the browser, nothing is sent.
+    if (isDemo) { setDemoPreview({ rows, period: filePeriod, unknown: unknown.length }); return }
+
     if (unknown.length) { setPending({ rows, codes: unknown, period: filePeriod }); return }
 
     doUpload(rows, filePeriod)
@@ -178,13 +187,13 @@ export function Ingest() {
 
       {isDemo && (
         <OwnWorkspacePrompt compact
-          title="This is a demo — nothing you upload is saved"
-          body="To upload your own files, create an account. Your data then stays in your own private workspace, visible only to people you invite." />
+          title="This is a demo — files never leave your browser"
+          body="Try the form with the sample file: it is read and checked here, and nothing is sent or saved. To upload for real, create an account. Your data then stays in your own private workspace, visible only to people you invite." />
       )}
 
       {/* Upload — only managers/admins may submit (submit_batch enforces it too).
-          In the shared demo the form stays (the guided tour walks through it);
-          the database refuses the write and the prompt above says why. */}
+          In the shared demo the form stays (the guided tour walks through it)
+          and ends in a preview; the database would refuse the write anyway. */}
       {!canManage(role) ? (
         <div className="rounded-2xl bg-card px-6 py-6 font-mono text-xs leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
           Your role is read-only — uploading and approving batches is for managers
@@ -206,6 +215,15 @@ export function Ingest() {
               />
               <MonthPicker value={period} onChange={setPeriod} />
             </div>
+            {/* The company's auto-approval switch, right where files go in (also under Advanced settings). */}
+            {entityId && eff.data && (
+              <AutoApproveSwitch
+                on={!!eff.data.rules.auto_approve}
+                busy={saveAuto.isPending}
+                error={saveAuto.isError ? (saveAuto.error as Error).message : null}
+                onToggle={guard((next: boolean) => { if (eff.data) saveAuto.mutate({ ...eff.data.rules, auto_approve: next }) })}
+              />
+            )}
           </Step>
 
           <Step n={2} title="Choose your file" done={!!file}>
@@ -243,6 +261,7 @@ export function Ingest() {
               <p role="alert" className="mt-3 text-sm text-destructive">Could not save the column choice: {(saveRules.error as Error).message}</p>
             )}
             {upload.error && <p role="alert" className="mt-3 text-sm text-destructive">{upload.error.message}</p>}
+            {demoPreview && <DemoPreview data={demoPreview} />}
             {upload.data && (
               <p className="mt-3 text-sm font-semibold text-accent">
                 {upload.data.status === "duplicate"
@@ -355,8 +374,8 @@ export function Ingest() {
             status={selected.status}
             canApprove={canManage(role)}
             approving={approve.isPending}
-            onApprove={() => approve.mutate(selected.id)}
-            onReject={() => reject.mutate(selected.id, { onSuccess: () => setSelectedId(null) })}
+            onApprove={guard(() => approve.mutate(selected.id))}
+            onReject={guard(() => reject.mutate(selected.id, { onSuccess: () => setSelectedId(null) }))}
             rejecting={reject.isPending}
             onClose={() => setSelectedId(null)}
           />
@@ -364,6 +383,12 @@ export function Ingest() {
       </section>
 
       {/* Advanced: how strict the checks are + the chart of accounts — folded away. */}
+      {canManage(role) && !entityId && (
+        <p className="mt-12 rounded-2xl bg-card/50 px-5 py-4 text-sm text-muted-foreground ring-1 ring-border">
+          <b className="text-foreground">Advanced settings</b> — automatic approval, how strict the checks are and the
+          company's accounts — appear here once you pick a company in step 1.
+        </p>
+      )}
       {canManage(role) && entityId && (
         <details className="group mt-12 rounded-2xl bg-card/50 ring-1 ring-border open:bg-card/70">
           <summary className="cursor-pointer select-none list-none px-5 py-4 text-sm font-semibold text-foreground">
@@ -512,6 +537,84 @@ function FilePicker({ file, accept, onPick, hint }: { file: File | null; accept:
           <span className="block text-sm text-muted-foreground">{file ? "Click to choose a different file" : `or drag it here · ${hint}`}</span>
         </span>
       </label>
+    </div>
+  )
+}
+
+/** On / off for "clean files go straight into the reports" — saved at once as a
+ *  new version of the company's checking rules. */
+function AutoApproveSwitch({ on, busy, error, onToggle }: { on: boolean; busy: boolean; error: string | null; onToggle: (next: boolean) => void }) {
+  return (
+    <div className="mt-4">
+      <button type="button" role="switch" aria-checked={on} disabled={busy} onClick={() => onToggle(!on)}
+        data-tour="auto-approve"
+        className={cn("flex w-full items-center gap-4 rounded-xl border p-4 text-left transition disabled:opacity-60",
+          on ? "border-accent bg-accent/10 ring-1 ring-accent/40" : "border-border hover:border-accent/60")}>
+        <span aria-hidden className={cn("relative h-6 w-11 flex-none rounded-full transition", on ? "bg-accent" : "bg-secondary ring-1 ring-border")}>
+          <span className={cn("absolute top-0.5 size-5 rounded-full bg-background shadow transition-all", on ? "left-[22px]" : "left-0.5")} />
+        </span>
+        <span className="text-sm leading-relaxed text-muted-foreground">
+          <b className="block text-[15px] font-semibold text-foreground">
+            Approve clean files automatically: {busy ? "saving…" : on ? "On" : "Off"}
+          </b>
+          {on
+            ? "A file goes straight into the reports when every row passes, debits equal credits, nothing looks unusual and each account has at least three earlier months to compare with. Anything else waits for you."
+            : "Every file waits for you to approve it. Turn on to let clean files go straight into the reports."}
+        </span>
+      </button>
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">Could not save: {error}</p>}
+    </div>
+  )
+}
+
+type DemoPreviewData = { rows: StagingRow[]; period: string; unknown: number }
+
+const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 2 })
+
+/** What the demo shows instead of uploading: the file as the database would receive it. */
+function DemoPreview({ data }: { data: DemoPreviewData }) {
+  const leaveTo = useLeaveDemo()
+  const debit = data.rows.reduce((n, r) => n + (r.debit ?? 0), 0)
+  const credit = data.rows.reduce((n, r) => n + (r.credit ?? 0), 0)
+  const balanced = Math.abs(debit - credit) < 0.005
+  const month = new Date(`${data.period}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+  const rowWord = data.rows.length === 1 ? "row" : "rows"
+  return (
+    <div role="status" className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.06] p-4 sm:p-5">
+      <p className="text-[15px] font-semibold text-foreground">
+        Read in your browser: {data.rows.length} {rowWord} for {month}. Nothing was sent.
+      </p>
+      <ul className="mt-2 grid gap-1 text-sm text-muted-foreground">
+        <li>Debits {eur.format(debit)} · credits {eur.format(credit)} · {balanced ? "balanced" : "not balanced, so it would wait for review"}</li>
+        {data.unknown > 0 && (
+          <li>{data.unknown} account {data.unknown === 1 ? "code is" : "codes are"} new to this company and would be added to its chart first.</li>
+        )}
+      </ul>
+      <div className="mt-3 overflow-x-auto rounded-lg bg-card ring-1 ring-border">
+        <table className="w-full min-w-[520px] text-left text-[13px]">
+          <thead className="bg-secondary/50 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <tr><th className="px-3 py-2">Account</th><th className="px-3 py-2">Date</th><th className="px-3 py-2">Description</th><th className="px-3 py-2 text-right">Debit</th><th className="px-3 py-2 text-right">Credit</th></tr>
+          </thead>
+          <tbody>
+            {data.rows.slice(0, 5).map((r) => (
+              <tr key={r.row_num} className="border-t border-border">
+                <td className="px-3 py-1.5 font-mono">{r.account_code ?? "–"}</td>
+                <td className="px-3 py-1.5 font-mono">{r.txn_date ?? "–"}</td>
+                <td className="max-w-[260px] truncate px-3 py-1.5">{r.description ?? ""}</td>
+                <td className="px-3 py-1.5 text-right font-mono">{r.debit ? eur.format(r.debit) : ""}</td>
+                <td className="px-3 py-1.5 text-right font-mono">{r.credit ? eur.format(r.credit) : ""}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {data.rows.length > 5 && <p className="mt-1.5 text-xs text-muted-foreground">First 5 of {data.rows.length} rows.</p>}
+      <p className="mt-3 text-sm text-muted-foreground">
+        In your own workspace this file would now be checked row by row and either load or wait for your approval.{" "}
+        <button type="button" onClick={() => void leaveTo("/register")} className="font-semibold text-accent underline-offset-4 hover:underline">
+          Create your workspace
+        </button>
+      </p>
     </div>
   )
 }

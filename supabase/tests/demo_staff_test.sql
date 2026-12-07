@@ -74,6 +74,7 @@ select is(
 -- 3. The hourly reset keeps it that way.
 -- ========================================================================
 reset role;
+select set_config('request.jwt.claims', '', true);  -- pg_cron runs without a JWT
 select private.reset_demo_state();
 select is(
   (select count(*)::int from public.profiles where is_demo and is_platform_staff),

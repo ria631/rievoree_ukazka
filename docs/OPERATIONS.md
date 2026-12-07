@@ -13,6 +13,20 @@ supabase db push             # apply
 Locally: `supabase migration up` (pending only) or `supabase db reset` (clean
 rebuild + seed). `seed.sql` is never pushed to a remote project.
 
+Applied a migration by hand in the SQL Editor instead? Then the CLI's history
+lags behind and `db push` would try to send it again. Check what the database
+really has, then record it:
+
+```bash
+# 1. SQL Editor: run supabase/ops/verify_migrations_applied.sql (read-only);
+#    every row must say ok = true.
+# 2. Record each version the check confirmed:
+supabase migration repair --status applied <version>
+# 3. Remote now equals local, and only new files would be sent:
+supabase migration list
+supabase db push --dry-run
+```
+
 ## 2. Deploy the edge functions
 
 ```bash
@@ -22,6 +36,18 @@ supabase functions deploy connector-webhook
 supabase functions deploy admin-users
 supabase functions deploy classify-accounts
 supabase functions deploy demo-session --no-verify-jwt
+```
+
+Deploy from the repo root, so `supabase/config.toml` sets each function's
+`verify_jwt`. The Google Drive connector is retired; if its functions are still
+deployed, remove them with their secrets:
+
+```bash
+supabase functions delete connector-oauth
+supabase functions delete connector-callback
+supabase functions delete connector-sync
+supabase secrets unset GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET GOOGLE_OAUTH_REDIRECT_URI GOOGLE_OAUTH_APP_REDIRECT
+# and revoke the OAuth client in Google Cloud Console → APIs & Services → Credentials
 ```
 
 Secrets they read:
@@ -41,7 +67,13 @@ select vault.create_secret('<service_role JWT>', 'edge_service_role_key');
 ## 3. Auth
 
 - **Redirect URLs** (Dashboard → Authentication → URL Configuration):
-  `https://rievoree-ukazka.vercel.app/**` and `http://localhost:5173/**`.
+  `https://rievoree-ukazka.vercel.app/**`, nothing broader (no
+  `https://*.vercel.app/**`: any Vercel project could then receive a sign-in
+  link). Keep `http://localhost:5173/**` only while you develop against the
+  hosted project.
+- **Passwords** (Authentication → Providers → Email): minimum length 10, the
+  same as the sign-up form asks for; turn on leaked-password protection if the
+  plan offers it.
 - **Social login**: `config.toml` enables Google and GitHub from env vars.
   ```bash
   supabase config push
@@ -123,6 +155,17 @@ the job skips.
 
 ## 7. Smoke tests after a deploy
 
+One read-only script checks what a visitor can't see: functions refuse callers
+without a session, the retired Drive functions are gone, anonymous requests read
+no table, missing chunks return 404 and assets are cached. It sends no data.
+
+```bash
+SUPABASE_URL='https://<project-ref>.supabase.co' SUPABASE_ANON_KEY='<anon key>' \
+  bash scripts/prod-smoke.sh   # exits non-zero on the first broken check
+```
+
+Then by hand:
+
 - `/` loads, the page tears open; **Explore the demo** lands on the dashboard.
 - Press **X** → **RLS** → *Run as* Viewer / Manager / Admin returns 1 / 2 / 4.
 - As `admin@demo.local` → **Users** lists only `*@demo.local` accounts.
@@ -137,3 +180,39 @@ the job skips.
   curl -X POST "$URL" -H "content-type: text/csv" -H "x-signature: sha256=$SIG" --data-binary "$BODY"
   ```
   Expect `201`; a wrong signature → `401`.
+
+## 8. Owner checklist (after a deploy that touched the database)
+
+Things only the project owner can check, all read-only:
+
+1. **The old demo password no longer signs in.** `supabase/ops/lock_demo_passwords.sql`
+   has been run once (section 5); signing in on `/login` as
+   `manager@demo.local` with the password from the git history fails.
+2. **Auth redirects** list only the site (section 3).
+3. **Cron jobs** — four, all active:
+   ```sql
+   select jobname, schedule, active from cron.job order by jobname;
+   -- connector-auto-sync, housekeeping, refresh-report-mv, reset-demo-state
+   ```
+4. **Vault secrets** for the review e-mail exist (names only, never the values):
+   ```sql
+   select name from vault.secrets
+   where name in ('edge_notify_review_url', 'edge_service_role_key');
+   ```
+5. **Review notices** — before notify-review checked its caller, anyone could
+   add a `review_notified` event. A genuine one always follows the database's
+   `review_notify_requested` for the same batch; look at the others and delete
+   them:
+   ```sql
+   select e.id, e.batch_id, e.created_at, b.status
+   from public.pipeline_events e join public.ingest_batches b on b.id = e.batch_id
+   where e.stage = 'review_notified'
+     and not exists (select 1 from public.pipeline_events r
+                     where r.batch_id = e.batch_id and r.stage = 'review_notify_requested');
+   ```
+6. **Demo data** — after the hourly reset the sample batches are as shipped:
+   ```sql
+   select e.name, b.file_name, b.status
+   from public.ingest_batches b join public.entities e on e.id = b.entity_id
+   where e.is_sample order by e.name, b.period;
+   ```

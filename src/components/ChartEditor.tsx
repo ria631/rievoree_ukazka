@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Boxes, Plus } from "lucide-react"
 import { SimpleSelect } from "@/components/ui/select"
+import { useDemoGuard } from "@/lib/demoReadOnly"
 import {
   useEntityAccounts, useUpsertAccounts, ACCOUNT_TYPES, guessAccountType, type Account, type AccountType,
 } from "@/lib/data/useAccounts"
@@ -11,6 +12,7 @@ import {
  * upsert_accounts RPC.) Lives on the Ingest page, tied to the selected entity.
  */
 export function ChartEditor({ entityId, entityName }: { entityId: string; entityName?: string }) {
+  const { guard } = useDemoGuard()
   const { data: existing, isLoading } = useEntityAccounts(entityId)
   const save = useUpsertAccounts(entityId)
 
@@ -85,7 +87,7 @@ export function ChartEditor({ entityId, entityName }: { entityId: string; entity
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-4 py-2 font-mono text-xs uppercase tracking-widest text-foreground transition hover:border-accent/60">
               <Plus className="size-3.5" /> Add account
             </button>
-            <button type="button" onClick={onSave} disabled={!dirty || save.isPending}
+            <button type="button" onClick={guard(onSave)} disabled={!dirty || save.isPending}
               className="rounded-md bg-accent px-5 py-2 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110 disabled:opacity-50">
               {save.isPending ? "Saving…" : "Save"}
             </button>
