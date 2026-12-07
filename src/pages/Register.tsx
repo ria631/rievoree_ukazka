@@ -5,6 +5,7 @@ import { TwoFactorEnroll } from "@/components/auth/TwoFactorEnroll"
 import { OAuthButtons } from "@/components/auth/OAuthButtons"
 import { SimpleSelect } from "@/components/ui/select"
 import { useAuth } from "@/lib/auth/useAuth"
+import { PASSWORD_MIN } from "@/lib/auth/redirect"
 import { signUpWithProfile, provisionAccount, type ProvisionMode, type SwitchableRole } from "@/lib/auth/mfa"
 
 type Stage = "form" | "enroll" | "confirm"
@@ -74,7 +75,7 @@ export function Register() {
       <form onSubmit={submit} className="flex flex-col gap-3">
         <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" required className={fieldClass} />
         <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={fieldClass} />
-        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password (min 6 characters)" required minLength={6} className={fieldClass} />
+        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`Password (min ${PASSWORD_MIN} characters)`} required minLength={PASSWORD_MIN} className={fieldClass} />
 
         <div className="mt-1 flex flex-col gap-1.5">
           <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Starting role</span>

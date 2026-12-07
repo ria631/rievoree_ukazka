@@ -6,6 +6,7 @@ import {
   redirect,
 } from "@tanstack/react-router"
 import { AppShell, NotFoundScreen } from "./AppShell"
+import { safeRedirect } from "@/lib/auth/redirect"
 // Public / auth pages load eagerly — they're the entry point and lightweight
 // (no charts), so the first paint of the landing stays instant.
 import { Landing } from "@/pages/Landing"
@@ -35,7 +36,7 @@ const routes = [
     path: "/login",
     component: Login,
     validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
-      redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+      redirect: typeof search.redirect === "string" ? safeRedirect(search.redirect) : undefined,
     }),
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/register", component: Register }),

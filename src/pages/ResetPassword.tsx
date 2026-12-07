@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { PASSWORD_MIN } from "@/lib/auth/redirect"
 import { useNavigate } from "@tanstack/react-router"
 import { supabase } from "@/lib/supabase"
 import { AuthShell } from "@/components/auth/AuthShell"
@@ -36,7 +37,7 @@ export function ResetPassword() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (password.length < 6) { setError("Password must be at least 6 characters."); return }
+    if (password.length < PASSWORD_MIN) { setError(`Password must be at least ${PASSWORD_MIN} characters.`); return }
     if (password !== confirm) { setError("Passwords don't match."); return }
     setBusy(true); setError(null)
     const { error } = await supabase.auth.updateUser({ password })
@@ -71,7 +72,7 @@ export function ResetPassword() {
     <AuthShell title="Set your password" subtitle="Choose a password to finish.">
       <form onSubmit={submit} className="flex flex-col gap-3">
         <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
-          placeholder="New password (min 6 characters)" required minLength={6} className={fieldClass} />
+          placeholder={`New password (min ${PASSWORD_MIN} characters)`} required minLength={PASSWORD_MIN} className={fieldClass} />
         <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
           placeholder="Confirm password" required className={fieldClass} />
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

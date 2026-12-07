@@ -4,6 +4,7 @@ import { Check, ShieldCheck, KeyRound, Smartphone } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
+import { PASSWORD_MIN } from "@/lib/auth/redirect"
 import { setMyRole, listTotpFactors, getVerifiedFactorId, unenrollTotp, type SwitchableRole } from "@/lib/auth/mfa"
 import { TwoFactorEnroll } from "@/components/auth/TwoFactorEnroll"
 import { EntityManager } from "@/components/EntityManager"
@@ -209,7 +210,7 @@ function ChangePassword() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError(null); setSaved(false)
-    if (password.length < 6) { setError("Password must be at least 6 characters."); return }
+    if (password.length < PASSWORD_MIN) { setError(`Password must be at least ${PASSWORD_MIN} characters.`); return }
     if (password !== confirm) { setError("Passwords don't match."); return }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password })
@@ -230,7 +231,7 @@ function ChangePassword() {
       <form onSubmit={submit} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
           <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New password</span>
-          <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="min 6 characters" className={pwInputClass} />
+          <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`min ${PASSWORD_MIN} characters`} className={pwInputClass} />
         </label>
         <label className="flex flex-1 flex-col gap-1.5">
           <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Confirm</span>

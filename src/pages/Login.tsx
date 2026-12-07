@@ -5,6 +5,7 @@ import { AuthShell } from "@/components/auth/AuthShell"
 import { TwoFactorChallenge } from "@/components/auth/TwoFactorChallenge"
 import { OAuthButtons } from "@/components/auth/OAuthButtons"
 import { needsMfaChallenge } from "@/lib/auth/mfa"
+import { safeRedirect } from "@/lib/auth/redirect"
 import { openDemoGate } from "@/lib/demoSession"
 
 /**
@@ -26,7 +27,7 @@ export function Login() {
   const [forgot, setForgot] = useState(false)
   const [resetSent, setResetSent] = useState(false)
 
-  const dest = redirect ?? "/dashboard"
+  const dest = safeRedirect(redirect)
   const done = () => navigate({ to: dest })
 
   async function sendReset() {

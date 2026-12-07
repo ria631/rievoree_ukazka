@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { safeRedirect } from "@/lib/auth/redirect"
 import { supabase } from "@/lib/supabase"
 
 /**
@@ -21,7 +22,7 @@ export function OAuthButtons({ next = "/dashboard" }: { next?: string }) {
     setBusy(provider); setError(null)
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
-      options: { redirectTo: `${window.location.origin}${next}` },
+      options: { redirectTo: `${window.location.origin}${safeRedirect(next)}` },
     })
     // On success the browser redirects away; only errors return here.
     if (error) { setBusy(null); setError(error.message) }

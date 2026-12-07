@@ -216,3 +216,12 @@ Things only the project owner can check, all read-only:
    from public.ingest_batches b join public.entities e on e.id = b.entity_id
    where e.is_sample order by e.name, b.period;
    ```
+
+## 9. Dependency audit
+
+`npm audit --omit=dev` must report no critical or high finding. Accepted for now
+(moderate, all inside `exceljs`, which only writes the Excel exports in the
+visitor's browser): `uuid` < 11.1.1 (the buffer bug needs `v3/v5/v6` with a
+caller-supplied buffer; exceljs calls neither), and `archiver` → `glob` (its
+`ignore` patterns are never used when building an .xlsx in the browser). npm's
+only offered fix downgrades exceljs to 3.4.0; revisit when exceljs updates them.
