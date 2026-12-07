@@ -15,7 +15,7 @@ import { AskFeedback } from "@/components/tour/slots"
 import { switchDemoIdentity } from "@/lib/demoSession"
 
 /**
- * Guided tour — the part that SELLS the project. It drives the real app: for
+ * Guided tour. It drives the real app: for
  * every chart, table and control it spotlights that one element and an
  * animated cursor clicks the real controls, so the visitor watches the app
  * respond. Each step says what the element shows, how to read it, what it means

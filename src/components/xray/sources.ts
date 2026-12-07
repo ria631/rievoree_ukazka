@@ -59,6 +59,7 @@ export const SOURCES: Record<string, Loader> = {
   "src/lib/data/useBatches.ts": () => import("@/lib/data/useBatches.ts?raw"),
   "src/lib/data/useConnectors.ts": () => import("@/lib/data/useConnectors.ts?raw"),
   "src/lib/xray/instrumentedFetch.ts": loaded(instrumentedFetchSrc),
+  "src/lib/demoSession.ts": () => import("@/lib/demoSession.ts?raw"),
   "src/lib/xray/usePipelineEvents.ts": () => import("@/lib/xray/usePipelineEvents.ts?raw"),
   // Database (migrations) + edge functions
   "supabase/migrations/20260605000001_identity_and_tenancy.sql": loaded(identitySql),
@@ -68,6 +69,7 @@ export const SOURCES: Record<string, Loader> = {
   "supabase/migrations/20261015000001_real_estate_reporting.sql": () => import("../../../supabase/migrations/20261015000001_real_estate_reporting.sql?raw"),
   "supabase/migrations/20261016000001_journal_documents_mv.sql": () => import("../../../supabase/migrations/20261016000001_journal_documents_mv.sql?raw"),
   "supabase/migrations/20260610000002_report_account_monthly.sql": loaded(reportSql),
+  "supabase/migrations/20260610000003_report_view_invoker_and_grant_hardening.sql": () => import("../../../supabase/migrations/20260610000003_report_view_invoker_and_grant_hardening.sql?raw"),
   "supabase/migrations/20260610000004_pipeline_events_and_refresh_queue.sql": () => import("../../../supabase/migrations/20260610000004_pipeline_events_and_refresh_queue.sql?raw"),
   "supabase/migrations/20260607000002_etl_transform.sql": () => import("../../../supabase/migrations/20260607000002_etl_transform.sql?raw"),
   "supabase/migrations/20260626000007_scoped_admin.sql": () => import("../../../supabase/migrations/20260626000007_scoped_admin.sql?raw"),
@@ -75,10 +77,12 @@ export const SOURCES: Record<string, Loader> = {
   "supabase/migrations/20260610000007_notify_review.sql": () => import("../../../supabase/migrations/20260610000007_notify_review.sql?raw"),
   "supabase/migrations/20261016000003_sheet_link_connector.sql": () => import("../../../supabase/migrations/20261016000003_sheet_link_connector.sql?raw"),
   "supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql": () => import("../../../supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql?raw"),
+  "supabase/migrations/20261019000002_demo_never_staff.sql": () => import("../../../supabase/migrations/20261019000002_demo_never_staff.sql?raw"),
   "supabase/migrations/20261207000001_demo_write_lock.sql": () => import("../../../supabase/migrations/20261207000001_demo_write_lock.sql?raw"),
   "supabase/migrations/20261207000002_review_correctness.sql": () => import("../../../supabase/migrations/20261207000002_review_correctness.sql?raw"),
   "supabase/migrations/20261207000003_connectors_behave.sql": () => import("../../../supabase/migrations/20261207000003_connectors_behave.sql?raw"),
   "supabase/functions/connector-webhook/index.ts": () => import("../../../supabase/functions/connector-webhook/index.ts?raw"),
+  "supabase/functions/demo-session/index.ts": () => import("../../../supabase/functions/demo-session/index.ts?raw"),
   "supabase/functions/_shared/csv.ts": () => import("../../../supabase/functions/_shared/csv.ts?raw"),
 }
 

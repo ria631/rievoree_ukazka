@@ -27,7 +27,7 @@ export async function signUpWithProfile(email: string, password: string, fullNam
 export type ProvisionMode = "demo" | "own"
 // Self-registered users may be viewer/manager/admin. Crucially, admin is SCOPED:
 // private.is_admin() is global only for platform accounts that own no sandbox, so
-// a registered admin sees/approves ONLY their own entities (RLS, migration 27) —
+// a registered admin sees/approves ONLY their own entities (RLS, 20260626000007_scoped_admin) —
 // the showcase tenants are never visible to them.
 export type SwitchableRole = "viewer" | "manager" | "admin"
 

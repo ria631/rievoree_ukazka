@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
 /**
- * public.pipeline_events row (migration 13). The visible backstage timeline:
+ * public.pipeline_events row (20260610000004_pipeline_events_and_refresh_queue). The visible backstage timeline:
  * the trigger chain / approve_batch / pg_cron / pg_net all emit here.
  */
 export interface PipelineEvent {

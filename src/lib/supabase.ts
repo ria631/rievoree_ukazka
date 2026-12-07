@@ -4,7 +4,9 @@ import { createInstrumentedFetch } from "./xray/instrumentedFetch"
 /**
  * The ONLY way the app talks to Supabase. Every request flows through the
  * instrumented fetch, so the X-ray panel sees all traffic from day one.
- * Import this client — never call createClient elsewhere.
+ * Import this client — never call createClient elsewhere. The one exception is
+ * the X-ray RLS tab's short-lived probe client, which asks as another demo
+ * identity without touching this session (and also uses the instrumented fetch).
  */
 export const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,

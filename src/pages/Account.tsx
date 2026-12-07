@@ -22,7 +22,7 @@ export function Account() {
   const [saved, setSaved] = useState(false)
 
   // The shared demo roles (viewer@/manager@/admin@demo.local) are read-only: the
-  // DB refuses their writes (migration 34). Rather than show buttons that error,
+  // DB refuses their writes (20261207000001_demo_write_lock). Rather than show buttons that error,
   // explain it and hide the write tools so one visitor can't lock out the rest.
   if (isDemo) return <DemoAccountNotice role={role} />
 

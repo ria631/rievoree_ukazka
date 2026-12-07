@@ -1,19 +1,18 @@
 import { useNavigate } from "@tanstack/react-router"
 import { Check, Sparkles } from "lucide-react"
-import { supabase } from "@/lib/supabase"
+import { leaveDemo } from "@/lib/demoSession"
 import { cn } from "@/lib/utils"
 
 /**
  * Shown in the shared read-only demo wherever a real workspace would let you
  * act — manage people, upload documents, connect sources. It explains what
- * that page does in your own workspace and offers the way there. Leaving goes
- * through a local sign-out first: the demo accounts are shared, and a global
- * sign-out would end every visitor's session on them.
+ * that page does in your own workspace and offers the way there (leaving the
+ * demo in this browser first, see leaveDemo).
  */
 export function useLeaveDemo() {
   const navigate = useNavigate()
   return async (to: "/register" | "/login") => {
-    await supabase.auth.signOut({ scope: "local" })
+    await leaveDemo()
     navigate({ to })
   }
 }

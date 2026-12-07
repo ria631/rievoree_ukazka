@@ -19,13 +19,14 @@ else
   echo "✓ migration-safety: no fake-RLS predicates"
 fi
 
-# Two tables legitimately allow anonymous INSERT with check (true): both are
-# append-only visitor forms (leads = contact email, tour_feedback = 👍/👎 + note),
-# with NO select policy, so nothing is readable back through the API — not
-# tenant data. Allowlist exactly those files; any other hit still fails.
+# Two old migrations opened anonymous INSERT with check (true) on the visitor
+# forms (leads = contact email, tour_feedback = 👍/👎 + note). Migration
+# 20261207000004_abuse_limits drops both policies (visitors now go through
+# rate-limited functions); the old files stay as history. Allowlist exactly
+# those files; any other hit still fails.
 ALLOW='leads.sql|tour_feedback.sql'
 if [ "$status" -eq 1 ] && [ -z "$(echo "$hits" | grep -vE "$ALLOW" || true)" ]; then
-  echo "  (only the allowlisted append-only visitor INSERTs: leads, tour_feedback — OK)"
+  echo "  (only the two historic visitor-form policies, dropped by 20261207000004 — OK)"
   status=0
 fi
 

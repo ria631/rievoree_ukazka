@@ -58,7 +58,7 @@ export function Receivables() {
 
       {isLoading ? <LoadingNote label="loading open items…" />
         : error ? <ErrorNote message={error.message} />
-        : !k || !asOf ? <EmptyNote title="No invoices yet" hint="Apply migration 38 and run the demo generator — receivables and payables appear here." />
+        : !k || !asOf ? <EmptyNote title="No invoices yet" hint="Open invoices come with the books. Add a company with “Clone demo data” on the Users page to see them." />
         : (
         <div className="space-y-4">
           <div data-tour="rp-filters" className="flex flex-wrap items-center gap-3">

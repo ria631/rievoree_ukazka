@@ -1,36 +1,54 @@
 #!/usr/bin/env node
-// Verifies every element → code mapping the X-ray code view relies on:
+// Verifies every element → code mapping the X-ray relies on:
 //   1. each `focus` needle in src/components/xray/codeMap.ts exists in its file,
-//   2. each mapped file is registered in src/components/xray/sources.ts,
-//   3. each data-tour id in the map is actually present somewhere in src/.
+//   2. each SQL tab cut (src/components/xray/sqlEntries.ts) starts and ends in its file,
+//   3. each file those point at is registered in src/components/xray/sources.ts,
+//   4. each data-tour id in the map is actually present somewhere in src/.
 // So "show me the code of this element" can never open on nothing.
+// Node 22.18+ loads the two .ts modules directly (type stripping).
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 
 const root = new URL("..", import.meta.url).pathname
 const read = (p) => readFileSync(join(root, p), "utf8")
+const { CODE_MAP } = await import("../src/components/xray/codeMap.ts")
+const { SQL_ENTRIES } = await import("../src/components/xray/sqlEntries.ts")
 
-let src = read("src/components/xray/codeMap.ts")
-src = src
-  .replace(/P\("(\w+)"\)/g, '"src/pages/$1.tsx"')
-  .replace(/\bCHARTS\b(?!\s*=)/g, '"src/components/charts/FinancialCharts.tsx"')
-  .replace(/\bAGG\b(?!\s*=)/g, '"src/lib/data/aggregate.ts"')
-  .replace(/MIG\("([\w-]+)"\)/g, '"supabase/migrations/$1.sql"')
-  .replace(/\bD\("(\w+)"\)/g, '"src/lib/data/$1.ts"')
-  .replace(/\bRE\b(?!\s*=)/g, '"supabase/migrations/20261015000001_real_estate_reporting.sql"')
-
+const src = read("src/components/xray/codeMap.ts")
 const sources = read("src/components/xray/sources.ts")
-const refRe = /file:\s*"([^"]+)",\s*focus:\s*(?:'([^']+)'|"([^"]+)")/g
 const idRe = /^\s*"([\w-]+)":\s*\{\s*title:/gm
 
 let failures = 0
-for (const m of src.matchAll(refRe)) {
-  const [, file, a, b] = m
-  const needle = a ?? b
-  let text
-  try { text = read(file) } catch { console.error(`✗ missing file: ${file}`); failures++; continue }
-  if (!text.includes(needle)) { console.error(`✗ needle not found in ${file}: ${needle}`); failures++ }
+let checked = 0
+const fileText = (file) => {
+  try { return read(file) } catch { console.error(`✗ missing file: ${file}`); failures++; return null }
+}
+const registered = (file) => {
   if (!sources.includes(`"${file}"`)) { console.error(`✗ not registered in sources.ts: ${file}`); failures++ }
+}
+
+for (const [id, target] of Object.entries(CODE_MAP)) {
+  for (const { file, focus } of target.refs) {
+    checked++
+    const text = fileText(file)
+    if (text == null) continue
+    if (!text.includes(focus)) { console.error(`✗ ${id}: needle not found in ${file}: ${focus}`); failures++ }
+    registered(file)
+  }
+}
+
+for (const entry of SQL_ENTRIES) {
+  for (const cut of entry.cuts) {
+    checked++
+    const text = fileText(cut.file)
+    if (text == null) continue
+    registered(cut.file)
+    const lines = text.split("\n")
+    const a = lines.findIndex((l) => l.includes(cut.from))
+    if (a < 0) { console.error(`✗ SQL ${entry.target}: start not found in ${cut.file}: ${cut.from}`); failures++; continue }
+    const ends = lines.slice(a).some((l) => (typeof cut.to === "string" ? l.includes(cut.to) : cut.to.test(l)))
+    if (!ends) { console.error(`✗ SQL ${entry.target}: no end after ${cut.from} in ${cut.file}`); failures++ }
+  }
 }
 
 // Anchors: the id must appear as data-tour="id" / tour="id" in real UI code
@@ -75,4 +93,4 @@ for (const m of steps.matchAll(/\bcode:\s*"([\w-]+)"/g)) {
 }
 
 if (failures) { console.error(`\n${failures} code-map problem(s).`); process.exit(1) }
-console.log("✓ code map: every element points at real, registered code")
+console.log(`✓ code map: ${checked} references, every one points at real, registered code`)

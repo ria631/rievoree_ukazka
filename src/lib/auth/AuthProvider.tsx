@@ -1,6 +1,8 @@
 import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import type { Session, User } from "@supabase/supabase-js"
 import { supabase } from "@/lib/supabase"
+import { canRecoverDemo, recoverDemo } from "@/lib/demoSession"
+import { isDemoEmail } from "@/lib/auth/demo"
 
 /**
  * The single source of truth for auth state, over the ONE supabase factory.
@@ -23,7 +25,7 @@ interface AuthState {
    *  account (false) is blocked at the shell; RLS already cuts data access too. */
   active: boolean | null
   /** profiles.is_demo — a shared, read-only showcase account. The UI hides write
-   *  controls for these; the DB also refuses their writes (migration 34). */
+   *  controls for these; the DB also refuses their writes (20261207000001_demo_write_lock). */
   isDemo: boolean
   loading: boolean
   /** Re-read the caller's role + active flag from profiles — call after a switch. */
@@ -47,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isDemo, setIsDemo] = useState(false)
   const [loading, setLoading] = useState(true)
 
+  const lastEmail = useRef<string | null>(null)
   useEffect(() => {
     let active = true
 
@@ -59,8 +62,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Single source of truth: login screen, RLS demo tab, token refresh, signOut
     // — every change flows through here.
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       if (!active) return
+      const wasDemo = isDemoEmail(lastEmail.current)
+      lastEmail.current = s?.user?.email ?? null
+      if (event === "SIGNED_OUT" && wasDemo && canRecoverDemo()) {
+        // A shared demo session ended without "Leave demo" (its refresh token
+        // was revoked elsewhere): open a fresh one before the guard sends the
+        // visitor to sign-in. Deferred: auth calls inside this callback deadlock.
+        setLoading(true)
+        setTimeout(() => {
+          void recoverDemo().then((ok) => {
+            if (!ok && active) { setSession(null); setLoading(false) }
+          })
+        }, 0)
+        return
+      }
       setSession(s)
       setLoading(false)
     })

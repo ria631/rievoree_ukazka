@@ -61,7 +61,7 @@ export function BudgetFlow() {
 
       {isLoading ? <LoadingNote label="loading cash budget…" />
         : error ? <ErrorNote message={error.message} />
-        : !model || !plan?.length ? <EmptyNote title="No cash budget yet" hint="Apply migration 38 and run the demo generator — the plan and the bank actuals appear here." />
+        : !model || !plan?.length ? <EmptyNote title="No cash budget yet" hint="The cash plan and bank lines come with the books. Add a company with “Clone demo data” on the Users page to see them." />
         : (
         <div className="space-y-4">
           <div data-tour="cf-filters" className="flex flex-wrap items-center gap-3">

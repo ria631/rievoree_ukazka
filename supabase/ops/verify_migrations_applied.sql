@@ -67,7 +67,7 @@ checks (migration, ok) as (values
   ('20261121000002_demo_reset_queues_refresh',
     exists (select 1 from fn where name = 'private.reset_demo_state' and body like '%report_refresh_queue%')),
   ('20261122000001_revoke_leftover_anon_grants',
-    -- anon keeps exactly INSERT on the two landing boxes
+    -- anon keeps at most INSERT on the two landing boxes (20261207000004 drops those too)
     not exists (select 1 from information_schema.role_table_grants
                 where grantee = 'anon' and table_schema = 'public'
                   and (table_name, privilege_type) not in
@@ -88,6 +88,13 @@ checks (migration, ok) as (values
     exists (select 1 from fn where name = 'private.try_numeric')
       and exists (select 1 from fn where name = 'private.connector_url_hint')
       and exists (select 1 from fn where name = 'public.ingest_connector_rows' and body like '%batch_status%')
-      and exists (select 1 from fn where name = 'private.load_batch' and body like '%b.created_at > v_batch.created_at%'))
+      and exists (select 1 from fn where name = 'private.load_batch' and body like '%b.created_at > v_batch.created_at%')),
+  ('20261207000004_abuse_limits',
+    exists (select 1 from fn where name = 'public.request_contact')
+      and exists (select 1 from fn where name = 'public.send_tour_feedback')
+      and exists (select 1 from fn where name = 'public.create_my_entity' and body like '%54000%')
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'demo_email_lock')
+      and not exists (select 1 from information_schema.role_table_grants
+                      where grantee = 'anon' and table_schema = 'public'))
 )
 select migration, ok from checks order by migration;

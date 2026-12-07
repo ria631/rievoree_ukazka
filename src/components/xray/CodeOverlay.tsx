@@ -7,6 +7,7 @@ import { highlightCode } from "@/lib/code-xray"
 import { useCodeSize, CodeSizeControl } from "@/lib/codeSize"
 import { useXrayPanel } from "./XrayPanelContext"
 import { SOURCES, ROUTE_FILE, langOf, explorerTree } from "./sources"
+import { findBlock } from "./findBlock"
 
 /**
  * Full-screen code view — a VS Code (Dark+) window over the whole viewport.
@@ -18,45 +19,6 @@ import { SOURCES, ROUTE_FILE, langOf, explorerTree } from "./sources"
 interface Tab { file: string; focus?: string; label?: string }
 
 const LANG_LABEL = { tsx: "TypeScript JSX", typescript: "TypeScript", sql: "PostgreSQL", css: "CSS" } as const
-
-/** The block that starts at the needle: a JSX element up to its closing tag, a
- *  function up to its closing brace, or a SQL statement up to its `;`. */
-export function findBlock(lines: string[], needle: string): [number, number] | null {
-  let start = lines.findIndex((l) => l.includes(needle))
-  if (start < 0) return null
-  const ind = (s: string) => s.length - s.trimStart().length
-  // Needle is an attribute line inside a multi-line opening tag → climb to the tag.
-  if (/^\s*[\w-]+=/.test(lines[start])) {
-    for (let j = start - 1; j >= Math.max(0, start - 12); j--) {
-      if (lines[j].trimStart().startsWith("<") && ind(lines[j]) < ind(lines[start])) { start = j; break }
-    }
-  }
-  const isSql = /^\s*(create|perform|select|insert|update|alter|grant|revoke|do\b)/i.test(lines[start]) ||
-    /\bas \w+$/.test(lines[start].trim())
-  if (isSql) {
-    let inDollar = false
-    for (let j = start; j < Math.min(lines.length, start + 90); j++) {
-      const n = (lines[j].match(/\$\$/g) ?? []).length
-      if (n % 2 === 1) inDollar = !inDollar
-      if (!inDollar && /;\s*(--.*)?$/.test(lines[j])) return [start, j]
-    }
-    return [start, Math.min(lines.length - 1, start + 24)]
-  }
-  const I = ind(lines[start])
-  let end = start
-  for (let j = start + 1; j < Math.min(lines.length, start + 90); j++) {
-    const l = lines[j]
-    if (!l.trim()) continue
-    const k = ind(l)
-    if (k < I) break
-    if (k === I) {
-      if (/^\s*(<\/|\)|\}|\]|\/>)/.test(l)) end = j
-      break
-    }
-    end = j
-  }
-  return [start, end]
-}
 
 export function CodeOverlay() {
   const { code, closeCode } = useXrayPanel()
@@ -80,6 +42,7 @@ export function CodeOverlay() {
   const [raw, setRaw] = useState<string | null>(null)
   const [html, setHtml] = useState<string | null>(null)
   const [range, setRange] = useState<[number, number] | null>(null)
+  const [failed, setFailed] = useState(false)
   const codeRef = useRef<HTMLDivElement>(null)
 
   // Load + highlight the active tab's file.
@@ -88,17 +51,17 @@ export function CodeOverlay() {
     const load = SOURCES[tab.file]
     if (!load) return
     let alive = true
-    setRaw(null); setHtml(null); setRange(null)
+    setRaw(null); setHtml(null); setRange(null); setFailed(false)
     load().then(async (m) => {
       if (!alive) return
       const src = m.default
       setRaw(src)
-      setRange(tab.focus ? findBlock(src.split("\n"), tab.focus) : null)
+      setRange(tab.focus ? findBlock(src.split("\n"), tab.focus, tab.file.endsWith(".sql") ? "sql" : "ts") : null)
       try {
         const out = await highlightCode(src, langOf(tab.file))
         if (alive) setHtml(out)
       } catch { /* fall back to plain text */ }
-    }).catch(() => {})
+    }).catch(() => { if (alive) setFailed(true) })
     return () => { alive = false }
   }, [tab])
 
@@ -230,7 +193,9 @@ export function CodeOverlay() {
                   // Safe: Shiki's escaped output of our OWN build-time source (?raw).
                   <div dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
-                  <pre className="px-6 py-6 text-[14px] leading-[1.7] text-white/70">{raw ?? "loading source…"}</pre>
+                  <pre className="px-6 py-6 text-[14px] leading-[1.7] text-white/70">
+                    {failed ? "Couldn't load this file — reload the page." : raw ?? "loading source…"}
+                  </pre>
                 )}
               </div>
             </div>

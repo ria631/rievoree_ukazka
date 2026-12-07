@@ -16,6 +16,7 @@ const ENDPOINT = `${URL_}/functions/v1/demo-session`
 
 export const DEMO_GUEST = "demo@demo.local"
 const REMEMBER = "xray-demo-email"
+const LEFT = "xray-demo-left"
 
 export type DemoTokens = { access_token: string; refresh_token: string; email: string }
 
@@ -50,7 +51,32 @@ async function adopt(t: DemoTokens) {
 export async function enterDemo(email: string): Promise<void> {
   const t = await request({ email: email.trim() }, KEY)
   rememberDemoEmail(email.trim())
+  try { localStorage.removeItem(LEFT) } catch { /* private mode: fine */ }
   await adopt(t)
+}
+
+/** Leave the shared demo. Scope local: the demo accounts are shared — a
+ *  global sign-out would end every visitor's session on them, not this tab's.
+ *  The mark tells other tabs (and recovery) the visitor chose to leave. */
+export async function leaveDemo(): Promise<void> {
+  try { localStorage.setItem(LEFT, "1") } catch { /* private mode: fine */ }
+  await supabase.auth.signOut({ scope: "local" })
+}
+
+let recoveryTried = false
+
+/** True when a demo session that just ended can be reopened: the visitor
+ *  didn't leave, gave an e-mail before, and this page hasn't tried yet. */
+export function canRecoverDemo(): boolean {
+  if (recoveryTried || !rememberedDemoEmail()) return false
+  try { return localStorage.getItem(LEFT) !== "1" } catch { return false }
+}
+
+/** Reopen a guest demo session once, with the e-mail the visitor gave. */
+export async function recoverDemo(): Promise<boolean> {
+  if (!canRecoverDemo()) return false
+  recoveryTried = true
+  try { await enterDemo(rememberedDemoEmail()); return true } catch { return false }
 }
 
 /** Tokens for another demo identity, asked for with the current demo session. */

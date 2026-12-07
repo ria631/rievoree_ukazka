@@ -130,6 +130,23 @@ select jobname, schedule, active from cron.job order by jobname;
   The role switch, the guided tour and the X-ray RLS tab get their sessions the
   same way. The demo accounts' passwords are random and unknown, so the sign-in
   form and the Auth API can't open them.
+- **Limits** (migration `20261207000004`):
+  - the gate also stops everyone together at 300 entries per 10 minutes;
+  - the function answers browsers only from the site and from localhost; more
+    origins go in the `DEMO_ALLOWED_ORIGINS` secret, comma-separated;
+  - the address for the per-address limit comes from `cf-connecting-ip`, and
+    only without it from the first `x-forwarded-for` entry. Each log line says
+    which (`address_from`: `cf`, `forwarded`, `none`), never the address. In
+    Edge Functions → demo-session → Logs it should read `cf`. If it reads
+    `none`, every visitor shares one bucket: the per-address limit then acts
+    like the global one;
+  - anon can no longer write anything. The tour's e-mail box and feedback go
+    through `public.request_contact` (one lead per address a day, 30 an hour in
+    total) and `public.send_tour_feedback` (200 an hour), signed-in sessions only;
+  - a sandbox account can own up to 3 companies, names up to 80 characters;
+  - the demo accounts' e-mail can't be changed (trigger `demo_email_lock`).
+- **A demo session that ends by itself** (its refresh token revoked elsewhere)
+  reopens once with the e-mail the visitor gave, unless they pressed "Leave demo".
 - **Switching an existing project over** (order matters — the live site keeps
   working at every step):
   1. `supabase db push` (adds the gate),
@@ -173,8 +190,11 @@ the job skips.
 ## 7. Smoke tests after a deploy
 
 One read-only script checks what a visitor can't see: functions refuse callers
-without a session, the retired Drive functions are gone, anonymous requests read
-no table, missing chunks return 404 and assets are cached. It sends no data.
+without a session, the demo function answers browsers only from the site, the
+retired Drive functions are gone, anonymous requests read no table, missing
+chunks return 404 and assets are cached. It sends no data. (The local stack's
+gateway adds its own `Access-Control-Allow-Origin: *`, so the origin check only
+means something against the hosted project.)
 
 ```bash
 SUPABASE_URL='https://<project-ref>.supabase.co' SUPABASE_ANON_KEY='<anon key>' \
@@ -227,7 +247,9 @@ Things only the project owner can check, all read-only:
      and not exists (select 1 from public.pipeline_events r
                      where r.batch_id = e.batch_id and r.stage = 'review_notify_requested');
    ```
-6. **Demo data** — after the hourly reset the sample batches are as shipped:
+6. **Demo addresses** — after redeploying `demo-session`, open the demo once and
+   check its log line says `address_from: cf` (section 5).
+7. **Demo data** — after the hourly reset the sample batches are as shipped:
    ```sql
    select e.name, b.file_name, b.status
    from public.ingest_batches b join public.entities e on e.id = b.entity_id

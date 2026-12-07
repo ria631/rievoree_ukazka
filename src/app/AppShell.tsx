@@ -13,7 +13,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/s
 import { useAuth } from "@/lib/auth/useAuth"
 import { supabase } from "@/lib/supabase"
 import { isDemoEmail } from "@/lib/auth/demo"
-import { openDemoGate, switchDemoIdentity } from "@/lib/demoSession"
+import { leaveDemo, openDemoGate, switchDemoIdentity } from "@/lib/demoSession"
 import { DemoGateHost } from "@/components/DemoGate"
 import { DemoReadOnlyHost } from "@/components/DemoReadOnlyHost"
 import { GlobalTooltip } from "@/components/GlobalTooltip"
@@ -359,7 +359,7 @@ function SignedIn({ role, email }: { role: string | null; email: string }) {
 
 // Demo identities a visitor can switch between. All are DB-locked read-only;
 // Manager additionally SEES the write side (Ingest, Connectors), Admin also the
-// Users page. The demo admin is never platform staff (migration 43): it sees the
+// Users page. The demo admin is never platform staff (20261019000002_demo_never_staff): it sees the
 // four sample companies as a member, nobody else's data.
 const DEMO_ROLES = [
   { email: DEMO_EMAIL, label: "Viewer", note: "Viewers read reports only — this one is invited to all four companies." },
@@ -420,12 +420,11 @@ function DemoRoleSwitch({ email }: { role: string | null; email: string }) {
   )
 }
 
-/** Leave the shared demo. Scope local: the demo accounts are shared — a
- *  global sign-out would end every visitor's session on them, not this tab's. */
+/** Leave the shared demo (this browser only, see leaveDemo). */
 function useLeaveDemo() {
   const navigate = useNavigate()
   return async () => {
-    await supabase.auth.signOut({ scope: "local" })
+    await leaveDemo()
     navigate({ to: "/" })
   }
 }
@@ -466,11 +465,11 @@ function DemoStrip({ email }: { email: string }) {
   )
 }
 
-/** Leave the shared demo for a page (register / sign in): local sign-out first. */
+/** Leave the shared demo for a page (register / sign in). */
 function useLeaveTo(to: "/register" | "/login") {
   const navigate = useNavigate()
   return async () => {
-    await supabase.auth.signOut({ scope: "local" })
+    await leaveDemo()
     navigate({ to })
   }
 }

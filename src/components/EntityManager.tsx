@@ -89,7 +89,7 @@ export function EntityManager() {
       <form onSubmit={submitCreate} className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
           <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New entity name</span>
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. My second company" className={inputClass} />
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. My second company" maxLength={80} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1.5">
           <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Data</span>

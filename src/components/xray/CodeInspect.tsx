@@ -90,13 +90,23 @@ export function InspectLayer() {
       const target = el ? CODE_MAP[el.dataset.tour ?? ""] : null
       if (target) openCode({ kind: "target", target })
     }
+    // Some controls act on press, not on click (Radix Select opens on
+    // pointerdown): swallow presses too, so the click below opens the code.
+    const onPress = (e: Event) => {
+      if ((e.target as Element).closest("[data-inspect-ui]")) return
+      e.preventDefault(); e.stopPropagation()
+    }
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setInspecting(false) }
     window.addEventListener("mousemove", onMove, { passive: true })
+    window.addEventListener("pointerdown", onPress, true)
+    window.addEventListener("mousedown", onPress, true)
     window.addEventListener("click", onClick, true)
     window.addEventListener("keydown", onKey)
     return () => {
       window.clearInterval(rescan)
       window.removeEventListener("mousemove", onMove)
+      window.removeEventListener("pointerdown", onPress, true)
+      window.removeEventListener("mousedown", onPress, true)
       window.removeEventListener("click", onClick, true)
       window.removeEventListener("keydown", onKey)
       html.classList.remove("xray-inspecting")

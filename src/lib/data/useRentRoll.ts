@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 
-/** The rent roll's three tables (migration 38): property → units → leases.
+/** The rent roll's three tables (20261015000001_real_estate_reporting): property → units → leases.
  *  Small (tens of rows per SPV), RLS-scoped like everything else. */
 export interface Property {
   id: string

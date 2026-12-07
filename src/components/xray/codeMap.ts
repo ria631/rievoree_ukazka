@@ -177,7 +177,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "fc-events": { title: "Lease events", refs: [
     { file: P("Forecast"), focus: 'tour="fc-events"', label: "the list" },
-    { file: D("forecast"), focus: "events.push(", label: "expiries & vacancies" },
+    { file: D("forecast"), focus: "if (cur) {", label: "expiries & vacancies" },
   ] },
 
   // ---- Journal ------------------------------------------------------------
@@ -234,8 +234,10 @@ export const CODE_MAP: Record<string, CodeTarget> = {
 
   // ---- Upload / review ----------------------------------------------------
   "role-switch": { title: "Demo role switch", refs: [
-    { file: "src/app/AppShell.tsx", focus: "function DemoRoleSwitch", label: "the switch" },
-    { file: MIG("20261013000001_security_hardening_demo_lockdown"), focus: "create or replace function private.deny_if_demo", label: "demo lockdown" },
+    { file: "src/app/AppShell.tsx", focus: "function TopRoleSwitch", label: "the switch" },
+    { file: "src/lib/demoSession.ts", focus: "export async function demoTokensFor", label: "ask for another identity" },
+    { file: "supabase/functions/demo-session/index.ts", focus: "Deno.serve(", label: "the session (edge function)" },
+    { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },
   ] },
   "ingest-guide": { title: "What to upload", refs: [
     { file: P("Ingest"), focus: "function UploadGuide", label: "the guide" },

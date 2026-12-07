@@ -71,7 +71,7 @@ export function Forecast() {
 
       {isLoading ? <LoadingNote label="loading forecast inputs…" />
         : error ? <ErrorNote message={error.message} />
-        : !fc || !last ? <EmptyNote title="Nothing to forecast yet" hint="The forecast needs the rent roll and budgets from migration 38." />
+        : !fc || !last ? <EmptyNote title="Nothing to forecast yet" hint="The forecast needs a rent roll and budgets. Add a company with “Clone demo data” on the Users page to see one." />
         : (
         <div className="space-y-4">
           <div data-tour="fc-controls" className="space-y-4 rounded-xl bg-card p-5 shadow-soft ring-1 ring-border md:p-6">

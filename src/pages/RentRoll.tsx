@@ -66,7 +66,7 @@ export function RentRoll() {
 
       {isLoading ? <LoadingNote label="loading rent roll…" />
         : error ? <ErrorNote message={error.message} />
-        : !roll?.units.length ? <EmptyNote title="No units yet" hint="Apply migration 38 and run the demo generator — the rent roll appears here." />
+        : !roll?.units.length ? <EmptyNote title="No units yet" hint="The rent roll comes with property books. Add a company with “Clone demo data” on the Users page to see one." />
         : (
         <div className="space-y-4">
           <div data-tour="roll-filters" className="flex flex-wrap items-center gap-3">
