@@ -80,6 +80,9 @@ checks (migration, ok) as (values
   ('20261207000001_demo_write_lock',
     exists (select 1 from pg_catalog.pg_trigger where tgname = 'profiles_demo_read_only')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'journal_staging_demo_read_only')
-      and exists (select 1 from fn where name = 'private.reset_demo_state' and body like '%validation_rulesets%'))
+      and exists (select 1 from fn where name = 'private.reset_demo_state' and body like '%validation_rulesets%')),
+  ('20261207000002_review_correctness',
+    exists (select 1 from fn where name = 'public.batch_load_preview')
+      and exists (select 1 from fn where name = 'private.load_batch' and body like '%The whole file or nothing%'))
 )
 select migration, ok from checks order by migration;
