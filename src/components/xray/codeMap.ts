@@ -251,7 +251,9 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   "batch-detail": { title: "Batch review", refs: [
     { file: "src/components/BatchDetail.tsx", focus: "export function BatchDetail", label: "the review" },
     { file: MIG("20260607000002_etl_transform"), focus: "stddev_samp(m) as sd", label: "z-score screen" },
-    { file: MIG("20261013000003_demo_block_ingest_writes"), focus: "create or replace function private.block_demo_writes", label: "demo write block" },
+    { file: MIG("20261207000002_review_correctness"), focus: "-- The whole file or nothing.", label: "whole file or nothing" },
+    { file: MIG("20261207000002_review_correctness"), focus: "create or replace function public.accept_flagged_account", label: "accept a stopped account" },
+    { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },
   ] },
   "connectors-add": { title: "Add a connector", refs: [
     { file: P("Connectors"), focus: "function CreateConnector", label: "the form" },

@@ -7,6 +7,7 @@ export interface Batch {
   id: string
   entity_id: string
   file_name: string
+  source: string
   period: string
   status: string
   stats: Record<string, unknown>
@@ -30,7 +31,7 @@ export function useBatches() {
     queryFn: async (): Promise<Batch[]> => {
       const { data, error } = await supabase
         .from("ingest_batches")
-        .select("id,entity_id,file_name,period,status,stats,error_summary,created_at")
+        .select("id,entity_id,file_name,source,period,status,stats,error_summary,created_at")
         .order("created_at", { ascending: false })
       if (error) throw error
       return (data ?? []) as Batch[]
@@ -55,7 +56,7 @@ export function useUploadBatch() {
       period: string
       file: File
       rows?: unknown[] | null
-    }) => {
+    }): Promise<UploadResult> => {
       await assertNotDemo()
       const fileName = args.file.name
 
@@ -88,24 +89,92 @@ export function useUploadBatch() {
         // Read the body and surface it as a normal duplicate result.
         const body = await readBody(finalized.error)
         if (body?.status === "duplicate") {
-          return { status: "duplicate", batch_id: body.batch_id as string | undefined }
+          return { status: "duplicate", batch_id: body.batch_id as string | undefined, existing: await describeBatch(body.batch_id) }
         }
         throw new Error(body?.error ? String(body.error) : await humanize(finalized.error))
       }
-      const result = finalized.data as { status?: string; batch_id?: string }
+      const result = finalized.data as UploadResult
+      if (result?.status === "duplicate") return { ...result, existing: await describeBatch(result.batch_id) }
 
       // Stage + validate + z-score the parsed rows right away (no worker needed).
-      if (result?.batch_id && result.status !== "duplicate" && args.rows && args.rows.length) {
-        const { error } = await supabase.rpc("process_uploaded_rows", {
-          p_batch_id: result.batch_id,
-          p_rows: args.rows,
-        })
-        if (error) throw new Error(error.message)
+      // One retry; if the rows still can't be stored, the batch is withdrawn so
+      // it doesn't sit in "Waiting" and block the same file.
+      if (result?.batch_id && args.rows && args.rows.length) {
+        let failure: string | null = null
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const { error } = await supabase.rpc("process_uploaded_rows", {
+            p_batch_id: result.batch_id,
+            p_rows: args.rows,
+          })
+          failure = error ? error.message : null
+          if (!failure) break
+        }
+        if (failure) {
+          await supabase.rpc("reject_batch", { p_batch_id: result.batch_id })
+          throw new Error(`The rows could not be stored (${failure}). Nothing was kept — upload the file again.`)
+        }
       }
       return result
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["ingest_batches"] })
+    },
+  })
+}
+
+export interface UploadResult {
+  status?: string
+  batch_id?: string
+  /** For a duplicate: the earlier upload of the same file. */
+  existing?: { file_name: string; status: string; created_at: string } | null
+}
+
+async function describeBatch(id: unknown): Promise<UploadResult["existing"]> {
+  if (typeof id !== "string") return null
+  const { data } = await supabase.from("ingest_batches").select("file_name,status,created_at").eq("id", id).maybeSingle()
+  return (data as UploadResult["existing"]) ?? null
+}
+
+/** What Approve will do: totals, what blocks it, and which upload it replaces. */
+export interface LoadPreview {
+  rows: number
+  errors: number
+  stopped: number
+  debit: number
+  credit: number
+  balanced: boolean
+  replaces: { batch_id: string; file_name: string; rows: number }[]
+  replaced_rows: number
+  /** Manual upload: the month's loaded uploads a reviewer may choose to replace. */
+  candidates: { batch_id: string; file_name: string; rows: number; loaded_at: string }[]
+}
+
+export function useLoadPreview(batchId: string | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["batch_load_preview", batchId ?? "none"],
+    enabled: Boolean(batchId) && enabled,
+    queryFn: async (): Promise<LoadPreview> => {
+      const { data, error } = await supabase.rpc("batch_load_preview", { p_batch_id: batchId })
+      if (error) throw new Error(error.message)
+      return data as LoadPreview
+    },
+  })
+}
+
+/** The reviewer accepts a stopped account: its rows load with the rest. */
+export function useAcceptAccount() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { batchId: string; accountCode: string }) => {
+      await assertNotDemo()
+      const { error } = await supabase.rpc("accept_flagged_account", {
+        p_batch_id: v.batchId, p_account_code: v.accountCode,
+      })
+      if (error) throw new Error(error.message)
+    },
+    onSuccess: (_d, v) => {
+      void qc.invalidateQueries({ queryKey: ["batch_rows", v.batchId] })
+      void qc.invalidateQueries({ queryKey: ["batch_load_preview", v.batchId] })
     },
   })
 }
@@ -118,11 +187,11 @@ export function useUploadBatch() {
 export function useApproveBatch() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (batchId: string) => {
+    mutationFn: async (v: { batchId: string; replaces?: string | null }) => {
       await assertNotDemo()
-      const { data, error } = await supabase.rpc("approve_batch", {
-        p_batch_id: batchId,
-      })
+      const { data, error } = await supabase.rpc("approve_batch", v.replaces
+        ? { p_batch_id: v.batchId, p_replaces: v.replaces }
+        : { p_batch_id: v.batchId })
       if (error) throw new Error(error.message)
       return data
     },
@@ -164,6 +233,8 @@ export interface StagingRowView {
   is_anomaly: boolean
   anomaly_reason: string | null
   z_score: number | null
+  /** Set when a reviewer accepted the row's stopped account (or approved the batch). */
+  reviewed_by: string | null
   /** Original row as received (keyed by source column) — drives review-time remap. */
   raw: Record<string, unknown> | null
 }
@@ -176,7 +247,7 @@ export function useBatchRows(batchId: string | null) {
     queryFn: async (): Promise<StagingRowView[]> => {
       const { data, error } = await supabase
         .from("journal_staging")
-        .select("id,row_num,account_code,txn_date,description,debit,credit,currency,validation_errors,is_anomaly,anomaly_reason,z_score,raw")
+        .select("id,row_num,account_code,txn_date,description,debit,credit,currency,validation_errors,is_anomaly,anomaly_reason,z_score,reviewed_by,raw")
         .eq("batch_id", batchId)
         .order("row_num")
       if (error) throw error
@@ -199,6 +270,7 @@ export function useReprocessBatch() {
     },
     onSuccess: (_d, v) => {
       void qc.invalidateQueries({ queryKey: ["batch_rows", v.batchId] })
+      void qc.invalidateQueries({ queryKey: ["batch_load_preview", v.batchId] })
       void qc.invalidateQueries({ queryKey: ["ingest_batches"] })
     },
   })
@@ -216,6 +288,7 @@ export function useRecheckBatch() {
     },
     onSuccess: (_d, batchId) => {
       void qc.invalidateQueries({ queryKey: ["batch_rows", batchId] })
+      void qc.invalidateQueries({ queryKey: ["batch_load_preview", batchId] })
       void qc.invalidateQueries({ queryKey: ["ingest_batches"] })
     },
   })

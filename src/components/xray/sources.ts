@@ -74,7 +74,8 @@ export const SOURCES: Record<string, Loader> = {
   "supabase/migrations/20260610000007_notify_review.sql": () => import("../../../supabase/migrations/20260610000007_notify_review.sql?raw"),
   "supabase/migrations/20261016000003_sheet_link_connector.sql": () => import("../../../supabase/migrations/20261016000003_sheet_link_connector.sql?raw"),
   "supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql": () => import("../../../supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql?raw"),
-  "supabase/migrations/20261013000003_demo_block_ingest_writes.sql": () => import("../../../supabase/migrations/20261013000003_demo_block_ingest_writes.sql?raw"),
+  "supabase/migrations/20261207000001_demo_write_lock.sql": () => import("../../../supabase/migrations/20261207000001_demo_write_lock.sql?raw"),
+  "supabase/migrations/20261207000002_review_correctness.sql": () => import("../../../supabase/migrations/20261207000002_review_correctness.sql?raw"),
   "supabase/functions/connector-webhook/index.ts": () => import("../../../supabase/functions/connector-webhook/index.ts?raw"),
 }
 

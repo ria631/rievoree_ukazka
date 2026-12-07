@@ -18,7 +18,7 @@ import { OwnWorkspacePrompt, useLeaveDemo } from "@/components/OwnWorkspacePromp
 import { useDemoGuard } from "@/lib/demoReadOnly"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { useEntities } from "@/lib/data/useEntities"
-import { useBatches, useUploadBatch, useApproveBatch, useRejectBatch } from "@/lib/data/useBatches"
+import { useBatches, useUploadBatch, useApproveBatch, useRejectBatch, type Batch, type UploadResult } from "@/lib/data/useBatches"
 import { useEntityRuleset, useSaveRuleset, DEFAULT_RULES } from "@/lib/data/useRuleset"
 import { useEntityAccounts, useUpsertAccounts, type Account } from "@/lib/data/useAccounts"
 import { parseCsvToRows, type StagingRow, type AmountMode } from "@/lib/data/parseCsv"
@@ -265,7 +265,7 @@ export function Ingest() {
             {upload.data && (
               <p className="mt-3 text-sm font-semibold text-accent">
                 {upload.data.status === "duplicate"
-                  ? "This file was already uploaded before — nothing new to import."
+                  ? duplicateMessage(upload.data.existing)
                   : "Uploaded. It's being checked now — see it in “Your uploads” below."}
               </p>
             )}
@@ -338,17 +338,28 @@ export function Ingest() {
                       </Badge>
                     </TableCell>
                     <TableCell className="font-mono text-[12.5px] text-muted-foreground">
-                      {summarizeStats(b.stats)}
+                      {isStalled(b) ? "Upload didn't finish" : summarizeStats(b.stats)}
                     </TableCell>
                     <TableCell className="text-right">
                       {b.status === "awaiting_review" && canManage(role) && (
                         <Button
                           size="xs"
                           className="font-mono text-[11.5px]"
-                          disabled={approve.isPending}
-                          onClick={(e) => { e.stopPropagation(); approve.mutate(b.id) }}
+                          onClick={(e) => { e.stopPropagation(); setSelectedId(b.id) }}
                         >
-                          {approve.isPending ? "…" : "Approve"}
+                          Review
+                        </Button>
+                      )}
+                      {isStalled(b) && canManage(role) && (
+                        <Button
+                          size="xs"
+                          variant="outline"
+                          className="font-mono text-[11.5px]"
+                          disabled={reject.isPending}
+                          title="Withdraw this upload so the same file can be uploaded again"
+                          onClick={(e) => { e.stopPropagation(); guard(() => reject.mutate(b.id))() }}
+                        >
+                          Remove
                         </Button>
                       )}
                     </TableCell>
@@ -374,7 +385,7 @@ export function Ingest() {
             status={selected.status}
             canApprove={canManage(role)}
             approving={approve.isPending}
-            onApprove={guard(() => approve.mutate(selected.id))}
+            onApprove={guard((replaces: string | null) => approve.mutate({ batchId: selected.id, replaces }))}
             onReject={guard(() => reject.mutate(selected.id, { onSuccess: () => setSelectedId(null) }))}
             rejecting={reject.isPending}
             onClose={() => setSelectedId(null)}
@@ -479,7 +490,27 @@ function summarizeStats(stats: Record<string, unknown>): string {
   if (typeof stats.flagged_accounts === "number" && stats.flagged_accounts > 0)
     parts.push(`${stats.flagged_accounts} flagged`)
   if (typeof stats.rows_loaded === "number") parts.push(`${stats.rows_loaded} loaded`)
+  if (typeof stats.rows_superseded === "number" && stats.rows_superseded > 0)
+    parts.push(`${stats.rows_superseded} replaced`)
   return parts.length ? parts.join(" · ") : "—"
+}
+
+/** A manual upload whose rows never arrived (tab closed mid-upload, network). */
+function isStalled(b: Batch): boolean {
+  return b.source === "manual"
+    && (b.status === "queued" || b.status === "received")
+    && Date.now() - new Date(b.created_at).getTime() > 5 * 60_000
+}
+
+function duplicateMessage(existing: UploadResult["existing"]): string {
+  if (!existing) return "This file was already uploaded before — nothing new to import."
+  const when = new Date(existing.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+  const where = existing.status === "awaiting_review"
+    ? "it is waiting for your review below"
+    : existing.status === "loaded"
+      ? "it is already in the reports"
+      : "it is still being checked below"
+  return `This file was already uploaded on ${when} as ${existing.file_name}, and ${where}. Nothing new to import.`
 }
 
 const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

@@ -425,9 +425,9 @@ export const STEPS: Step[] = [
   {
     id: "batch-summary", chapter: "Upload data", as: "manager", route: "/ingest", target: "batch-summary", optional: true, live: true, code: "batch-detail",
     title: "Step 4 — review before anything reaches a report",
-    body: "How many rows will load, how many are held as anomalies, how many have errors. Nothing reaches the books until a Manager presses Approve — and then only the clean rows.",
+    body: "How many rows will load, how many are held as anomalies, how many have errors. Nothing reaches the books until a Manager presses Approve, and Approve takes the whole file or nothing: a held account is accepted or the file is rejected, so the books always balance.",
     money: "Catches the wrong number BEFORE it reaches the CFO — here a utilities bill at four times its usual size.",
-    tech: "Approve is a database function: it locks the batch row, re-checks your role for that company, and fails closed. Demo accounts are refused by a trigger.",
+    tech: "Approve is a database function: it locks the batch row, re-checks your role for that company, refuses a file with an open row or unequal debits and credits, and fails closed. Demo accounts are refused by a trigger.",
   },
   {
     id: "batch-rows", chapter: "Upload data", as: "manager", route: "/ingest", target: "batch-rows", optional: true, code: "batch-detail",
