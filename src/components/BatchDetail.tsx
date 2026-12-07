@@ -8,6 +8,7 @@ import { useEntityAccounts, useUpsertAccounts, type Account } from "@/lib/data/u
 import { ClassifyAccounts } from "@/components/ClassifyAccounts"
 import { LoadingNote, ErrorNote } from "@/components/StateNote"
 import { explainAnomaly } from "@/lib/data/anomaly"
+import { useDemoGuard } from "@/lib/demoReadOnly"
 
 const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })
 
@@ -249,6 +250,7 @@ export function BatchDetail({
 /** Review-time account mapping: add the batch's account codes that aren't yet in
  *  the entity's chart (auto-classified or by hand), then re-check the batch. */
 function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityId: string; rows: StagingRowView[] }) {
+  const { guard } = useDemoGuard()
   const { data: chart } = useEntityAccounts(entityId || undefined)
   const upsert = useUpsertAccounts(entityId || undefined)
   const recheck = useRecheckBatch()
@@ -295,7 +297,7 @@ function AccountMapPanel({ batchId, entityId, rows }: { batchId: string; entityI
       <ClassifyAccounts
         codes={unknown}
         busy={upsert.isPending || recheck.isPending}
-        onConfirm={confirm}
+        onConfirm={guard(confirm)}
         onCancel={() => { /* nothing to cancel — panel just reflects current state */ }}
       />
       {(upsert.isError || recheck.isError) && (
@@ -346,6 +348,7 @@ function parseDateLoose(v: string): string | null {
 /** Map source columns (from each row's `raw`) onto the canonical fields and
  *  re-stage via process_uploaded_rows — the same server path a CSV upload uses. */
 function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[] }) {
+  const { guard } = useDemoGuard()
   const reprocess = useReprocessBatch()
 
   // All source columns present across the batch's raw rows.
@@ -418,7 +421,7 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
         ))}
       </div>
       <div className="mt-4 flex items-center gap-3">
-        <Button size="sm" className="font-mono" disabled={reprocess.isPending} onClick={apply}>
+        <Button size="sm" className="font-mono" disabled={reprocess.isPending} onClick={guard(apply)}>
           {reprocess.isPending ? "Re-checking…" : "Apply mapping & re-check"}
         </Button>
         {reprocess.isError && <span className="font-mono text-[12.5px] text-destructive">{(reprocess.error as Error).message}</span>}

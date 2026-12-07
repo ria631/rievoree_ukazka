@@ -15,8 +15,9 @@ import { supabase } from "@/lib/supabase"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { openDemoGate, switchDemoIdentity } from "@/lib/demoSession"
 import { DemoGateHost } from "@/components/DemoGate"
+import { DemoReadOnlyHost } from "@/components/DemoReadOnlyHost"
 import { GlobalTooltip } from "@/components/GlobalTooltip"
-import { requestTourStart } from "@/lib/tourBus"
+import { requestTourStart, useMobileMenuRequest } from "@/lib/tourBus"
 import { cn } from "@/lib/utils"
 
 const DEMO_EMAIL = "demo@demo.local"
@@ -62,6 +63,7 @@ export function AppShell() {
       {onPaper ? <PaperLayout path={path} /> : <AppLayout path={path} role={role} email={session?.user.email ?? ""} isDemo={isDemo} />}
       <CodeOverlay />
       <DemoGateHost />
+      <DemoReadOnlyHost />
       <GlobalTooltip />
     </XrayPanelProvider>
   )
@@ -115,6 +117,13 @@ function ExploreDemoButton({ className, label }: { className?: string; label: st
 function AppLayout({ path, role, email, isDemo }: { path: string; role: string | null; email: string; isDemo: boolean }) {
   const isExploreTour = email === DEMO_EMAIL
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuByTour, setMenuByTour] = useState(false)
+  // The tour opens the menu for its role and page-list steps; it closes only a
+  // menu it opened itself.
+  useMobileMenuRequest((open) => {
+    if (!open && !menuByTour) return
+    setMenuByTour(open); setMenuOpen(open)
+  })
   // The lean read-only viewer tour can't reach write/account routes — explain,
   // don't bounce silently. Role demos (manager@/admin@) MAY reach them (the DB
   // blocks their writes), so the tour can show Ingest.
@@ -139,13 +148,13 @@ function AppLayout({ path, role, email, isDemo }: { path: string; role: string |
             </button>
             <CodeXrayButton className="rounded-md px-3 py-1.5 text-[12.5px] tracking-wider" />
           </div>
-          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <Sheet open={menuOpen} onOpenChange={(v) => { setMenuOpen(v); if (!v) setMenuByTour(false) }} modal={!menuByTour}>
             <SheetTrigger asChild>
               <button aria-label="Open menu" className="grid size-10 place-items-center rounded-md text-foreground hover:bg-card min-[900px]:hidden">
                 <Menu className="size-[22px]" strokeWidth={2.2} />
               </button>
             </SheetTrigger>
-            <SheetContent side="right" aria-describedby={undefined} showCloseButton={false} data-mobile-menu
+            <SheetContent side="right" aria-describedby={undefined} showCloseButton={false} data-mobile-menu overlay={!menuByTour}
               className="w-[min(320px,88vw)] gap-0 border-l border-border bg-side px-3.5 py-[18px]">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SidebarBody role={role} email={email} isDemo={isDemo} isExploreTour={isExploreTour} onNavigate={() => setMenuOpen(false)} />

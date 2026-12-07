@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { ChevronDown, ShieldCheck, SlidersHorizontal } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useEntityRuleset, useSaveRuleset, type RulesetRules } from "@/lib/data/useRuleset"
+import { useDemoGuard } from "@/lib/demoReadOnly"
 
 /**
  * Approval-rules editor — lets a manager set what passes the import for the
@@ -31,6 +32,7 @@ function sensitivityLabel(t: number): string {
 }
 
 export function IngestRules({ entityId, entityName }: { entityId: string | undefined; entityName?: string }) {
+  const { guard } = useDemoGuard()
   const { data: eff, isLoading } = useEntityRuleset(entityId)
   const save = useSaveRuleset(entityId)
 
@@ -197,7 +199,7 @@ export function IngestRules({ entityId, entityName }: { entityId: string | undef
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={onSave} disabled={!dirty || save.isPending}
+            <button type="button" onClick={guard(onSave)} disabled={!dirty || save.isPending}
               className="rounded-lg bg-accent px-6 py-2.5 text-[15px] font-semibold text-accent-foreground transition hover:brightness-110 disabled:opacity-50">
               {save.isPending ? "Saving…" : "Save"}
             </button>

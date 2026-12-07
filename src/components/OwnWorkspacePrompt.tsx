@@ -10,17 +10,21 @@ import { cn } from "@/lib/utils"
  * through a local sign-out first: the demo accounts are shared, and a global
  * sign-out would end every visitor's session on them.
  */
+export function useLeaveDemo() {
+  const navigate = useNavigate()
+  return async (to: "/register" | "/login") => {
+    await supabase.auth.signOut({ scope: "local" })
+    navigate({ to })
+  }
+}
+
 export function OwnWorkspacePrompt({ title, body, points, compact = false }: {
   title: string
   body: string
   points?: string[]
   compact?: boolean
 }) {
-  const navigate = useNavigate()
-  const leaveTo = async (to: "/register" | "/login") => {
-    await supabase.auth.signOut({ scope: "local" })
-    navigate({ to })
-  }
+  const leaveTo = useLeaveDemo()
   return (
     <section className={cn("rounded-2xl border border-accent/30 bg-accent/[0.06] ring-1 ring-inset ring-accent/10", compact ? "mb-6 px-5 py-4" : "px-6 py-7 sm:px-8")}>
       <div className={cn("flex gap-4", compact ? "flex-col sm:flex-row sm:items-center" : "flex-col")}>

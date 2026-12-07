@@ -3,7 +3,8 @@
 //
 // The server-side bracket around the hybrid upload flow. Two actions:
 //
-//   create   — verify the caller may upload for the entity (coarse RLS check),
+//   create   — verify the caller may upload for the entity (sees it through
+//              RLS, is not a demo identity, has the manager or admin role),
 //              mint a path under ingest/{entity_id}/ and return a signed upload
 //              URL. The client PUTs the file straight to Storage (bypassing the
 //              edge body-size / time limits). The server owns the path, so a
@@ -14,7 +15,8 @@
 //              MIME type), compute the SHA-256 server-side, then call
 //              public.submit_batch WITH THE CALLER'S JWT. submit_batch re-checks
 //              permission (the sole authoritative barrier) and atomically writes
-//              the batch + queue job, reporting duplicates.
+//              the batch + queue job, reporting duplicates. An object no batch
+//              will reference (bad content, refused, duplicate) is removed.
 //
 // Auth: verify_jwt is on (see config.toml), so the platform rejects anonymous
 // callers before this code runs. We still build a user-scoped client from the
@@ -191,6 +193,21 @@ async function handleCreate(
     return json(403, { error: "not authorized to upload for this entity" })
   }
 
+  // No upload URL for the shared demo or a read-only role: otherwise the file
+  // would reach Storage before submit_batch refuses it.
+  const { data: me, error: meErr } = await userClient
+    .from("profiles").select("role, is_demo").eq("id", uid).maybeSingle()
+  if (meErr) {
+    log("error", "profile check failed", { uid, error: meErr.message })
+    return json(500, { error: "internal error" })
+  }
+  if (!me || me.is_demo) {
+    return json(403, { error: "the shared demo is read-only — create an account to upload" })
+  }
+  if (!["manager", "admin", "super_admin"].includes(me.role)) {
+    return json(403, { error: "uploading needs the manager or admin role" })
+  }
+
   const objectKey = `${entityId}/${crypto.randomUUID()}-${safeFileName(fileName)}`
   const { data, error } = await adminClient
     .storage.from(BUCKET).createSignedUploadUrl(objectKey)
@@ -251,6 +268,7 @@ async function handleFinalize(
   const kind = sniff(bytes)
   if (!kind) {
     log("warn", "unsupported content rejected", { uid, entityId, objectKey })
+    await discard(adminClient, objectKey)
     return json(415, { error: "unsupported file content; expected XLSX or CSV" })
   }
 
@@ -270,13 +288,21 @@ async function handleFinalize(
     log(status >= 500 ? "error" : "warn", "submit_batch rejected", {
       uid, entityId, objectKey, kind, code: error.code, error: error.message,
     })
+    await discard(adminClient, objectKey)
     return json(status, { error: error.message })
   }
 
   const result = data as { status?: string; batch_id?: string }
   log("info", "batch finalized", { uid, entityId, kind, status: result?.status, batchId: result?.batch_id })
   if (result?.status === "duplicate") {
+    await discard(adminClient, objectKey) // the earlier batch keeps its own copy
     return json(409, { status: "duplicate", batch_id: result.batch_id })
   }
   return json(201, { status: "created", batch_id: result?.batch_id })
+}
+
+/** Removes an uploaded object that no batch will reference. Best effort. */
+async function discard(adminClient: DbClient, objectKey: string) {
+  const { error } = await adminClient.storage.from(BUCKET).remove([objectKey])
+  if (error) log("warn", "could not remove unused upload", { objectKey, error: error.message })
 }
