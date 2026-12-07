@@ -97,6 +97,23 @@ sample sheet the app serves itself:
 select private.ensure_showcase_connector('https://rievoree-ukazka.vercel.app/samples/facility-costs-sheet.csv');
 ```
 
+Links are fetched only from Google (Sheets, Drive, googleusercontent), Dropbox,
+Microsoft (OneDrive, SharePoint), raw GitHub files and the app's own domain
+(`private.connector_url_ok`). `pg_net` follows redirects without asking, so only
+the first host can be checked, and these hosts redirect to their own file
+servers. A link to another host is refused when the connector is created and
+when it syncs. Connectors saved before this rule that point elsewhere:
+
+```sql
+select id, name, config ->> 'url' as url from public.connectors
+where kind = 'url' and not private.connector_url_ok(private.normalize_sheet_url(config ->> 'url'));
+```
+
+The webhook answers 201 (created), 200 (duplicate: the same delivery id, or the
+same file under a new one), 400 (a payload it can't read; the connector keeps
+working), 401 (signature) and 409 (paused). A server fault marks the connector
+as Error until the next delivery that works, or until a manager presses Resume.
+
 Check the cron jobs:
 
 ```sql

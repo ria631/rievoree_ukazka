@@ -8,7 +8,7 @@
 -- process_url_fetch directly.
 begin;
 create extension if not exists pgtap;
-select plan(19);
+select plan(21);
 
 create or replace function pg_temp.act_as(p_uid uuid) returns void
 language plpgsql as $$
@@ -46,6 +46,9 @@ insert into public.entity_members (entity_id, user_id) values
 select ok(private.connector_url_ok('https://docs.google.com/spreadsheets/d/abc/export?format=csv'),
   'a public https link is accepted');
 select ok(not private.connector_url_ok('http://example.com/a.csv'), 'plain http is refused');
+select ok(not private.connector_url_ok('https://example.com/a.csv'), 'a host outside the allowed list is refused');
+select ok(private.connector_url_ok('https://contoso.sharepoint.com/:x:/g/a') and not private.connector_url_ok('https://evilsharepoint.com/a'),
+  'a SharePoint subdomain is allowed, a look-alike host is not');
 select ok(not private.connector_url_ok('https://127.0.0.1/a.csv'), 'an IP address is refused');
 select ok(not private.connector_url_ok('https://localhost/a.csv'), 'localhost is refused');
 select ok(not private.connector_url_ok('https://db.internal/a.csv'), 'an internal name is refused');
@@ -81,7 +84,7 @@ select is(
 select pg_temp.act_as('dddd1000-0000-4000-8000-000000000002');
 select throws_ok(
   $$ select public.create_connector('eeee1000-0000-4000-8000-000000000001', 'url', 'x',
-       '{"url":"https://example.com/a.csv"}') $$,
+       '{"url":"https://raw.githubusercontent.com/acme/books/main/a.csv"}') $$,
   '42501', 'the shared demo account is read-only — register to add your own connectors',
   'the shared demo cannot create connectors');
 
@@ -89,7 +92,7 @@ select pg_temp.act_as('dddd1000-0000-4000-8000-000000000001');
 select throws_ok(
   $$ select public.create_connector('eeee1000-0000-4000-8000-000000000001', 'url', 'x',
        '{"url":"http://example.com/a.csv"}') $$,
-  '22023', 'paste a public https:// link to a CSV file',
+  '22023', 'paste an https link to a Google Sheet, a Dropbox or OneDrive / SharePoint file, or a raw GitHub file — other hosts are not fetched',
   'a non-https link is refused at creation');
 select throws_ok(
   $$ select public.create_connector('eeee1000-0000-4000-8000-000000000001', 'gdrive', 'x', '{}') $$,

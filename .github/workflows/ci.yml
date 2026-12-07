@@ -39,6 +39,10 @@ jobs:
         env:
           DENO_NO_PACKAGE_JSON: "1"
         run: deno check --node-modules-dir=none supabase/functions/*/index.ts
+      - name: Test the shared file reader (webhook side)
+        env:
+          DENO_NO_PACKAGE_JSON: "1"
+        run: deno test --node-modules-dir=none supabase/functions/_shared/
 
   migration-safety:
     name: Migration-safety scanner

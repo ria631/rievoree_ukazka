@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { parseCsvToRows, splitLine } from "./parseCsv"
+import { parseCsvGrid, parseCsvToRows } from "./parseCsv"
 
 // The default ruleset (migration 20260607000001_validation_rulesets.sql).
 const ALIASES: Record<string, string[]> = {
@@ -13,10 +13,26 @@ const ALIASES: Record<string, string[]> = {
 }
 const FORMATS = ["YYYY-MM-DD", "DD.MM.YYYY", "MM/DD/YYYY"]
 
-describe("splitLine", () => {
+describe("parseCsvGrid", () => {
   it("honours quoted commas, escaped quotes and trailing empty cells", () => {
-    expect(splitLine('5000,"Energy, October","say ""hi""", x ')).toEqual(["5000", "Energy, October", 'say "hi"', "x"])
-    expect(splitLine("a,,")).toEqual(["a", "", ""])
+    expect(parseCsvGrid('5000,"Energy, October","say ""hi""", x \na,,')).toEqual([["5000", "Energy, October", 'say "hi"', "x"], ["a", "", ""]])
+  })
+
+  it("finds the separator and keeps a line break inside quotes", () => {
+    expect(parseCsvGrid("\uFEFFÚčet;Popis\r\n5000;\"two\nlines\"\r\n")).toEqual([["Účet", "Popis"], ["5000", "two\nlines"]])
+    expect(parseCsvGrid("a\tb\n1\t2")).toEqual([["a", "b"], ["1", "2"]])
+  })
+})
+
+describe("parseCsvToRows — exports as they come", () => {
+  it("reads a Slovak export: semicolons, decimal comma, a one-digit day, headers it knows without the company's aliases", () => {
+    const { rows } = parseCsvToRows("Účet;Dátum;MD;Dal\n5000;2.10.2026;1350,50;0", {}, FORMATS, "split")
+    expect(rows[0]).toMatchObject({ account_code: "5000", txn_date: "2026-10-02", debit: 1350.5, credit: 0 })
+  })
+
+  it("ignores a time after the date and reads apostrophe thousands", () => {
+    const { rows } = parseCsvToRows("Account,Date,Debit\n5000,2026-10-02 00:00:00,1'234.50", {}, FORMATS, "split")
+    expect(rows[0]).toMatchObject({ txn_date: "2026-10-02", debit: 1234.5 })
   })
 })
 
@@ -80,5 +96,6 @@ describe("parseCsvToRows — dates and row hygiene", () => {
     expect(rows[0]).toMatchObject({ account_code: "5000", debit: 10, credit: null, description: null, currency: null })
     expect(parseCsvToRows("account,date", ALIASES, FORMATS, "split").rows).toEqual([])
     expect(parseCsvToRows("", ALIASES, FORMATS, "split")).toEqual({ rows: [], mappedFields: [] })
+    expect(parseCsvToRows("\n\n", ALIASES, FORMATS, "split")).toEqual({ rows: [], mappedFields: [] })
   })
 })

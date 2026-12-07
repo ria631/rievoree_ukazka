@@ -406,7 +406,7 @@ export const STEPS: Step[] = [
   {
     id: "ingest-guide", chapter: "Upload data", as: "manager", route: "/ingest", target: "ingest-guide", code: "ingest-guide",
     title: "Step 1 — what file to upload",
-    body: "A plain CSV export from any accounting system: account number, date, debit, credit, currency. Different column names are fine — you map them after choosing the file. There's a template to download.",
+    body: "A CSV or Excel export from any accounting system: account number, date, debit, credit, currency. Different column names are fine — you map them after choosing the file. There's a template to download.",
     actions: [{ to: "ingest-guide-toggle", say: "Opening the file guide…", skipIf: isOpen, wait: 900 }],
   },
   {
@@ -446,9 +446,9 @@ export const STEPS: Step[] = [
   {
     id: "connectors-add", chapter: "Connectors", as: "manager", route: "/connectors", target: "connectors-add", code: "connectors-add",
     title: "Skip the manual upload — link a spreadsheet",
-    body: "Pick the company and a type: Spreadsheet link (paste the link of a Google Sheet shared with 'anyone with the link', or any public CSV — Dropbox, OneDrive) or Webhook (your accounting system posts files to a signed URL).",
+    body: "Pick the company and a type: Spreadsheet link (paste the link of a Google Sheet shared with 'anyone with the link', or a CSV shared from Dropbox or OneDrive) or Signed webhook (your accounting system posts files to a signed URL).",
     money: "Month-end data arrives on its own, and goes through the same checks and review.",
-    tech: "The database validates the link (public https host only) and turns an ordinary Sheets link into its CSV export.",
+    tech: "The database accepts only known file hosts over https (Google, Dropbox, Microsoft, GitHub) and turns an ordinary Sheets link into its CSV export.",
   },
   {
     id: "connectors-sync", chapter: "Connectors", as: "manager", route: "/connectors", target: "connectors-showcase", optional: true, code: "connectors-showcase",

@@ -16,6 +16,7 @@ const D = (name: string) => `src/lib/data/${name}.ts`
 const RE = "supabase/migrations/20261015000001_real_estate_reporting.sql"
 const MIG = (f: string) => `supabase/migrations/${f}.sql`
 const SHEET = MIG("20261016000003_sheet_link_connector")
+const CONN = MIG("20261207000003_connectors_behave")
 
 export const CODE_MAP: Record<string, CodeTarget> = {
   // ---- Dashboard ----------------------------------------------------------
@@ -241,7 +242,8 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "ingest-upload": { title: "Upload form", refs: [
     { file: P("Ingest"), focus: "async function submit", label: "submit flow" },
-    { file: "src/lib/data/parseCsv.ts", focus: "export function parseCsvToRows", label: "CSV parsing" },
+    { file: "supabase/functions/_shared/csv.ts", focus: "export function rowsFromGrid", label: "one reader (upload + webhook)" },
+    { file: "src/lib/data/readXlsx.ts", focus: "export async function readXlsxGrid", label: "Excel in the browser" },
     { file: "src/lib/data/useBatches.ts", focus: "export function useUploadBatch", label: "upload call" },
   ] },
   "ingest-batches": { title: "Batches", refs: [
@@ -257,20 +259,21 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "connectors-add": { title: "Add a connector", refs: [
     { file: P("Connectors"), focus: "function CreateConnector", label: "the form" },
-    { file: SHEET, focus: "create or replace function public.create_connector", label: "create (validated link)" },
+    { file: CONN, focus: "create or replace function public.create_connector", label: "create (validated link)" },
     { file: SHEET, focus: "create or replace function private.normalize_sheet_url", label: "Sheets link → CSV" },
-    { file: SHEET, focus: "create or replace function private.connector_url_ok", label: "public https only" },
+    { file: CONN, focus: "create or replace function private.connector_url_ok", label: "allowed hosts only" },
   ] },
   "connectors-showcase": { title: "Sync a spreadsheet link", refs: [
     { file: D("useConnectors"), focus: "export function useSheetSync", label: "sync + poll" },
     { file: SHEET, focus: "create or replace function public.sync_url_connector", label: "fetch (pg_net)" },
     { file: SHEET, focus: "create or replace function private.parse_csv_rows", label: "CSV parsed in SQL" },
-    { file: SHEET, focus: "create or replace function private.process_url_fetch", label: "preview / ingest" },
+    { file: CONN, focus: "create or replace function private.process_url_fetch", label: "preview / ingest" },
     { file: P("Connectors"), focus: "function SyncResult", label: "the result panel" },
   ] },
   "connectors-how": { title: "How connectors work", refs: [
     { file: SHEET, focus: "create or replace function private.run_connector_syncs", label: "hourly (pg_cron)" },
     { file: "supabase/functions/connector-webhook/index.ts", focus: "timingSafeEqual(signature", label: "HMAC verify" },
+    { file: CONN, focus: "create or replace function public.ingest_connector_rows", label: "deliveries: dedup + recovery" },
     { file: P("Connectors"), focus: "function HowItWorks", label: "this section" },
   ] },
 }

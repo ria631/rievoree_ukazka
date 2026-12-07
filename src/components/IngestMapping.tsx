@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Check, Columns3, Eye, EyeOff } from "lucide-react"
 import { SimpleSelect } from "@/components/ui/select"
-import { splitLine, type AmountMode } from "@/lib/data/parseCsv"
+import { mapColumns, readFileGrid, isReadableFile, type AmountMode } from "@/lib/data/parseCsv"
 import { DEFAULT_RULES, type RulesetRules } from "@/lib/data/useRuleset"
 
 /**
- * Column mapping — when a CSV is chosen, read its header row (plus a few sample
+ * Column mapping — when a file is chosen, read its header row (plus a few sample
  * data rows) and let the user say which of their columns is the account code,
  * date, debit/credit, etc. To make mapping easy even with cryptic or foreign
  * headers, the picker shows a live sample value for every column, and the user
  * picks how amounts are stored (separate debit/credit vs a single signed amount).
  * The chosen mapping is handed up as header_aliases (+ amount mode); the upload
  * step publishes it on the entity's ruleset so the parser reads the right columns.
- * (XLSX is mapped by header name directly — no client-side parse — so CSV-only.)
+ * CSV and Excel are read the same way (src/lib/data/parseCsv.ts).
  */
 
 export const MAP_FIELDS: { key: string; label: string; required?: boolean; hint?: string }[] = [
@@ -34,41 +34,22 @@ interface Parsed {
   samples: string[][]
 }
 
-async function readCsvPreview(file: File): Promise<Parsed> {
-  const text = await file.text()
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length)
-  if (lines.length === 0) return { headers: [], samples: [] }
-  const headers = splitLine(lines[0])
+async function readPreview(file: File): Promise<Parsed> {
+  const grid = await readFileGrid(file)
+  if (grid.length === 0) return { headers: [], samples: [] }
+  const headers = grid[0]
   const samples: string[][] = headers.map(() => [])
-  for (let r = 1; r < lines.length && r <= SAMPLE_ROWS; r++) {
-    const cells = splitLine(lines[r])
-    headers.forEach((_, i) => { if (cells[i]?.trim()) samples[i].push(cells[i].trim()) })
+  for (const cells of grid.slice(1, SAMPLE_ROWS + 1)) {
+    headers.forEach((_, i) => { if (cells[i]) samples[i].push(cells[i]) })
   }
   return { headers, samples }
 }
 
-/** Common header names for each field (English, Slovak, Czech), on top of the
- *  company's own remembered aliases — so a usual export needs no matching. */
-const BUILTIN_ALIASES: Record<string, string[]> = {
-  account_code: ["account", "account code", "account number", "acct", "gl account", "konto", "ucet", "účet", "cislo uctu", "číslo účtu"],
-  txn_date: ["date", "posting date", "transaction date", "doc date", "datum", "dátum", "datum uctovania", "dátum účtovania"],
-  debit: ["debit", "dr", "md", "ma dat", "má dať"],
-  credit: ["credit", "cr", "d", "dal", "dal (d)"],
-  amount: ["amount", "value", "suma", "castka", "částka"],
-  currency: ["currency", "ccy", "cur", "mena", "měna"],
-  description: ["description", "memo", "narrative", "note", "text", "popis", "poznamka", "poznámka"],
-}
-
-/** Best-guess a field→column map from the company's aliases plus common names (case-insensitive). */
+/** Best guess of field → column: the company's remembered names first, then
+ *  common English, Slovak and Czech headers (the same matching as the parser). */
 function guessMapping(headers: string[], rules: RulesetRules): Record<string, string> {
-  const lower = new Map(headers.map((h) => [h.trim().toLowerCase(), h]))
   const out: Record<string, string> = {}
-  const used = new Set<string>()
-  for (const f of MAP_FIELDS) {
-    const aliases = [f.key, ...(rules.header_aliases?.[f.key] ?? []), ...(BUILTIN_ALIASES[f.key] ?? [])].map((a) => a.toLowerCase())
-    const hit = aliases.map((a) => lower.get(a)).find((h) => h && !used.has(h))
-    if (hit) { out[f.key] = hit; used.add(hit) }
-  }
+  for (const [col, field] of mapColumns(headers, rules.header_aliases)) out[field] = headers[col]
   return out
 }
 
@@ -95,15 +76,15 @@ export function IngestMapping({
   const [amountMode, setAmountMode] = useState<AmountMode>("split")
   const [showPreview, setShowPreview] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const isCsv = !!file && /\.csv$/i.test(file.name)
+  const readable = !!file && isReadableFile(file.name)
   const headers = parsed.headers
 
-  // Parse headers + sample rows when a CSV file is chosen.
+  // Read headers + sample rows when a file is chosen.
   useEffect(() => {
     let active = true
     setExpanded(false)
-    if (!file || !isCsv) { setParsed({ headers: [], samples: [] }); setMap({}); onChange(null); onAmountMode?.(null); return }
-    readCsvPreview(file).then((p) => {
+    if (!file || !readable) { setParsed({ headers: [], samples: [] }); setMap({}); onChange(null); onAmountMode?.(null); return }
+    readPreview(file).catch(() => ({ headers: [], samples: [] })).then((p) => {
       if (!active) return
       setParsed(p)
       const guessed = guessMapping(p.headers, rules ?? DEFAULT_RULES)
@@ -130,7 +111,7 @@ export function IngestMapping({
 
   // Emit the mapping as header_aliases (+ amount mode) whenever it changes.
   useEffect(() => {
-    if (!isCsv || headers.length === 0) { onChange(null); onAmountMode?.(null); return }
+    if (!readable || headers.length === 0) { onChange(null); onAmountMode?.(null); return }
     const aliases: Record<string, string[]> = {}
     for (const [field, col] of Object.entries(map)) {
       if (!col) continue
@@ -142,7 +123,7 @@ export function IngestMapping({
     onChange(Object.keys(aliases).length ? aliases : null)
     onAmountMode?.(amountMode)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, headers, isCsv, amountMode])
+  }, [map, headers, readable, amountMode])
 
   // Fields shown depend on the amount layout the user picked.
   const fields = useMemo(
@@ -153,10 +134,10 @@ export function IngestMapping({
 
   if (!file) return null
 
-  if (!isCsv) {
+  if (!readable) {
     return (
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Excel columns are matched by their header names automatically. To match columns by hand, upload a CSV.
+      <p role="alert" className="mt-3 text-sm leading-relaxed text-destructive">
+        This file type can't be read. Upload a CSV or an Excel .xlsx file (an old .xls opens in Excel and saves as .xlsx).
       </p>
     )
   }

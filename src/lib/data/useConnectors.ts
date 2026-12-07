@@ -123,7 +123,8 @@ export interface SheetSyncRow {
  *  parsed for real, nothing written); created = a new batch is awaiting review;
  *  unchanged = same content as the last file taken in. */
 export interface SheetSyncResult {
-  status: "preview" | "created" | "duplicate" | "unchanged" | "error"
+  /** "scheduled": the hourly sync collected this fetch's answer first. */
+  status: "preview" | "created" | "duplicate" | "unchanged" | "error" | "scheduled"
   message?: string
   rows?: number
   period?: string | null
@@ -136,7 +137,7 @@ export interface SheetSyncResult {
   /** Rows per month (YYYY-MM) — a sheet is imported one month per batch. */
   months?: { period: string; rows: number; debit: number; credit: number }[]
   /** Per month: a new version on its way to review, unchanged, or an error. */
-  batches?: { period: string; status: "created" | "unchanged" | "error"; rows?: number; batch_id?: string; message?: string }[]
+  batches?: { period: string; status: "created" | "loaded" | "unchanged" | "error"; rows?: number; batch_id?: string; message?: string }[]
 }
 
 /** "Sync now" for a spreadsheet link: the database fetches the link (pg_net)
@@ -156,7 +157,7 @@ export function useSheetSync() {
         if (res.error) throw new Error(res.error.message)
         const out = res.data as SheetSyncResult | { status: "pending" | "gone" }
         if (out.status === "pending") continue
-        if (out.status === "gone") return { status: "unchanged", message: "picked up by the scheduled sync" }
+        if (out.status === "gone") return { status: "scheduled" }
         return out as SheetSyncResult
       }
       throw new Error("no answer from the link within 75 s")

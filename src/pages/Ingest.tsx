@@ -21,18 +21,13 @@ import { useEntities } from "@/lib/data/useEntities"
 import { useBatches, useUploadBatch, useApproveBatch, useRejectBatch, type Batch, type UploadResult } from "@/lib/data/useBatches"
 import { useEntityRuleset, useSaveRuleset, DEFAULT_RULES } from "@/lib/data/useRuleset"
 import { useEntityAccounts, useUpsertAccounts, type Account } from "@/lib/data/useAccounts"
-import { parseCsvToRows, type StagingRow, type AmountMode } from "@/lib/data/parseCsv"
+import { readFileGrid, gridToRows, isExcelFile, isReadableFile, type StagingRow, type AmountMode } from "@/lib/data/parseCsv"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { IngestRules } from "@/components/IngestRules"
 import { IngestMapping } from "@/components/IngestMapping"
 import { BatchDetail } from "@/components/BatchDetail"
 import { ClassifyAccounts } from "@/components/ClassifyAccounts"
 import { ChartEditor } from "@/components/ChartEditor"
-
-/** The Docker ETL worker (worker/) is what reads XLSX. It runs with the local
- *  stack (`docker compose up`), not behind the hosted demo — set
- *  VITE_XLSX_WORKER=true where it does. CSV is parsed in the browser everywhere. */
-const XLSX_WORKER = import.meta.env.VITE_XLSX_WORKER === "true"
 
 function canManage(role: string | null) {
   return role === "manager" || role === "admin" || role === "super_admin"
@@ -130,16 +125,19 @@ export function Ingest() {
       } catch { return }
     }
 
-    // XLSX has no client parser → upload without rows; only the Docker ETL
-    // worker reads it, and that worker runs in the local stack, not the hosted demo.
-    if (!/\.csv$/i.test(file.name)) {
-      if (!XLSX_WORKER) { setMapError("Excel files are read by the ETL worker, which only runs in the local Docker stack. Save the sheet as CSV and upload that."); return }
-      doUpload(null, period); return
+    // CSV or Excel, read in the browser → typed rows for process_uploaded_rows.
+    // Excel date cells arrive as YYYY-MM-DD, whatever date styles the company uses.
+    if (!isReadableFile(file.name)) { setMapError("Upload a CSV or an Excel .xlsx file."); return }
+    let grid: string[][]
+    try {
+      grid = await readFileGrid(file)
+    } catch (err) {
+      setMapError(err instanceof Error ? err.message : "The file could not be read."); return
     }
-
-    // Parse CSV in the browser → typed rows for process_uploaded_rows.
-    const text = await file.text()
-    const rows = parseCsvToRows(text, aliases, rules.date_formats, amountMode ?? rules.amount_mode).rows
+    const formats = isExcelFile(file.name) && !rules.date_formats.includes("YYYY-MM-DD")
+      ? ["YYYY-MM-DD", ...rules.date_formats] : rules.date_formats
+    const rows = gridToRows(grid, aliases, formats, amountMode ?? rules.amount_mode).rows
+    if (rows.length === 0) { setMapError("No rows found under the header line."); return }
 
     // Required columns must be mappable, else every row errors. Force mapping first.
     if (rows.length && rows.every((r) => !r.account_code)) {
@@ -227,8 +225,8 @@ export function Ingest() {
           </Step>
 
           <Step n={2} title="Choose your file" done={!!file}>
-            <FilePicker file={file} accept={XLSX_WORKER ? ".csv,.xlsx,text/csv" : ".csv,text/csv"} onPick={setFile}
-              hint={XLSX_WORKER ? "CSV or Excel" : "CSV — a spreadsheet saved as .csv"} />
+            <FilePicker file={file} accept=".csv,.tsv,.txt,.xlsx,text/csv" onPick={setFile}
+              hint="CSV or Excel (.xlsx) — the first sheet is read" />
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onClick={downloadTemplate}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline">

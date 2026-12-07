@@ -46,7 +46,7 @@ export function useBatches() {
  *   3) ingest-submit `finalize` → server hashes + calls submit_batch (the gate)
  *   4) process_uploaded_rows     → stage the client-parsed rows + run the real
  *      transform/z-score so the batch reaches awaiting_review with no worker.
- *      (Pass `rows` for CSV; omit for XLSX, which still needs the worker.)
+ *      (The page reads CSV and Excel in the browser and always passes `rows`.)
  */
 export function useUploadBatch() {
   const qc = useQueryClient()

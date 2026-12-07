@@ -33,7 +33,7 @@ const STATUS_LABEL: Record<string, string> = {
   active: "Active", pending_auth: "Needs connect", paused: "Paused", error: "Error",
 }
 const KIND_LABEL: Record<ConnectorKind, string> = {
-  url: "Spreadsheet link", webhook: "HMAC webhook", gdrive: "Google Drive (retired)",
+  url: "Spreadsheet link", webhook: "Signed webhook", gdrive: "Google Drive (retired)",
 }
 
 const isShowcase = (c: Connector) => c.config?.showcase === "true"
@@ -132,11 +132,11 @@ function HowItWorks() {
           {[
             <>In Google Sheets: <span className="text-foreground">Share → General access → Anyone with the link</span> (Viewer).</>,
             <>Copy the link and paste it above. The app turns it into the sheet's CSV export — or use
-              <span className="text-foreground"> File → Share → Publish to web → CSV</span>. Dropbox, OneDrive and any
-              public <code className="rounded bg-secondary px-1 text-foreground">https://…csv</code> work too.</>,
+              <span className="text-foreground"> File → Share → Publish to web → CSV</span>. A CSV shared from Dropbox,
+              OneDrive / SharePoint or a raw GitHub file works too; links to other sites are not fetched.</>,
             <>First row is the header: <span className="text-foreground">Account, Date, Debit, Credit</span> — or one signed
-              <span className="text-foreground"> Amount</span> (+ Description; Currency defaults to the company's). Slovak works too — Účet,
-              Dátum, MD, Dal; <code className="rounded bg-secondary px-1 text-foreground">;</code> separators, decimal commas and 02.10.2026 dates are fine.</>,
+              <span className="text-foreground"> Amount</span> (+ Description; Currency defaults to the company's). Slovak headers
+              work too (Účet, Dátum, MD, Dal), and so do semicolon separators, decimal commas and dates like 02.10.2026.</>,
             <><span className="text-foreground">Keep editing the sheet.</span> The database re-reads it every hour (or press Sync now):
               each month is its own batch, only a month whose rows changed comes back for review, and approving it replaces
               that month's previous version from this sheet — nothing is counted twice.</>,
@@ -164,8 +164,8 @@ function HowItWorks() {
             ["CSV parsed in SQL", "header names in English or Slovak, comma or semicolon separators, quoted fields, decimal commas, three date styles; formula cells are defused."],
             ["Same pipeline", "staging → transform (rules + account resolution) → z-score anomaly scan → awaiting review."],
             ["Hourly + idempotent", "pg_cron re-reads each link hourly; content already taken in (same SHA-256) is never imported twice."],
-            ["Safe by default", "public https hosts only, every redirect re-checked, 2 MB / 5,000-row cap; the shared demo only previews."],
-            ["HMAC webhook", "for systems that push: a constant-time signature check, then the same path."],
+            ["Safe by default", "only Google, Dropbox, Microsoft and GitHub file hosts over https (pg_net follows their redirects to their own file servers), 2 MB / 5,000-row cap; the shared demo only previews."],
+            ["Signed webhook", "for systems that push: an HMAC-SHA256 signature checked in constant time, then the same path. The same file sent twice is imported once."],
           ].map(([t, d]) => (
             <li key={t} className="flex gap-2.5">
               <Check className="mt-0.5 size-3.5 shrink-0 text-accent" />
@@ -180,7 +180,7 @@ function HowItWorks() {
 }
 
 const inputClass =
-  "rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-accent/50"
+  "rounded-lg border border-border bg-background px-3 py-2 font-mono text-base outline-none transition focus-visible:ring-2 focus-visible:ring-accent/50 sm:text-sm"
 
 function CreateConnector({ entities, readOnly }: { entities: { id: string; name: string }[]; readOnly: boolean }) {
   const create = useCreateConnector()
@@ -209,7 +209,7 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
   function fillSample() {
     setKind("url")
     setUrl(SAMPLE_SHEET_URL)
-    if (!name.trim()) setName("Facility costs (sample sheet)")
+    if (!name.trim()) setName("Facility costs — sample sheet")
     if (!entityId && entities.length === 1) setEntityId(entities[0].id)
   }
 
@@ -227,8 +227,8 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
 
       <form onSubmit={submit} className="mt-5 grid gap-4 @min-[600px]:grid-cols-4 md:items-end">
         <div className="space-y-1.5">
-          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Entity</Label>
-          <SimpleSelect size="default" className="w-full" aria-label="Entity" placeholder="select…"
+          <Label className="font-mono text-[11.5px] uppercase tracking-widest">Company</Label>
+          <SimpleSelect size="default" className="w-full" aria-label="Company" placeholder="select…"
             value={entityId} onValueChange={setEntityId}
             options={entities.map((e) => ({ value: e.id, label: e.name }))} />
         </div>
@@ -236,7 +236,7 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
           <Label className="font-mono text-[11.5px] uppercase tracking-widest">Type</Label>
           <SimpleSelect size="default" className="w-full" aria-label="Connector type"
             value={kind} onValueChange={(v) => setKind(v as ConnectorKind)}
-            options={[{ value: "url", label: "Spreadsheet link" }, { value: "webhook", label: "HMAC webhook" }]} />
+            options={[{ value: "url", label: "Spreadsheet link" }, { value: "webhook", label: "Signed webhook" }]} />
         </div>
         <div className="space-y-1.5">
           <Label className="font-mono text-[11.5px] uppercase tracking-widest">Name</Label>
@@ -245,7 +245,7 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
         {readOnly ? (
           <Link to="/register"
             className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-accent px-4 font-mono text-xs font-semibold text-accent-foreground transition hover:brightness-110">
-            Register to add <ArrowRight className="size-3.5" />
+            Sign up to add yours <ArrowRight className="size-3.5" />
           </Link>
         ) : (
           <Button type="submit" className="font-mono" disabled={create.isPending || !ready}>
@@ -263,10 +263,10 @@ function CreateConnector({ entities, readOnly }: { entities: { id: string; name:
               </button>
             </div>
             <input value={url} onChange={(e) => setUrl(e.target.value)} inputMode="url" spellCheck={false}
-              placeholder="https://docs.google.com/spreadsheets/d/…  — or any public https link to a .csv"
+              placeholder="https://docs.google.com/spreadsheets/d/…"
               className={cn(inputClass, "w-full")} />
             <p className="font-mono text-[12.5px] text-muted-foreground">
-              Google Sheet shared as “anyone with the link”, a sheet published to the web as CSV, Dropbox / OneDrive share link, or any public CSV.
+              A Google Sheet shared as “anyone with the link” or published to the web as CSV, or a CSV shared from Dropbox, OneDrive / SharePoint or a raw GitHub file.
             </p>
           </div>
         )}
@@ -412,7 +412,7 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
             <Link2 className="size-3.5" /> {showWebhook ? "Hide endpoint" : "Show endpoint"}
           </Button>
         )}
-        {writable && !retired && (c.status === "active" || c.status === "paused") && (
+        {writable && !retired && (c.status === "active" || c.status === "paused" || c.status === "error") && (
           <Button size="xs" variant="ghost" className="font-mono text-[11.5px]"
             disabled={setStatus.isPending}
             onClick={() => setStatus.mutate({ id: c.id, status: c.status === "active" ? "paused" : "active" })}>
@@ -427,8 +427,9 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
         )}
         {writable && (confirmDel ? (
           <button onClick={() => { remove.mutate(c.id); setConfirmDel(false) }}
+            title="Data already loaded into the reports stays; only the connector goes."
             className="ml-auto rounded-md bg-destructive/15 px-2.5 py-1.5 font-mono text-[11.5px] uppercase tracking-wider text-destructive">
-            Confirm delete
+            Delete — loaded data stays
           </button>
         ) : (
           <button onClick={() => setConfirmDel(true)} aria-label="Delete connector"
@@ -445,7 +446,7 @@ function ConnectorCard({ connector: c, entityName, readOnly, showcase }: {
         <div className="mt-3 rounded-xl border border-border bg-background/40 p-4">
           <CopyRow label="Endpoint" value={webhookUrl(c.id)} mono />
           <p className="mt-2 font-mono text-[12.5px] text-muted-foreground">
-            POST a CSV body signed with HMAC-SHA256 (header <code className="rounded bg-secondary px-1">x-signature: sha256=…</code>).
+            POST a CSV (or JSON rows) signed with HMAC-SHA256 in the header <code className="rounded bg-secondary px-1">x-signature: sha256=…</code>.
             The signing secret is shown only when created or rotated.
           </p>
         </div>
@@ -477,6 +478,12 @@ function monthSpan(r: SheetSyncResult): string {
   const ms = r.months ?? []
   if (ms.length <= 1) return r.period ? monthLabel(r.period) : "—"
   return `${monthLabel(ms[0].period)} – ${monthLabel(ms[ms.length - 1].period)} (${ms.length} months)`
+}
+
+/** Every month this sync imported was loaded by auto-approval. */
+function allLoaded(r: SheetSyncResult): boolean {
+  const imported = (r.batches ?? []).filter((b) => b.status === "created" || b.status === "loaded")
+  return imported.length > 0 && imported.every((b) => b.status === "loaded")
 }
 
 /** Fetch → parse → ingest, lit as it happens, then what the sheet contained. */
@@ -520,7 +527,10 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
         <>
           <p className="mt-3 text-sm text-muted-foreground">
             {result.status === "preview" && <>Read <span className="text-foreground">{result.rows} rows</span> for {monthSpan(result)}. The shared demo stops here — on your own account each month becomes a batch waiting for review.</>}
-            {result.status === "created" && <>New versions are waiting for review on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Ingest</Link> — one batch per changed month.</>}
+            {result.status === "created" && (allLoaded(result)
+              ? <>Every changed month passed all checks and went straight into the reports (auto-approval is on for this company).</>
+              : <>Changed months are on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Ingest</Link> — one batch per month; those waiting need a review.</>)}
+            {result.status === "scheduled" && <>The hourly sync read the link at the same moment — its result is on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Ingest</Link> and in this connector's last sync time.</>}
             {result.status === "duplicate" && <>This exact content was already imported for this company — nothing new.</>}
             {result.status === "unchanged" && <>No change since the last sync{result.message ? ` (${result.message})` : ""} — nothing imported twice.</>}
           </p>
@@ -529,10 +539,11 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
               {result.batches!.map((b) => (
                 <li key={b.period} title={b.message}
                   className={cn("rounded-md px-2 py-1 ring-1",
-                    b.status === "created" ? "bg-accent/10 text-accent ring-accent/30"
+                    b.status === "created" || b.status === "loaded" ? "bg-accent/10 text-accent ring-accent/30"
                       : b.status === "error" ? "bg-destructive/10 text-destructive ring-destructive/30"
                       : "text-muted-foreground ring-border")}>
                   {monthLabel(b.period)} · {b.status === "created" ? `new version, ${b.rows} rows → review`
+                    : b.status === "loaded" ? `new version, ${b.rows} rows · loaded automatically`
                     : b.status === "error" ? `error: ${b.message}` : "unchanged"}
                 </li>
               ))}

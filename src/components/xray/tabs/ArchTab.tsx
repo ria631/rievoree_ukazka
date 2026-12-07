@@ -130,7 +130,7 @@ function Legend() {
       <span className="text-accent">●</span> active this session ·{" "}
       <span className="opacity-60">▢ idle</span> · server-side = no
       client-observable signal (e.g. the ETL worker, which runs in the local
-      Docker stack — this hosted demo parses CSV in the browser).
+      Docker stack — this hosted demo reads CSV and Excel in the browser).
     </p>
   )
 }

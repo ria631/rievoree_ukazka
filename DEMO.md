@@ -53,8 +53,9 @@ supabase start          # Postgres, Auth, Storage, Edge Functions, Realtime + se
 npm run dev             # http://localhost:5173
 ```
 
-For the XLSX ingest path (optional) also run the worker: `docker compose up -d --build`.
-CSV uploads are parsed in the browser and need no worker.
+CSV and Excel uploads are read in the browser and need no worker. The Docker ETL
+worker is optional (it serves the queue in the local stack):
+`docker compose --env-file .env.local up -d --build`.
 
 > **Clean slate:** `supabase db reset` re-applies migrations + seed (4 tenants,
 > 18 months of deterministic history, the live anomaly batch, demo users).

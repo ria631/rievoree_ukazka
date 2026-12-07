@@ -55,6 +55,7 @@ export const SOURCES: Record<string, Loader> = {
   "src/lib/data/useCash.ts": () => import("@/lib/data/useCash.ts?raw"),
   "src/lib/data/useJournal.ts": () => import("@/lib/data/useJournal.ts?raw"),
   "src/lib/data/parseCsv.ts": () => import("@/lib/data/parseCsv.ts?raw"),
+  "src/lib/data/readXlsx.ts": () => import("@/lib/data/readXlsx.ts?raw"),
   "src/lib/data/useBatches.ts": () => import("@/lib/data/useBatches.ts?raw"),
   "src/lib/data/useConnectors.ts": () => import("@/lib/data/useConnectors.ts?raw"),
   "src/lib/xray/instrumentedFetch.ts": loaded(instrumentedFetchSrc),
@@ -76,7 +77,9 @@ export const SOURCES: Record<string, Loader> = {
   "supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql": () => import("../../../supabase/migrations/20261013000001_security_hardening_demo_lockdown.sql?raw"),
   "supabase/migrations/20261207000001_demo_write_lock.sql": () => import("../../../supabase/migrations/20261207000001_demo_write_lock.sql?raw"),
   "supabase/migrations/20261207000002_review_correctness.sql": () => import("../../../supabase/migrations/20261207000002_review_correctness.sql?raw"),
+  "supabase/migrations/20261207000003_connectors_behave.sql": () => import("../../../supabase/migrations/20261207000003_connectors_behave.sql?raw"),
   "supabase/functions/connector-webhook/index.ts": () => import("../../../supabase/functions/connector-webhook/index.ts?raw"),
+  "supabase/functions/_shared/csv.ts": () => import("../../../supabase/functions/_shared/csv.ts?raw"),
 }
 
 export function langOf(file: string): XrayLang {

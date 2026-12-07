@@ -83,6 +83,11 @@ checks (migration, ok) as (values
       and exists (select 1 from fn where name = 'private.reset_demo_state' and body like '%validation_rulesets%')),
   ('20261207000002_review_correctness',
     exists (select 1 from fn where name = 'public.batch_load_preview')
-      and exists (select 1 from fn where name = 'private.load_batch' and body like '%The whole file or nothing%'))
+      and exists (select 1 from fn where name = 'private.load_batch' and body like '%The whole file or nothing%')),
+  ('20261207000003_connectors_behave',
+    exists (select 1 from fn where name = 'private.try_numeric')
+      and exists (select 1 from fn where name = 'private.connector_url_hint')
+      and exists (select 1 from fn where name = 'public.ingest_connector_rows' and body like '%batch_status%')
+      and exists (select 1 from fn where name = 'private.load_batch' and body like '%b.created_at > v_batch.created_at%'))
 )
 select migration, ok from checks order by migration;
