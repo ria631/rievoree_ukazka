@@ -234,13 +234,13 @@ function IdentityCard({
         )}
       </div>
 
-      {/* The big number — entity rows this identity can see. */}
+      {/* The big number — the companies (entity rows) this identity can see. */}
       <div className="font-mono tabular-nums">
         <span className="text-3xl font-bold">
           {result ? (result.error ? "—" : result.count) : "·"}
         </span>
         <span className="ml-1 text-[11.5px] uppercase tracking-wider text-muted-foreground">
-          {result?.error ? "err" : "entities"}
+          {result?.error ? "err" : result?.count === 1 ? "company" : "companies"}
         </span>
       </div>
 

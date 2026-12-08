@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase"
  * The shared demo, without a password anywhere in the browser.
  *
  * Every demo session comes from the `demo-session` edge function: a new
- * visitor trades an e-mail for a session (kept as a lead), and a demo session
+ * visitor trades an email for a session (kept as a lead), and a demo session
  * trades its own token for another demo identity (the role switch, the tour,
  * the X-ray RLS tab). The demo accounts' passwords are random; the plain
  * sign-in form can't open them.
@@ -47,7 +47,7 @@ async function adopt(t: DemoTokens) {
   if (error) throw new DemoSessionError(error.message, 500)
 }
 
-/** A new visitor: leave an e-mail, get the guest demo session. */
+/** A new visitor: leave an email, get the guest demo session. */
 export async function enterDemo(email: string): Promise<void> {
   const t = await request({ email: email.trim() }, KEY)
   rememberDemoEmail(email.trim())
@@ -66,13 +66,13 @@ export async function leaveDemo(): Promise<void> {
 let recoveryTried = false
 
 /** True when a demo session that just ended can be reopened: the visitor
- *  didn't leave, gave an e-mail before, and this page hasn't tried yet. */
+ *  didn't leave, gave an email before, and this page hasn't tried yet. */
 export function canRecoverDemo(): boolean {
   if (recoveryTried || !rememberedDemoEmail()) return false
   try { return localStorage.getItem(LEFT) !== "1" } catch { return false }
 }
 
-/** Reopen a guest demo session once, with the e-mail the visitor gave. */
+/** Reopen a guest demo session once, with the email the visitor gave. */
 export async function recoverDemo(): Promise<boolean> {
   if (!canRecoverDemo()) return false
   recoveryTried = true

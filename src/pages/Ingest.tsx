@@ -643,7 +643,7 @@ function DemoPreview({ data }: { data: DemoPreviewData }) {
       <p className="mt-3 text-sm text-muted-foreground">
         In your own workspace this file would now be checked row by row and either load or wait for your approval.{" "}
         <button type="button" onClick={() => void leaveTo("/register")} className="font-semibold text-accent underline-offset-4 hover:underline">
-          Create your workspace
+          Create account
         </button>
       </p>
     </div>

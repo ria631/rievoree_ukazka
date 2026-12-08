@@ -29,7 +29,7 @@ export function guessAccountType(code: string): AccountType {
 }
 
 /**
- * Auto-classify codes via the classify-accounts edge function (SK chart), with a
+ * Auto-classify codes via the classify-accounts edge function (Slovak chart of accounts), with a
  * local fallback if the function isn't deployed / errors — so the button always
  * works. Returns code → type.
  */

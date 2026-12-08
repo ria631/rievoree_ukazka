@@ -139,7 +139,7 @@ export function Landing() {
                 <p className="kicker">Try it · talk to me</p>
                 <h2>See it run on a real set of books</h2>
                 <p>
-                  Four sample companies, two years of accounts, seven reports — read-only, just your e-mail, no password, reset every hour.
+                  Four sample companies, two years of accounts, seven reports — read-only, just your email, no password, reset every hour.
                 </p>
                 <ul className="try">
                   <li><b>Switch roles.</b> Viewer, Manager or Admin: the Manager sees two of the four companies, and X-ray → RLS runs one query as a viewer invited to just one. The database decides.</li>
@@ -276,7 +276,7 @@ const STEPS = [
   },
   {
     title: "Report",
-    plain: "Approved numbers reach the P&L, the dashboard and the forecast's history within a minute, on their own.",
+    plain: "Approved numbers reach the P&L, the overview and the forecast's history within a minute, on their own.",
     tech: "Trigger → refresh queue → pg_cron · materialized views",
     path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql", label: "the cron refresh",
   },

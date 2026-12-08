@@ -80,7 +80,7 @@ export const STEPS: Step[] = [
     tech: "Next / Back to move, ☰ to jump between chapters, or Auto to just watch — it pauses while your mouse is on this card. Any element can open its real source code.",
   },
 
-  // ───────────────────────── Dashboard
+  // ───────────────────────── Overview
   {
     id: "dash-top", chapter: "Overview", route: "/dashboard", target: "dash-top", live: "dash-kpis", code: "dash-kpis",
     title: "The monthly pulse of the portfolio",
@@ -95,14 +95,14 @@ export const STEPS: Step[] = [
   {
     id: "dash-ratios", chapter: "Overview", route: "/dashboard", target: "dash-ratios", live: true, code: "dash-ratios",
     title: "Would the bank be comfortable?",
-    body: "NOI margin — how much of each euro of revenue the buildings keep. WALT — how many years of rent are contractually secured. DSCR — NOI ÷ what the loans cost per year (interest + repayments). LTV — the loans as a share of what the buildings are worth. Green = inside the comfortable range.",
+    body: "NOI margin — how much of each euro of revenue the buildings keep. WALT — the average time left on the leases, weighted by rent. DSCR — NOI ÷ what the loans cost per year (interest + repayments). LTV — the loans as a share of what the buildings are worth. Mint = inside the comfortable range, gold = worth watching.",
     money: "Loan agreements set limits (here DSCR ≥ 1.20×, LTV ≤ 60%). Break one and the bank can demand repayment — these four are watched every month.",
     tech: "Same rows, no second query: DSCR uses the interest and loan-repayment postings, LTV the loan balance against the latest valuation of each property.",
   },
   {
     id: "dash-noi", chapter: "Overview", route: "/dashboard", target: "dash-noi", code: "dash-noi",
     title: "Income, running costs — and what's left",
-    body: "Green is revenue, violet the cost of running the buildings, amber the gap between them: NOI. Costs rise every winter (heating); revenue steps up when rents are indexed and down when a tenant leaves. Hover any month for the exact figures.",
+    body: "Mint is revenue, cyan the cost of running the buildings, lime the gap between them: NOI. Costs rise every winter (heating); revenue steps up when rents are indexed and down when a tenant leaves. Hover any month for the exact figures.",
     money: "A flat revenue line with a creeping cost line is a margin squeeze you'd see here first.",
     tech: "classify() sorts every account into revenue, operating cost, depreciation or interest — by the chart's codes first, then by name, so a custom chart of accounts still lands in the right line.",
   },
@@ -165,7 +165,7 @@ export const STEPS: Step[] = [
   {
     id: "roll-expiry", chapter: "Rent roll", route: "/rent-roll", target: "roll-expiry", code: "roll-expiry",
     title: "When does today's income run out?",
-    body: "Yearly rent grouped by how long its lease has left. The amber bar expires within 12 months — the leases to renegotiate or re-let now.",
+    body: "Yearly rent grouped by how long its lease has left. The lime bar expires within 12 months — the leases to renegotiate or re-let now.",
     money: "A tall bar soon is re-letting risk; banks look at this before they refinance.",
   },
   {
@@ -187,7 +187,7 @@ export const STEPS: Step[] = [
   {
     id: "roll-table", chapter: "Rent roll", route: "/rent-roll", target: "roll-table", code: "roll-table",
     title: "Every unit on one line",
-    body: "Tenant, lease dates (amber = expiring within a year), years left, rent per month and per m², market rent per m², reversion and arrears. The 42 flats are folded — click their row to open them.",
+    body: "Tenant, lease dates (gold = expiring within a year), years left, rent per month and per m², market rent per m², reversion and arrears. The 42 flats are folded — click their row to open them.",
     money: "Rent below market with a lease ending soon is the cheapest income increase there is.",
   },
 
@@ -197,7 +197,7 @@ export const STEPS: Step[] = [
     title: "Who owes us — and how late",
     body: "Rent is billed in advance around the 24th and due on the 5th, so at every month end next month's rent is already billed but not yet due. Overdue is what's past its due date; DSO is how many days of billing are sitting unpaid; on time is how much of last quarter's rent arrived by the due date.",
     money: "Overdue rent is income you've earned but can't spend.",
-    tech: "Open invoices come from their own table under the same row-level security; buildAging-style maths runs in the browser.",
+    tech: "Open invoices come from their own table under the same row-level security; the aging buckets are computed in the browser.",
   },
   {
     id: "rp-tieout", chapter: "AR / AP", route: "/receivables", target: "rp-tieout", live: true, code: "rp-tieout",
@@ -209,14 +209,14 @@ export const STEPS: Step[] = [
   {
     id: "rp-aging", chapter: "AR / AP", route: "/receivables", target: "rp-aging", code: "rp-aging",
     title: "How late, by building",
-    body: "Each building's open balance split by days past due — green not yet due, then yellow, orange, red, dark red for 90+. The retail park's tall tail is a fashion shop that stopped paying four months ago.",
+    body: "Each building's open balance split by days past due — mint not yet due, then gold, orange, red, and crimson for 90+. The retail park's tall tail is a fashion shop that stopped paying four months ago.",
     money: "Money 90+ days late is often never collected — it's where a bad-debt provision starts.",
   },
   {
     id: "rp-settlement", chapter: "AR / AP", route: "/receivables", target: "rp-settlement", code: "rp-settlement",
     title: "Rent billed — what happened to it",
     body: "Each month's invoices: paid on time, paid late, or still open. The last bar is mostly red only because next month's rent was billed days ago and isn't due yet.",
-    money: "A growing amber share is the early sign of tenants under strain.",
+    money: "A growing lime share (paid, but late) is the early sign of tenants under strain.",
     tech: "A Postgres view (report_invoice_monthly) sums it per month, so the browser gets 24 rows instead of 1,600 invoices.",
   },
   {
@@ -235,7 +235,7 @@ export const STEPS: Step[] = [
     body: "Tenants with an open balance, worst first, with how late their oldest invoice is. Next to it: every open invoice with its document number — the same number you'll find in the journal.",
   },
 
-  // ───────────────────────── Budget flow
+  // ───────────────────────── Cash budget
   {
     id: "cf-kpis", chapter: "Cash budget", route: "/budget-flow", target: "cf-kpis", live: true, code: "cf-kpis",
     title: "The cash plan for the year",
@@ -305,7 +305,7 @@ export const STEPS: Step[] = [
   {
     id: "jr-kpis", chapter: "Journal", route: "/journal", target: "jr-kpis", live: true, code: "jr-kpis",
     title: "The book everything comes from",
-    body: "Every report you've seen is computed from these postings: thousands of documents, two to four lines each, every euro posted on both sides.",
+    body: "The P&L, the overview and the cash budget are computed from these postings: thousands of documents, two to four lines each, every euro posted on both sides. The rent roll, the forecast and the open invoices start from their own registers of leases and invoices.",
     tech: "A summary view counts documents per month and type, and flags any that don't balance — so the page never has to download the journal itself.",
   },
   {
@@ -392,7 +392,7 @@ export const STEPS: Step[] = [
     title: "Switching you to a Manager",
     body: "A Viewer only reads reports. A Manager can also upload data, review it and approve it. In the demo you switch in the header (in the ☰ menu on a phone) — I'll click it for you.",
     money: "Who may put a number into the books is a control in itself (segregation of duties).",
-    tech: "Both demo identities are locked read-only in the database: a trigger refuses their writes, whatever the screen shows.",
+    tech: "All three demo identities (Viewer, Manager, Admin) are read-only in the database: a trigger on every shared table refuses their writes, whatever the screen shows.",
     actions: [
       { to: "role-manager", spot: "role-menu", say: "Choosing Manager…", demoOnly: true, awaitIdentity: "manager", wait: 1200 },
     ],
@@ -425,7 +425,7 @@ export const STEPS: Step[] = [
   {
     id: "batch-summary", chapter: "Upload data", as: "manager", route: "/ingest", target: "batch-summary", optional: true, live: true, code: "batch-detail",
     title: "Step 4 — review before anything reaches a report",
-    body: "How many rows will load, how many are held as anomalies, how many have errors. Nothing reaches the books until a Manager presses Approve, and Approve takes the whole file or nothing: a held account is accepted or the file is rejected, so the books always balance.",
+    body: "How many rows will load, how many are held as anomalies, how many have errors. Nothing reaches the books until a Manager presses Approve (or, if the company turned on auto-approval, the check found nothing at all), and Approve takes the whole file or nothing: a held account is accepted or the file is rejected, so the books always balance.",
     money: "Catches the wrong number BEFORE it reaches the CFO — here a utilities bill at four times its usual size.",
     tech: "Approve is a database function: it locks the batch row, re-checks your role for that company, refuses a file with an open row or unequal debits and credits, and fails closed. Demo accounts are refused by a trigger.",
   },
@@ -438,7 +438,7 @@ export const STEPS: Step[] = [
   {
     id: "pipeline", chapter: "Upload data", as: "manager", route: "/ingest", xray: "pipeline", target: "xray-pipeline", code: "xray-pipeline",
     title: "Step 5 — after Approve, it runs by itself",
-    body: "Approving writes the journal; a database trigger queues a refresh; pg_cron rebuilds the reporting tables every minute; pg_net notifies a reviewer. This timeline streams those events live.",
+    body: "Approving writes the journal; a database trigger queues a refresh; pg_cron rebuilds the reporting tables within a minute. Earlier, when the batch arrived for review, pg_net sent the reviewer a notification. This timeline streams those events live.",
     money: "Upload → review → reports, with no one exporting or copy-pasting anything.",
   },
 
@@ -453,7 +453,7 @@ export const STEPS: Step[] = [
   {
     id: "connectors-sync", chapter: "Connectors", as: "manager", route: "/connectors", target: "connectors-showcase", optional: true, code: "connectors-showcase",
     title: "Watch it read a real spreadsheet",
-    body: "This one points at a shared cost sheet. Sync now asks the DATABASE to download the link, reads the CSV in SQL and reports what it found: rows, period, debits against credits, accounts it doesn't know. Here it's a preview — the demo is read-only; on your account it becomes a batch waiting for review.",
+    body: "This one points at a sample cost sheet: a CSV the site serves, standing in for a shared Google Sheet. Sync now asks the DATABASE to download the link, reads the CSV in SQL and reports what it found: rows, period, debits against credits, accounts it doesn't know. Here it's a preview — the demo is read-only; on your account it becomes a batch waiting for review.",
     money: "Whoever keeps the cost sheet keeps working in Sheets; the books pick it up every hour.",
     tech: "pg_net makes the HTTP request from Postgres; the answer is parsed in SQL and fed to the same ingest function as an upload. Content already imported (same SHA-256) is skipped.",
     actions: [{ to: "connectors-sync", say: "Sync now — the database fetches the sheet…", wait: 3200 }],
@@ -468,18 +468,18 @@ export const STEPS: Step[] = [
   {
     id: "demo-ok", chapter: "Your turn", target: "demo-banner",
     title: "As a demo visitor, this is what you get",
-    body: "You've seen every report, the live backend and the whole upload-to-report flow — but nothing you do here is saved: the demo is shared, so it's read-only and resets every hour.",
+    body: "You've seen every report, the live backend and the whole upload-to-report flow — but nothing you do here is saved: the demo is shared, so it's read-only, and every hour it puts back the demo roles, the companies each identity sees and the batch waiting for review.",
     ask: "Is this enough to judge it — or did you want to try it with your own data?",
   },
   {
     id: "close", chapter: "Your turn",
     title: "Make it yours",
-    body: "Create a free account to upload your own files, approve batches, switch roles and pin a connector — your data stays private to you. Or leave a note:",
+    body: "Create a free account to upload your own files, approve batches, switch roles and connect a spreadsheet — your data stays private to you. Or leave a note:",
     render: () => <TourCloseSlot />,
   },
 ]
 
-/** The two-minute version: the dashboard, the X-ray, and one batch from upload
+/** The two-minute version: the overview, the X-ray, and one batch from upload
  *  to report — for a visitor who wants the point, not every page. */
 const QUICK_IDS = ["welcome", "dash-top", "dash-ratios", "xray-open", "xray-calls", "xray-rls", "xray-code",
   "role", "ingest-batches", "batch-rows", "pipeline", "close"]

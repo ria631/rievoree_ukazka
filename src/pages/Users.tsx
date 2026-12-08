@@ -44,15 +44,15 @@ export function Users() {
   if (isDemo || isDemoEmail(user?.email)) {
     return (
       <div className="relative">
-        <PageHead />
+        <PageHead demo />
         <OwnWorkspacePrompt
           title="User management lives in your own workspace"
           body="This is the shared, read-only demo, so there are no people here to manage. In a workspace of your own you invite your team, decide which companies each person may see and what they may do — and the database enforces it."
           points={[
-            "Invite teammates by e-mail; they set their own password",
+            "Invite teammates by email; they set their own password",
             "Viewer, Manager or Admin — per person",
             "Each person sees only the companies you grant them",
-            "Reset passwords and two-factor login, or deactivate access",
+            "Reset passwords and two-factor sign-in, or deactivate access",
           ]}
         />
       </div>
@@ -89,7 +89,7 @@ function UserAdmin() {
       )}>
         {isSuper ? <ShieldCheck className="size-4 text-accent" /> : <ShieldAlert className="size-4" />}
         {isSuper
-          ? "Super admin — full control across all companies: invite, assign roles, reset passwords & MFA, deactivate."
+          ? "Super admin — full control across all companies: invite, assign roles, reset passwords and two-factor, deactivate."
           : "Company admin — you manage the users in your own company: invite teammates, reset their access, deactivate."}
       </div>
 
@@ -112,8 +112,8 @@ function UserAdmin() {
                 <TableRow>
                   <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">User</TableHead>
                   <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Role</TableHead>
-                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Entities</TableHead>
-                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">MFA</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Companies</TableHead>
+                  <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Two-factor</TableHead>
                   <TableHead className="font-mono text-[11.5px] uppercase tracking-wider">Status</TableHead>
                   <TableHead className="text-right font-mono text-[11.5px] uppercase tracking-wider">Actions</TableHead>
                 </TableRow>
@@ -131,16 +131,21 @@ function UserAdmin() {
   )
 }
 
-function PageHead() {
+/** The demo renders no member list or invite form, so its guide points only at
+ *  what is on screen: the card below and the role switch. */
+function PageHead({ demo = false }: { demo?: boolean }) {
   return (
     <PageIntro title="Users"
-      guide={[
+      guide={demo ? [
+        ["see", <><b>What an admin does here</b> — the four points in the card below.</>],
+        ["try", <>Open the X-ray → RLS: one query run as a Viewer, a Manager and an Admin returns one, two and four companies — the access this page grants, enforced by the database.</>],
+      ] : [
         ["see", <><b>Who has access</b> — everyone in the workspace, their role and the companies they can see.</>],
-        ["see", <><b>Invite</b> — add a colleague by e-mail and choose exactly which companies they get.</>],
+        ["see", <><b>Invite</b> — add a colleague by email and choose exactly which companies they get.</>],
         ["try", <>Roles are enforced by the database: a viewer can't see another company even by calling the API directly.</>],
       ]}>
       Invite teammates by email, assign roles and company access, reset passwords and two-factor.
-      New users set their own password from an invitation link. Every privileged change runs through an audited RPC.
+      New users set their own password from an invitation link. Every access change runs through a database function that checks your rights first.
     </PageIntro>
   )
 }
@@ -200,9 +205,9 @@ function InvitePanel({ isSuper }: { isSuper: boolean }) {
         </Button>
         <div className="space-y-1.5 md:col-span-2">
           <Label className="font-mono text-[11.5px] uppercase tracking-widest">
-            {isSuper ? "Add to entity (optional)" : "Your company / entity"}
+            {isSuper ? "Add to company (optional)" : "Your company"}
           </Label>
-          <SimpleSelect size="default" className="w-full" aria-label="Entity" placeholder={isSuper ? "none" : "select…"}
+          <SimpleSelect size="default" className="w-full" aria-label="Company" placeholder={isSuper ? "none" : "select…"}
             value={entityId} onValueChange={setEntityId}
             options={entities.map((e) => ({ value: e.id, label: e.name }))} />
         </div>
@@ -288,7 +293,7 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
                 {!isSuper && removableEntities.length > 0 && (
                   confirmRemove ? (
                     <span className="flex items-center gap-1">
-                      <SimpleSelect size="sm" className="w-28" aria-label="Remove from entity"
+                      <SimpleSelect size="sm" className="w-28" aria-label="Remove from company"
                         value={confirmRemove} onValueChange={setConfirmRemove}
                         options={removableEntities.map((e) => ({ value: e.id, label: e.name }))} />
                       <button onClick={() => { removeMember.mutate({ entityId: confirmRemove, userId: m.id }); setConfirmRemove(null) }}

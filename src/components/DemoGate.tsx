@@ -17,7 +17,7 @@ const INSIDE = [
 /**
  * The way into the live demo. It shows what's inside first — a short, silent
  * recording of the real demo and four lines on what to try — then asks for an
- * e-mail and goes straight in. Mounted once at the root; any "Open the demo"
+ * email and goes straight in. Mounted once at the root; any "Open the demo"
  * button opens it (openDemoGate). A visitor already in a demo session goes
  * straight to the dashboard.
  */
@@ -84,7 +84,7 @@ export function DemoGateHost() {
           <div className="flex flex-col p-6 sm:p-7">
             <Dialog.Title className="pr-8 font-display text-2xl font-extrabold uppercase leading-none">Open the live demo</Dialog.Title>
             <Dialog.Description className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-              The whole product, read-only, on sample data. No password, no sign-up — just your e-mail.
+              The whole product, read-only, on sample data. No password, no sign-up — just your email.
             </Dialog.Description>
             <ul className="mt-4 grid gap-2 text-[14.5px] leading-snug">
               {inside.map((t) => (
@@ -92,7 +92,7 @@ export function DemoGateHost() {
               ))}
             </ul>
             <form onSubmit={submit} className="mt-5 flex flex-col gap-3">
-              <label className="text-[14px] font-semibold" htmlFor="demo-email">E-mail</label>
+              <label className="text-[14px] font-semibold" htmlFor="demo-email">Email</label>
               <input id="demo-email" ref={input} type="email" required autoComplete="email" inputMode="email" maxLength={254}
                 value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
                 className="h-12 rounded-lg border border-border bg-background px-4 text-base outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40" />
@@ -103,7 +103,7 @@ export function DemoGateHost() {
               </button>
             </form>
             <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
-              I keep your e-mail only to follow up about this project — no newsletter, never shared. Ask and it's deleted.
+              I keep your email only to follow up about this project — no newsletter, never shared. Ask and it's deleted.
             </p>
           </div>
           </div>

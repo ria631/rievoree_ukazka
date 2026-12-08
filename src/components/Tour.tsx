@@ -686,14 +686,14 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
 
             {cs.money && (
               <div className="mt-3 border-l-2 border-accent/60 pl-3">
-                <p className="font-mono text-[10.5px] uppercase tracking-widest text-accent">What it tells you</p>
+                <p className="font-mono text-[10.5px] uppercase tracking-widest text-accent">{cs.chapter === "Welcome" ? "Who built it" : "What it tells you"}</p>
                 <p className="mt-0.5 text-[14px] leading-relaxed text-foreground/90">{cs.money}</p>
               </div>
             )}
             {cs.tech && (
               <div className="mt-3 rounded-lg bg-secondary/60 px-3 py-2">
                 <p className="flex items-center gap-1.5 font-mono text-[10.5px] uppercase tracking-widest text-muted-foreground">
-                  <Database className="size-3" /> {cs.chapter === "Welcome" ? "How to use the tour" : "Under the hood · how it's pulled & protected"}
+                  <Database className="size-3" /> {cs.chapter === "Welcome" ? "How to use the tour" : "Under the hood"}
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-foreground/80">{cs.tech}</p>
               </div>

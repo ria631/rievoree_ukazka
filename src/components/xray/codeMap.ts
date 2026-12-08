@@ -43,7 +43,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "dash-buildings": { title: "NOI by building", refs: [
     { file: P("Dashboard"), focus: 'tour="dash-buildings"', label: "on the page" },
-    { file: AGG, focus: "export function noiByEntity", label: "NOI per SPV" },
+    { file: AGG, focus: "export function noiByEntity", label: "NOI per company" },
     { file: CHARTS, focus: "export function RankBars", label: "the bars" },
   ] },
   "dash-costs": { title: "Operating cost structure", refs: [

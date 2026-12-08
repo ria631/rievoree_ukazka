@@ -11,6 +11,7 @@ import { openDemoGate } from "@/lib/demoSession"
 import { DemoGateHost } from "@/components/DemoGate"
 import { DemoReadOnlyHost } from "@/components/DemoReadOnlyHost"
 import { GlobalTooltip } from "@/components/GlobalTooltip"
+import { usePageTitle } from "@/lib/pageMeta"
 
 // The product's shell (menus, X-ray, tour, code view) loads only once someone
 // opens the app; the landing and sign-in pages never download it.
@@ -99,7 +100,7 @@ function PaperLayout({ path }: { path: string }) {
   )
 }
 
-/** Open the demo gate (an e-mail, then the guest demo session — see DemoGate). */
+/** Open the demo gate (an email, then the guest demo session — see DemoGate). */
 export function useExploreDemo() {
   return { busy: false, explore: openDemoGate }
 }
@@ -112,17 +113,18 @@ function ExploreDemoButton({ className, label }: { className?: string; label: st
 // Friendly 404 for a signed-in user who hits an unknown route.
 function NotFoundScreen() {
   const { session } = useAuth()
+  usePageTitle("Page not found · X-Ray")
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-6 text-center">
       <span className="font-display text-7xl font-extrabold text-accent">404</span>
       <div>
         <h1 className="font-display text-3xl font-extrabold uppercase">Page not found</h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          That route doesn't exist. {session ? "Head back to the dashboard." : "Start from the front page, or open the demo."}
+          That route doesn't exist. {session ? "Head back to the overview." : "Start from the front page, or open the demo."}
         </p>
       </div>
       <Link to={session ? "/dashboard" : "/"} className="rounded-md bg-accent px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
-        {session ? "Go to dashboard" : "Back to the start"}
+        {session ? "Go to the overview" : "Back to the start"}
       </Link>
     </div>
   )

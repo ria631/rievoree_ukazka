@@ -312,7 +312,7 @@ export function VarianceBars({ data }: { data: { name: string; value: number }[]
 
 /** Lease expiry profile — annual rent falling due by time to expiry, labelled
  *  with its share of today's income. One hue: it's a magnitude; the nearest
- *  bucket (the real risk) is amber. */
+ *  bucket (the real risk) is lime. */
 export function ExpiryBars({ data }: { data: { name: string; value: number; share: number }[] }) {
   const rows = data.map((d) => ({ ...d, lab: d.value > 0 ? `${eurShort(d.value)} · ${Math.round(d.share)}%` : "" }))
   const shorts = Object.fromEntries(data.map((d) => [d.name, d.name.replace(/\s*yrs?$/, "").replace(/\s+/g, "")]))

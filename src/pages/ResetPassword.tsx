@@ -15,7 +15,7 @@ const fieldClass =
   "rounded-full border border-border bg-foreground/[0.04] px-5 py-3 text-foreground placeholder:text-foreground/40 outline-none transition focus:border-foreground/60"
 
 export function ResetPassword() {
-  usePageMeta("Set your password — X-Ray", "Choose a new password for your X-Ray account.")
+  usePageMeta("Set your password · X-Ray", "Choose a new password for your X-Ray account.")
   const navigate = useNavigate()
   const [ready, setReady] = useState<boolean | null>(null) // null = checking
   const [password, setPassword] = useState("")

@@ -36,7 +36,7 @@ export function DemoReadOnlyHost() {
           <div className="mt-6 flex flex-wrap gap-2.5">
             <button type="button" onClick={() => void leaveTo("/register")}
               className="rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:brightness-110">
-              Create your workspace
+              Create account
             </button>
             <Dialog.Close className="rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-foreground/40">
               Keep exploring

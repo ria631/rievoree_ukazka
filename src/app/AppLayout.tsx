@@ -14,6 +14,7 @@ import { leaveDemo, switchDemoIdentity } from "@/lib/demoSession"
 import { usePhoneMenu } from "@/lib/useMedia"
 import { requestTourStart, useMobileMenuRequest } from "@/lib/tourBus"
 import { cn } from "@/lib/utils"
+import { usePageTitle } from "@/lib/pageMeta"
 
 /**
  * The product's shell: the top menu (a sheet on phones), the demo strip, the
@@ -44,6 +45,8 @@ export function AppLayout({ path, role, email, isDemo }: { path: string; role: s
   const blocked = isExploreTour && DEMO_BLOCKED.has(path)
   const rank = RANK[role ?? "viewer"] ?? 0
   const items = NAV.flatMap((g) => g.items).filter((it) => !(isDemo && it.to === "/account"))
+  const page = NAV.flatMap((g) => g.items).find((it) => it.to === path)
+  usePageTitle(page ? `${page.label} · X-Ray${isDemo ? " demo" : ""}` : null)
 
   return (
     // reducedMotion="user": every motion animation in the app respects the OS setting.
@@ -406,17 +409,22 @@ function useLeaveTo(to: "/register" | "/login") {
 
 // The demo tour is read-only; write/account routes need a real account. Shown
 // instead of a silent redirect so the visitor knows why and what to do next.
-const HANDS_ON: Record<string, { title: string; what: string }> = {
-  "/ingest": { title: "Upload data", what: "Here a manager uploads a company's monthly accounting export (CSV or Excel). Every row is checked, anything unusual waits for approval, and then the figures appear in the reports." },
-  "/connectors": { title: "Connectors", what: "Here a manager connects a Google Sheet or a CSV link, and the database re-reads it every hour — through the same checks and approval as an upload." },
-  "/users": { title: "Users", what: "Here an admin invites colleagues by e-mail and decides which companies each of them can see." },
-  "/account": { title: "Account", what: "Here you manage your own account: password, two-factor sign-in and your workspace." },
+const HANDS_ON: Record<string, string> = {
+  "/ingest": "Here a manager uploads a company's monthly accounting export (CSV or Excel). Every row is checked, anything unusual waits for approval, and then the figures appear in the reports.",
+  "/connectors": "Here a manager connects a Google Sheet or a CSV link, and the database re-reads it every hour — through the same checks and approval as an upload.",
+  "/users": "Here an admin invites colleagues by email and decides which companies each of them can see.",
+  "/account": "Here you manage your own account: password, two-factor sign-in and your workspace.",
 }
 
 function DemoBlockedScreen({ path }: { path: string }) {
   const phoneMenu = usePhoneMenu()
   const toRegister = useLeaveTo("/register")
-  const page = HANDS_ON[path] ?? { title: "A hands-on page", what: "This page changes data, so it's off for the read-only viewer." }
+  const item = NAV.flatMap((g) => g.items).find((i) => i.to === path)
+  const title = item?.label ?? "A hands-on page"
+  const what = HANDS_ON[path] ?? "This page changes data, so it's off for the read-only viewer."
+  // The role that opens the page in the demo: the item's minimum, else Manager,
+  // the first role that sees the hands-on pages.
+  const needs = item?.min === "admin" ? "Admin" : "Manager"
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center gap-5 px-6 text-center">
       <span className="grid size-12 place-items-center rounded-xl bg-accent/15 text-accent ring-1 ring-accent/30">
@@ -424,17 +432,17 @@ function DemoBlockedScreen({ path }: { path: string }) {
       </span>
       <div className="max-w-xl">
         <p className="font-mono text-[12.5px] uppercase tracking-widest text-accent">Not for the viewer role</p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">{page.title}</h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{page.what}</p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">{title}</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{what}</p>
         <ul className="mx-auto mt-5 grid max-w-lg gap-2 text-left text-sm leading-snug">
-          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Just looking?</b> <span className="text-muted-foreground">Switch to <b className="text-foreground">Manager</b> {phoneMenu ? "in the menu (☰)" : "at the top"} to see this page in the demo. Nothing you do there is saved.</span></li>
+          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Just looking?</b> <span className="text-muted-foreground">Switch to <b className="text-foreground">{needs}</b> {phoneMenu ? "in the menu (☰)" : "at the top"} to see this page in the demo. Nothing you do there is saved.</span></li>
           <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Your own files?</b> <span className="text-muted-foreground">Create an account first. Real data never goes into the shared demo — it lives in your own private workspace, visible only to the people you invite.</span></li>
         </ul>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <button type="button" onClick={() => void toRegister()}
           className="rounded-md bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-110">
-          Create your account
+          Create account
         </button>
         <Link to="/dashboard" className="rounded-md border border-line-hi px-6 py-3 text-sm font-semibold text-foreground transition hover:border-signal">
           Back to the reports

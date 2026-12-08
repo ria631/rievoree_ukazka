@@ -20,3 +20,14 @@ export function usePageMeta(title: string, description: string) {
     }
   }, [title, description])
 }
+
+/** The tab title of a page behind sign-in (nothing to index there, so no
+ *  description). `null` leaves the title to a child page, such as the 404. */
+export function usePageTitle(title: string | null) {
+  useEffect(() => {
+    if (title === null) return
+    const before = document.title
+    document.title = title
+    return () => { document.title = before }
+  }, [title])
+}

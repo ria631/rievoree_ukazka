@@ -101,14 +101,15 @@ export function Account() {
 }
 
 /** What a shared demo role sees on /account: no write tools, and a clear reason.
- *  Registering a real account unlocks role-switching, password + 2FA + sandboxes. */
+ *  A real account unlocks role switching, password, two-factor and own companies. */
 function DemoAccountNotice({ role }: { role: string | null }) {
   return (
     <div className="relative">
       <PageIntro title="Account">
         You're signed in to a <span className="text-foreground">shared demo account</span>
-        {role ? <> ({role})</> : null}. It's read-only so everyone exploring sees the same clean state —
-        role switching, password, two-factor and sandboxes are off here, and the database enforces that too.
+        {role ? <> ({role})</> : null}. It's read-only so everyone exploring sees the same clean state:
+        password, two-factor and workspaces are off here, and the database enforces that too. To see the
+        other views, use the role switch in the header (in the ☰ menu on a phone).
       </PageIntro>
 
       <section className="max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
@@ -117,12 +118,12 @@ function DemoAccountNotice({ role }: { role: string | null }) {
           <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Want the full account?</h2>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Create your own account to get a private sandbox you can't break: switch roles to watch
-          approval behaviour change, enable TOTP 2FA, change your password and manage your own entities.
+          Create your own account to get a private workspace: switch roles to see who may approve,
+          turn on two-factor sign-in with an authenticator app, change your password and manage your own companies.
         </p>
         <a href="/register"
           className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
-          Create an account
+          Create account
         </a>
       </section>
     </div>

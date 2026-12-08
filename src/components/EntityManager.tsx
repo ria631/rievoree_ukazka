@@ -6,7 +6,7 @@ import { useMyEntities, useCreateEntity, useRenameEntity, useDeleteEntity } from
 import type { ProvisionMode } from "@/lib/auth/mfa"
 
 /**
- * Manage your own entities (personal sandboxes): create more (cloned demo data
+ * Manage your own entities (the companies of your workspace): create more (cloned demo data
  * or empty), rename, or delete. Scoped to entities you own — server RPCs enforce
  * it — so the showcase tenants are never touched.
  */
@@ -39,11 +39,11 @@ export function EntityManager() {
     <section className="mt-8 max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
       <div className="flex items-center gap-2">
         <Boxes className="size-4 text-accent" />
-        <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your entities</h2>
+        <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your companies</h2>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Each entity is an isolated set of books. Create more sandboxes, rename or delete them —
-        only the ones you own.
+        Each company is its own private set of books. Create more, and rename or delete the ones
+        you own.
       </p>
 
       {/* List */}
@@ -51,7 +51,7 @@ export function EntityManager() {
         {isLoading ? (
           <p className="font-mono text-xs text-muted-foreground">loading…</p>
         ) : (entities?.length ?? 0) === 0 ? (
-          <p className="font-mono text-xs text-muted-foreground">No entities yet — create one below.</p>
+          <p className="font-mono text-xs text-muted-foreground">No companies yet — create one below.</p>
         ) : (
           entities!.map((e) => (
             <div key={e.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
@@ -88,7 +88,7 @@ export function EntityManager() {
       {/* Create */}
       <form onSubmit={submitCreate} className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New entity name</span>
+          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New company name</span>
           <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. My second company" maxLength={80} className={inputClass} />
         </label>
         <label className="flex flex-col gap-1.5">

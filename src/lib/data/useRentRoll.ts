@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 
 /** The rent roll's three tables (20261015000001_real_estate_reporting): property → units → leases.
- *  Small (tens of rows per SPV), RLS-scoped like everything else. */
+ *  Small (tens of rows per company), RLS-scoped like everything else. */
 export interface Property {
   id: string
   entity_id: string

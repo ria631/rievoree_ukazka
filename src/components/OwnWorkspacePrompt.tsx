@@ -46,7 +46,7 @@ export function OwnWorkspacePrompt({ title, body, points, compact = false }: {
         <div className={cn("flex flex-wrap gap-2.5", compact ? "sm:flex-none" : "sm:pl-12")}>
           <button type="button" onClick={() => void leaveTo("/register")}
             className="rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-accent-foreground transition hover:brightness-110">
-            Create your workspace
+            Create account
           </button>
           <button type="button" onClick={() => void leaveTo("/login")}
             className="rounded-md border border-border px-4 py-2.5 text-sm font-semibold text-foreground transition hover:border-foreground/40">

@@ -133,7 +133,7 @@ function summarizeDetail(detail: Record<string, unknown>): string {
     return ` · ${detail.flagged_accounts} flagged`
   }
   if (Array.isArray(detail.periods)) {
-    return ` · ${detail.periods.length} period(s)`
+    return ` · ${detail.periods.length} ${detail.periods.length === 1 ? "period" : "periods"}`
   }
   return ""
 }

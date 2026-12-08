@@ -67,7 +67,7 @@ export function ClassifyAccounts({
         <button type="button" onClick={autoMap} disabled={busy || mapping}
           className="ml-auto inline-flex items-center gap-1.5 rounded-md border border-accent/50 px-3 py-1.5 font-mono text-[11.5px] uppercase tracking-widest text-accent transition hover:bg-accent/10 disabled:opacity-60">
           <Wand2 className="size-3.5" />
-          {mapping ? "Mapping…" : mapped ? "✓ Re-mapped" : "Auto-map (SK chart)"}
+          {mapping ? "Mapping…" : mapped ? "✓ Re-mapped" : "Auto-map (Slovak chart of accounts)"}
         </button>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">

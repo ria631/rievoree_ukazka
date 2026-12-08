@@ -18,7 +18,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <p className="mt-6 text-center text-sm text-muted-foreground">
           Just looking?{" "}
           <button type="button" onClick={openDemoGate} className="font-semibold text-foreground underline-offset-4 hover:underline">Open the demo</button>
-          : just your e-mail, no password.
+          : just your email, no password.
         </p>
       </motion.div>
     </section>

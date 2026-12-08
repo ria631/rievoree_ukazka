@@ -10,14 +10,14 @@ import { safeRedirect } from "@/lib/auth/redirect"
 
 /**
  * Sign in — email/password over the SAME instrumented factory the X-ray RLS demo
- * uses. Three clear paths: open the demo (the e-mail gate), sign in, create account.
+ * uses. Three clear paths: open the demo (the email gate), sign in, create account.
  * If the account has a verified TOTP factor, we step the session up to aal2.
  */
 const fieldClass =
   "rounded-full border border-border bg-foreground/[0.04] px-5 py-3 text-foreground placeholder:text-foreground/40 outline-none transition focus:border-foreground/60"
 
 export function Login() {
-  usePageMeta("Sign in — X-Ray", "Sign in to your X-Ray workspace, or open the read-only demo with just your e-mail.")
+  usePageMeta("Sign in · X-Ray", "Sign in to your X-Ray workspace, or open the read-only demo with just your email.")
   const navigate = useNavigate()
   const { redirect } = useSearch({ from: "/login" })
   const [email, setEmail] = useState("")

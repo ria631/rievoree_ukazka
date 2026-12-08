@@ -25,7 +25,7 @@ const DATA_OPTIONS = [
 ]
 
 export function Register() {
-  usePageMeta("Create an account — X-Ray", "Create an X-Ray account with your own private sandbox of sample companies.")
+  usePageMeta("Create an account · X-Ray", "Create an X-Ray account with your own private workspace of sample companies.")
   const navigate = useNavigate()
   const { refreshRole } = useAuth()
   const [stage, setStage] = useState<Stage>("form")
@@ -45,7 +45,7 @@ export function Register() {
     if (error) { setBusy(false); setError(error); return }
     if (needsConfirmation) { setBusy(false); setStage("confirm"); return }
 
-    // Signed in immediately (confirmations off) → build the chosen sandbox.
+    // Signed in immediately (confirmations off) → build the chosen workspace.
     const { error: provErr } = await provisionAccount(dataMode, role)
     await refreshRole()
     setBusy(false)
@@ -73,7 +73,7 @@ export function Register() {
   )
 
   return (
-    <AuthShell title="Create your account" subtitle="Pick a role and a starting dataset — you get your own private sandbox you can't break.">
+    <AuthShell title="Create your account" subtitle="Pick a role and a starting dataset. You get your own private workspace.">
       <form onSubmit={submit} className="flex flex-col gap-3">
         <input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Full name" required className={fieldClass} />
         <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required className={fieldClass} />
@@ -85,7 +85,7 @@ export function Register() {
             size="default" className="w-full" aria-label="Starting role"
             value={role} onValueChange={(v) => setRole(v as SwitchableRole)} options={ROLE_OPTIONS}
           />
-          <span className="text-xs text-muted-foreground">You can switch this anytime in Account → see how approval changes.</span>
+          <span className="text-xs text-muted-foreground">You can change it later in Account. Try Viewer vs Manager to see who may approve.</span>
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -115,7 +115,7 @@ export function Register() {
       <div className="mt-5">
         <OAuthButtons />
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Social sign-up creates a viewer account — pick a sandbox from Account afterwards.
+          Social sign-up creates a viewer account; set up your companies in Account afterwards.
         </p>
       </div>
 
