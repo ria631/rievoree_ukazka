@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
-import { motion } from "motion/react"
+import { MotionConfig, motion } from "motion/react"
 
 /**
  * Lime "paper" wrapper for the auth pages. AppShell already supplies the `.paper`
@@ -9,6 +9,7 @@ import { motion } from "motion/react"
  */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   return (
+    <MotionConfig reducedMotion="user">
     <section className="mx-auto flex min-h-[78vh] max-w-md flex-col justify-center px-6 py-16">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}>
         <h1 className="poster text-[clamp(1.9rem,6vw,3.1rem)] leading-[0.9] text-foreground">{title}</h1>
@@ -19,5 +20,6 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         </p>
       </motion.div>
     </section>
+    </MotionConfig>
   )
 }

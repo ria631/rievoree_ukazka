@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { fetchAll } from "./fetchAll"
@@ -12,18 +12,19 @@ export interface BudgetRow {
   amount: number
 }
 
+export const budgetQuery = (uid: string) => queryOptions({
+  queryKey: ["budgets", uid],
+  queryFn: () =>
+    fetchAll<BudgetRow>((from, to, count) =>
+      supabase
+        .from("budgets")
+        .select("entity_id, period, account_code, amount", { count })
+        .order("period").order("entity_id").order("account_code")
+        .range(from, to),
+    { guess: 2 }).then((rows) => rows.map((r) => ({ ...r, amount: Number(r.amount) }))),
+})
+
 export function useBudget() {
   const { user } = useAuth()
-  return useQuery({
-    queryKey: ["budgets", user?.id ?? "anon"],
-    enabled: Boolean(user),
-    queryFn: () =>
-      fetchAll<BudgetRow>((from, to) =>
-        supabase
-          .from("budgets")
-          .select("entity_id, period, account_code, amount")
-          .order("period").order("entity_id").order("account_code")
-          .range(from, to),
-      ).then((rows) => rows.map((r) => ({ ...r, amount: Number(r.amount) }))),
-  })
+  return useQuery({ ...budgetQuery(user?.id ?? "anon"), enabled: Boolean(user) })
 }

@@ -1,35 +1,13 @@
 import { useId, type ReactNode } from "react"
 import { useMedia } from "@/lib/useMedia"
 import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line,
+  Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line,
   ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts"
-import { ResponsiveTreeMap } from "@nivo/treemap"
-import type { Slice, WfStep } from "@/lib/data/aggregate"
+import type { WfStep } from "@/lib/data/aggregate"
 
-// ── Palette ────────────────────────────────────────────────────────────────
-// One meaning per colour, everywhere (concrete hex — SVG fills don't resolve CSS
-// vars), from the brand (design/app-shell.html): income emerald, costs teal,
-// NOI lime (the one bright line), cash gold. Totals in a bridge are muted
-// sea-green; only a DECREASE uses red. Validated on the #0B2423 card surface.
-const INCOME = "#7FE3B6"
-const COST = "#5DCFDA"
-const NOI = "#A3E635"
-const CASH = "#E8C55A"
-const TOTAL = "#5F8580"
-const DOWN = "#F06A5D"
-const UP = INCOME
-const RAMP = ["#A3E635", "#8ADB78", "#7FE3B6", "#5DBF96", "#3E8F6E", "#2C6B58"] // magnitude, big → small
-const GRID = "#1D4340"
-const AXIS = "#5F8580"
-const INK = "rgba(228,242,236,0.88)"
-const SURFACE = "#0B2423"
-
-export const COLORS = { income: INCOME, cost: COST, noi: NOI, cash: CASH, total: TOTAL, down: DOWN }
-/** Aging risk scale — not due → 90+ days past due. */
-export const BUCKET_COLORS = ["#7FE3B6", "#E8C55A", "#EE9A52", "#F06A5D", "#C04A6E"]
-/** Journal document types. */
-export const DOC_COLORS: Record<string, string> = { SI: INCOME, PI: COST, BS: CASH, GJ: NOI, OB: TOTAL, UP: "#86A9A1" }
+import { INCOME, COST, NOI, CASH, TOTAL, DOWN, UP, RAMP, GRID, AXIS, INK, SURFACE, BUCKET_COLORS, DOC_COLORS } from "./palette"
+export { COLORS, BUCKET_COLORS, DOC_COLORS } from "./palette"
 
 // Chart-internal animations are OFF: recharts/nivo animate in JavaScript, every
 // frame, for every chart — on a page with several charts a filter change meant
@@ -113,39 +91,6 @@ function DarkTooltip({ active, payload, label, fmt = (v) => eur.format(v) }: {
 }
 
 /** Marks only the latest point of a series — "where we are now". */
-function lastDot(len: number, color: string) {
-  return (p: { cx?: number; cy?: number; index?: number }) =>
-    p.index === len - 1 && p.cx != null && p.cy != null
-      ? <circle key="last" cx={p.cx} cy={p.cy} r={3} fill={color} stroke={SURFACE} strokeWidth={1.5} />
-      : <g key={p.index} />
-}
-
-/** Tiny inline sparkline for KPI cards and statement lines (no axes/grid). A
- *  flat series draws as a quiet dashed line, not a solid block. */
-export function Sparkline({ data, color = INCOME }: { data: number[]; color?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "")
-  const d = data.map((v, i) => ({ i, v }))
-  const min = Math.min(...data), max = Math.max(...data)
-  const flat = data.length < 2 || max - min <= Math.max(Math.abs(max), 1) * 0.004
-  const pad = flat ? Math.max(Math.abs(max) * 0.5, 1) : (max - min) * 0.2
-  return (
-    <ResponsiveContainer width="100%" height={36}>
-      <AreaChart data={d} margin={{ top: 4, right: 4, bottom: 2, left: 0 }}>
-        <defs>
-          <linearGradient id={`sp${id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity={flat ? 0 : 0.3} />
-            <stop offset="100%" stopColor={color} stopOpacity={0} />
-          </linearGradient>
-        </defs>
-        <YAxis hide domain={[min - pad, max + pad]} />
-        <Area dataKey="v" type="monotone" stroke={color} strokeWidth={1.6} strokeOpacity={flat ? 0.6 : 1}
-          strokeDasharray={flat ? "3 3" : undefined} fill={`url(#sp${id})`} dot={lastDot(d.length, color)}
-          activeDot={false} isAnimationActive={ANIM} />
-      </AreaChart>
-    </ResponsiveContainer>
-  )
-}
-
 function WfTooltip({ active, payload }: { active?: boolean; payload?: { payload: { name: string; val: number; total: boolean } }[] }) {
   if (!active || !payload?.length) return null
   const d = payload[0].payload
@@ -275,46 +220,6 @@ export function NoiTrend({ data }: { data: { month: string; revenue: number; ope
         { label: "Operating costs", color: COST, kind: "line" },
         { label: "NOI (the gap)", color: NOI, kind: "area" },
       ]} />
-    </div>
-  )
-}
-
-/** Cost mix as a TREEMAP (not a pie). One hue, lighter = bigger, each tile
- *  labelled with its share — magnitude, not a rainbow of alarm colours. */
-export function ExpenseTreemap({ data, height = 300 }: { data: Slice[]; height?: number }) {
-  const sorted = [...data].sort((a, b) => b.value - a.value)
-  const total = sorted.reduce((s, d) => s + d.value, 0) || 1
-  const shade = new Map(sorted.map((d, i) => [d.name, RAMP[Math.min(i, RAMP.length - 1)]]))
-  const root = { name: "Costs", children: sorted.map((d) => ({ name: d.name, value: d.value })) }
-  return (
-    <div style={{ height }}>
-      <ResponsiveTreeMap
-        data={root}
-        identity="name"
-        value="value"
-        valueFormat={(v) => eur.format(Number(v))}
-        leavesOnly
-        innerPadding={3}
-        outerPadding={0}
-        enableParentLabel={false}
-        colors={(node) => shade.get(String(node.id)) ?? RAMP[RAMP.length - 1]}
-        nodeOpacity={1}
-        borderWidth={0}
-        labelSkipSize={28}
-        label={(node) => {
-          const pct = `${Math.round((node.value / total) * 100)}%`
-          const room = Math.max(node.width, node.height) - 12 // orientLabel turns text along the long side
-          if (Math.min(node.width, node.height) < 16) return ""
-          return [`${node.id} · ${pct}`, String(node.id), pct].find((t) => t.length * 7.5 <= room) ?? ""
-        }}
-        orientLabel
-        labelTextColor="#061716"
-        animate={ANIM}
-        theme={{
-          labels: { text: { fontFamily: "JetBrains Mono", fontSize: 12, fontWeight: 600 } },
-          tooltip: { container: { background: "#04100F", color: "#E4F2EC", fontFamily: "JetBrains Mono", fontSize: 12, borderRadius: 10 } },
-        }}
-      />
     </div>
   )
 }

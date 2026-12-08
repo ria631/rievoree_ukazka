@@ -5,7 +5,8 @@ import { useReport } from "@/lib/data/useReport"
 import { useBudget } from "@/lib/data/useBudget"
 import { buildPl, profitBridge, lineVariances, scopeMonths, scopeOptions, scopeLabel } from "@/lib/data/pl"
 import { addMonths, lastClosed, monthRange } from "@/lib/data/period"
-import { Sparkline, COLORS, ChartCard, Waterfall, VarianceBars } from "@/components/charts/FinancialCharts"
+import { COLORS, ChartCard, Waterfall, VarianceBars } from "@/components/charts/FinancialCharts"
+import { MiniSpark } from "@/components/charts/MiniSpark"
 import { PageIntro, EntitySelect, FilterLabel, useEntityScope, money } from "@/components/report/Kit"
 import { ExportButton } from "@/components/report/ExportButton"
 import { scopeName } from "@/lib/excel/report"
@@ -113,7 +114,7 @@ export function Pl() {
                   return (
                     <div key={r.code} className={cn(ROW, "py-2 text-sm hover:bg-secondary/50")}>
                       <span className="truncate pl-5 text-foreground/90"><span className="mr-2 font-mono text-xs text-muted-foreground">{r.code}</span>{r.label}</span>
-                      <span className="h-7"><Sparkline data={r.monthly} color={r.favorableUp ? COLORS.income : COLORS.cost} /></span>
+                      <span className="h-7"><MiniSpark data={r.monthly} color={r.favorableUp ? COLORS.income : COLORS.cost} /></span>
                       <span className="text-right font-mono tabular-nums">{money(r.actual)}</span>
                       <Budget hasBudget={hasBudget} value={r.budget} />
                       <Var hasBudget={hasBudget} v={v} favorableUp={r.favorableUp} />

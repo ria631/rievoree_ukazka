@@ -31,7 +31,9 @@ export const SOURCES: Record<string, Loader> = {
   "src/pages/Users.tsx": () => import("@/pages/Users.tsx?raw"),
   // App shell + components
   "src/app/AppShell.tsx": () => import("@/app/AppShell.tsx?raw"),
+  "src/app/AppLayout.tsx": () => import("@/app/AppLayout.tsx?raw"),
   "src/components/charts/FinancialCharts.tsx": () => import("@/components/charts/FinancialCharts.tsx?raw"),
+  "src/components/charts/ExpenseTreemap.tsx": () => import("@/components/charts/ExpenseTreemap.tsx?raw"),
   "src/components/report/Kit.tsx": () => import("@/components/report/Kit.tsx?raw"),
   "src/components/BatchDetail.tsx": () => import("@/components/BatchDetail.tsx?raw"),
   "src/components/DataGenerator.tsx": () => import("@/components/DataGenerator.tsx?raw"),

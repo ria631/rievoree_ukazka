@@ -17,17 +17,27 @@ export interface Batch {
 
 const BUCKET = "ingest"
 
+/** Statuses the worker or the approve flow will move on by themselves. */
+const IN_FLIGHT = new Set(["received", "queued", "validating", "transforming", "approved", "loading"])
+
+/** Poll every 2 s while a recent batch is still moving; a batch waiting for a
+ *  person, or one stuck for over 10 minutes, doesn't keep the page polling. */
+export function batchPollInterval(batches: Pick<Batch, "status" | "created_at">[] | undefined, now = Date.now()): number | false {
+  return (batches ?? []).some((b) => IN_FLIGHT.has(b.status) && now - new Date(b.created_at).getTime() < 10 * 60_000) ? 2000 : false
+}
+
 /**
- * The caller's ingest batches (RLS: manager+ of the entity). Polls while open so
- * a batch can be watched moving queued → processing → awaiting_review → loaded
- * as the worker and approve flow act on it.
+ * The caller's ingest batches (RLS: manager+ of the entity). Polls while a batch
+ * is in flight, so it can be watched moving queued → processing →
+ * awaiting_review → loaded as the worker and approve flow act on it. An upload
+ * invalidates the list, which starts the polling.
  */
 export function useBatches() {
   const { user } = useAuth()
   return useQuery({
     queryKey: ["ingest_batches", user?.id ?? "anon"],
     enabled: Boolean(user),
-    refetchInterval: 2000,
+    refetchInterval: (query) => batchPollInterval(query.state.data),
     queryFn: async (): Promise<Batch[]> => {
       const { data, error } = await supabase
         .from("ingest_batches")

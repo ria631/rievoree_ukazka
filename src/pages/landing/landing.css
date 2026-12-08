@@ -9,10 +9,10 @@
   --em:#7FE3B6; --teal:#5DCFDA; --lime:#A3E635; --red:#F06A5D;
   --text:#E4F2EC; --dim:#A9C2BB;
   --rule:rgba(22,48,31,.28);
-  --f-ui:"Saira",ui-sans-serif,system-ui,sans-serif;
-  --f-disp:"Saira Condensed","Saira",ui-sans-serif,sans-serif;
-  --f-stencil:"Big Shoulders Stencil Display","Saira Condensed",sans-serif;
-  --f-code:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --f-ui:"Saira","Saira Fallback",ui-sans-serif,system-ui,sans-serif;
+  --f-disp:"Saira Condensed","Saira Condensed Fallback",ui-sans-serif,sans-serif;
+  --f-stencil:"Big Shoulders Stencil Display","Big Shoulders Stencil Display Fallback",sans-serif;
+  --f-code:"JetBrains Mono","JetBrains Mono Fallback",ui-monospace,"SF Mono",Menlo,monospace;
   --fs-name:clamp(48px,min(7.4vw,13.5vh),114px);
   --fs-h2:clamp(30px,3.8vw,48.75px);
   --fs-h3:22px;
@@ -74,14 +74,14 @@
 .lp .hero h1 .name{display:block;transform:translateY(105%);animation:lp-rise .75s cubic-bezier(.2,.75,.2,1) forwards}
 .lp .hero h1 .n2{animation-delay:.12s}
 @keyframes lp-rise{to{transform:none}}
-.lp .hero .lede{margin-top:22px;max-width:46ch;font-size:var(--fs-lede);color:var(--ink-soft)}
+.lp .hero .lede{margin-top:22px;max-width:30.85em;font-size:var(--fs-lede);color:var(--ink-soft)}
 .lp .hero .lede b{color:var(--ink)}
-.lp .hero .lede2{margin-top:12px;max-width:52ch;font-size:var(--fs-body);color:var(--ink-soft)}
+.lp .hero .lede2{margin-top:12px;max-width:34.9em;font-size:var(--fs-body);color:var(--ink-soft)}
 .lp .hero .lede2 b{color:var(--ink)}
 .lp .hero .lede2 kbd{font-size:12px}
 .lp .hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
 .lp .hero .aside{margin-top:18px;font-size:var(--fs-small);color:var(--ink-soft)}
-.lp .hero .aside a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.lp .hero .aside a{color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:760px){
   .lp .hero{min-height:auto;padding:84px 0 40px}
   .lp .hero-grid{grid-template-columns:1fr;gap:8px}

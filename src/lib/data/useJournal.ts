@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { fetchAll } from "./fetchAll"
@@ -15,17 +15,18 @@ export interface JournalMonth {
   unbalanced: number
 }
 
+export const journalSummaryQuery = (uid: string) => queryOptions({
+  queryKey: ["journal-summary", uid],
+  queryFn: () =>
+    fetchAll<JournalMonth>((from, to, count) =>
+      supabase.from("journal_month_summary").select("entity_id, period, doc_type, docs, lines, debit, credit, unbalanced", { count })
+        .order("period").order("entity_id").order("doc_type").range(from, to),
+    ).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit) }))),
+})
+
 export function useJournalSummary() {
   const { user } = useAuth()
-  return useQuery({
-    queryKey: ["journal-summary", user?.id ?? "anon"],
-    enabled: Boolean(user),
-    queryFn: () =>
-      fetchAll<JournalMonth>((from, to) =>
-        supabase.from("journal_month_summary").select("*")
-          .order("period").order("entity_id").order("doc_type").range(from, to),
-      ).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit) }))),
-  })
+  return useQuery({ ...journalSummaryQuery(user?.id ?? "anon"), enabled: Boolean(user) })
 }
 
 /** One document (view journal_documents): its lines summed, and whether they balance. */

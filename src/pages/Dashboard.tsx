@@ -1,16 +1,19 @@
-import { useMemo } from "react"
+import { lazy, Suspense, useMemo } from "react"
 import { motion } from "motion/react"
 import { useReport } from "@/lib/data/useReport"
 import { useRentRollData } from "@/lib/data/useRentRoll"
 import { monthlySeries, kpiOf, lastN, opexByAccount, noiByEntity } from "@/lib/data/aggregate"
 import { buildRentRoll, rollKpis, occupancySeries } from "@/lib/data/rentroll"
 import { addMonths, lastClosed, mLabel, mLong, monthEnd, monthRange } from "@/lib/data/period"
-import { ChartCard, NoiTrend, ExpenseTreemap, RankBars, COLORS, eurShort } from "@/components/charts/FinancialCharts"
+import { ChartCard, NoiTrend, RankBars, COLORS, eurShort } from "@/components/charts/FinancialCharts"
 import { PageIntro, KpiTile, RatioTile, EntitySelect, useEntityScope, eur, pct } from "@/components/report/Kit"
 import { ExportButton } from "@/components/report/ExportButton"
 import { scopeName } from "@/lib/excel/report"
 import { overviewSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
+
+// The treemap library is used only here: it loads with the card, not with the app.
+const ExpenseTreemap = lazy(() => import("@/components/charts/ExpenseTreemap").then((m) => ({ default: m.ExpenseTreemap })))
 
 /**
  * Portfolio overview — the four numbers an asset manager opens first (income,
@@ -112,7 +115,7 @@ export function Dashboard() {
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.45, delay: 0.08 }}>
               <ChartCard tour="dash-costs" title="Operating cost structure" hint="last 12 months">
-                <ExpenseTreemap data={costs} height={260} />
+                <Suspense fallback={<div style={{ height: 260 }} />}><ExpenseTreemap data={costs} height={260} /></Suspense>
               </ChartCard>
             </motion.div>
           </div>

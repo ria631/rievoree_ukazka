@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { CheckCircle2, AlertTriangle, Eye, MousePointerClick } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useEntities } from "@/lib/data/useEntities"
 import { SimpleSelect } from "@/components/ui/select"
-import { Sparkline } from "@/components/charts/FinancialCharts"
+import { MiniSpark } from "@/components/charts/MiniSpark"
 import { CountUp } from "@/components/CountUp"
 import { useTourControl } from "@/lib/tourBus"
 import { useRouterState } from "@tanstack/react-router"
@@ -83,7 +83,10 @@ export function PageIntro({ eyebrow, title, children, actions, status, guide }: 
 /** Entity (SPV / building) scope shared by every page; the tour can drive it. */
 export function useEntityScope() {
   const { data: entities } = useEntities()
-  const [entityId, setEntityId] = useState("all")
+  const [entityId, setEntity] = useState("all")
+  // A company change re-draws every chart and table on the page: a transition
+  // keeps the select itself responsive while that happens.
+  const setEntityId = useCallback((v: string) => startTransition(() => setEntity(v)), [])
   const names = useMemo(() => new Map((entities ?? []).map((e) => [e.id, e.name])), [entities])
   useTourControl("entity", (v) => setEntityId(v === "@first" ? ([...names.keys()][0] ?? "all") : v))
   const include = useMemo(() => (id: string) => entityId === "all" || id === entityId, [entityId])
@@ -149,7 +152,7 @@ export function KpiTile({ label, value, format, hint, delta, goodUp = true, spar
         <CountUp value={value} format={format} delay={i * 0.05} />
       </div>
       {/* The sparkline only where the tile is wide enough to keep the number clear of it. */}
-      {hasSpark ? <div className="hidden h-8 w-[84px] self-end @min-[19rem]:block"><Sparkline data={spark} color={color} /></div> : <span />}
+      {hasSpark ? <div className="hidden h-8 w-[84px] self-end @min-[19rem]:block"><MiniSpark data={spark} color={color} /></div> : <span />}
       {(delta != null || hint) && (
         <div className="col-span-2 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] leading-snug text-muted-foreground">
           {delta != null && <DeltaChip delta={delta} goodUp={goodUp} />}

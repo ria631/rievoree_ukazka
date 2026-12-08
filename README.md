@@ -116,8 +116,8 @@ the **Calls** and **Pipeline** tabs are live.
   profile columns are protected at three layers.
 - **Least privilege:** API roles hold only what they can legitimately use;
   `ingest_queue` is deny-all by design.
-- **Headers on deploy** (`vercel.json`): a CSP limited to the app, Google Fonts
-  and Supabase (`wasm-unsafe-eval` only for the code highlighter),
+- **Headers on deploy** (`vercel.json`): a CSP limited to the app and Supabase
+  (fonts are self-hosted; `wasm-unsafe-eval` only for the code highlighter),
   `frame-ancestors 'none'`, `nosniff`, a strict referrer and permissions policy.
 
 ## How it was built

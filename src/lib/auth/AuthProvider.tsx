@@ -114,9 +114,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // Drives the "acting as <role>" label; re-runs whenever the identity changes.
+  // Waits for the stored session, so a cold load reads the profile once.
   useEffect(() => {
+    if (loading) return
     void loadRole()
-  }, [uid, loadRole])
+  }, [uid, loading, loadRole])
 
   return (
     <AuthContext.Provider

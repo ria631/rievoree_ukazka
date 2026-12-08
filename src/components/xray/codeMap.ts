@@ -23,7 +23,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   "dash-filter": { title: "Property filter", refs: [
     { file: P("Dashboard"), focus: 'data-tour="dash-filter"', label: "the filter" },
     { file: "src/components/report/Kit.tsx", focus: "export function useEntityScope", label: "shared scope" },
-    { file: D("useReport"), focus: "export function useReport", label: "the one query" },
+    { file: D("useReport"), focus: "export const reportQuery", label: "the one query" },
     { file: D("fetchAll"), focus: "export async function fetchAll", label: "1000-row paging" },
   ] },
   "dash-kpis": { title: "KPI tiles", refs: [
@@ -48,7 +48,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "dash-costs": { title: "Operating cost structure", refs: [
     { file: P("Dashboard"), focus: 'tour="dash-costs"', label: "on the page" },
-    { file: CHARTS, focus: "export function ExpenseTreemap", label: "the treemap" },
+    { file: "src/components/charts/ExpenseTreemap.tsx", focus: "export function ExpenseTreemap", label: "the treemap" },
     { file: AGG, focus: "export function opexByAccount", label: "cost grouping" },
   ] },
 
@@ -70,7 +70,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   "pl-table": { title: "Income statement", refs: [
     { file: P("Pl"), focus: 'data-tour="pl-table"', label: "the statement" },
     { file: D("pl"), focus: "export function buildPl", label: "NOI structure" },
-    { file: D("useBudget"), focus: "export function useBudget", label: "budget query" },
+    { file: D("useBudget"), focus: "export const budgetQuery", label: "budget query" },
     { file: RE, focus: "-------- P&L budget", label: "how the budget is built" },
   ] },
 
@@ -94,7 +94,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "roll-table": { title: "Units & leases", refs: [
     { file: P("RentRoll"), focus: 'tour="roll-table"', label: "the table" },
-    { file: D("useRentRoll"), focus: "export function useRentRollData", label: "three RLS queries" },
+    { file: D("useRentRoll"), focus: "export const rentRollQuery", label: "three RLS queries" },
     { file: RE, focus: "create table if not exists public.leases", label: "the leases table" },
   ] },
 
@@ -105,7 +105,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   "rp-kpis": { title: "Credit-control KPIs", refs: [
     { file: P("Receivables"), focus: 'data-tour="rp-kpis"', label: "the tiles" },
     { file: D("receivables"), focus: "export function arApKpis", label: "DSO, overdue, on time" },
-    { file: D("useInvoices"), focus: "export function useOpenItems", label: "open items query" },
+    { file: D("useInvoices"), focus: "export const openItemsQuery", label: "open items query" },
   ] },
   "rp-tieout": { title: "Sub-ledger ↔ GL tie-out", refs: [
     { file: P("Receivables"), focus: 'tour="rp-tieout"', label: "on the page" },
@@ -128,7 +128,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "rp-items": { title: "Open items", refs: [
     { file: P("Receivables"), focus: 'tour="rp-items"', label: "the list" },
-    { file: D("useInvoices"), focus: "export function useOpenItems", label: "the query" },
+    { file: D("useInvoices"), focus: "export const openItemsQuery", label: "the query" },
   ] },
 
   // ---- Budget flow --------------------------------------------------------
@@ -150,7 +150,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "cf-table": { title: "Cash budget", refs: [
     { file: P("BudgetFlow"), focus: "function CashTable", label: "the matrix" },
-    { file: D("useCash"), focus: "export function useCashActual", label: "actuals query" },
+    { file: D("useCash"), focus: "export const cashActualQuery", label: "actuals query" },
     { file: RE, focus: "create or replace view public.report_cash_monthly", label: "bank lines by flow" },
   ] },
 
@@ -190,7 +190,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
   ] },
   "jr-kpis": { title: "Journal KPIs", refs: [
     { file: P("Journal"), focus: 'data-tour="jr-kpis"', label: "the tiles" },
-    { file: D("useJournal"), focus: "export function useJournalSummary", label: "the query" },
+    { file: D("useJournal"), focus: "export const journalSummaryQuery", label: "the query" },
     { file: RE, focus: "create or replace view public.journal_month_summary", label: "the SQL view" },
   ] },
   "jr-proof": { title: "Debits = credits", refs: [
@@ -234,7 +234,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
 
   // ---- Upload / review ----------------------------------------------------
   "role-switch": { title: "Demo role switch", refs: [
-    { file: "src/app/AppShell.tsx", focus: "function TopRoleSwitch", label: "the switch" },
+    { file: "src/app/AppLayout.tsx", focus: "function TopRoleSwitch", label: "the switch" },
     { file: "src/lib/demoSession.ts", focus: "export async function demoTokensFor", label: "ask for another identity" },
     { file: "supabase/functions/demo-session/index.ts", focus: "Deno.serve(", label: "the session (edge function)" },
     { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },

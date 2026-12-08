@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { MotionConfig, motion } from "motion/react"
 import { Link } from "@tanstack/react-router"
 import { AUTHOR, EVIDENCE, contactLinks, repoUrl } from "@/lib/author"
 import { usePageMeta } from "@/lib/pageMeta"
@@ -18,6 +18,7 @@ export function About() {
     "How X-Ray works under the hood: React 19, Postgres with row-level security, an ETL pipeline, scheduled jobs and edge functions — and the tests that prove it.",
   )
   return (
+    <MotionConfig reducedMotion="user">
     <section className="mx-auto max-w-3xl px-6 py-20 md:py-28">
       <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: "easeOut" }}>
         <span className="font-mono text-xs font-semibold uppercase tracking-widest text-accent">About</span>
@@ -98,5 +99,6 @@ export function About() {
         </div>
       </div>
     </section>
+    </MotionConfig>
   )
 }

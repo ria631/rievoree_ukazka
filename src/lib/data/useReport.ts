@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query"
+import { queryOptions, useQuery } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { fetchAll } from "./fetchAll"
@@ -13,35 +13,37 @@ import { fetchAll } from "./fetchAll"
 export interface ReportRow {
   entity_id: string
   period: string
-  account_id: string
+  account_id?: string
   account_code: string
   account_name: string
   account_type: string
   debit: number
   credit: number
   net: number
-  entry_count: number
+  entry_count?: number
 }
 
 /**
- * Every report row the signed-in identity may see, read in 1000-row pages. The
- * query key includes the user id so switching identity (login or the RLS demo)
+ * Every report row the signed-in identity may see, read in 1000-row pages (the
+ * table is over 1000 rows, so the first two pages go out together). The query
+ * key includes the user id so switching identity (login or the RLS demo)
  * re-fetches instead of serving another role's cached rows.
  */
+export const reportQuery = (uid: string) => queryOptions({
+  queryKey: ["report_account_monthly", uid],
+  queryFn: () =>
+    fetchAll<ReportRow>((from, to, count) =>
+      supabase
+        .from("report_account_monthly")
+        .select("entity_id, period, account_code, account_name, account_type, debit, credit, net", { count })
+        .order("period", { ascending: true })
+        .order("entity_id", { ascending: true })
+        .order("account_code", { ascending: true })
+        .range(from, to),
+    { guess: 2 }).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit), net: Number(r.net) }))),
+})
+
 export function useReport() {
   const { user } = useAuth()
-  return useQuery({
-    queryKey: ["report_account_monthly", user?.id ?? "anon"],
-    enabled: Boolean(user),
-    queryFn: () =>
-      fetchAll<ReportRow>((from, to) =>
-        supabase
-          .from("report_account_monthly")
-          .select("*")
-          .order("period", { ascending: true })
-          .order("entity_id", { ascending: true })
-          .order("account_code", { ascending: true })
-          .range(from, to),
-      ).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit), net: Number(r.net) }))),
-  })
+  return useQuery({ ...reportQuery(user?.id ?? "anon"), enabled: Boolean(user) })
 }
