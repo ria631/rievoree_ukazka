@@ -82,8 +82,8 @@ function PaperLayout({ path }: { path: string }) {
           <span className="flex-1" />
           <nav className="flex items-center gap-1 text-[15px] font-medium">
             <ExploreDemoButton className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100" label="Demo" />
-            <Link to="/about" className="hidden rounded-md px-3 py-2 opacity-75 transition hover:opacity-100 sm:block" activeProps={{ className: "opacity-100" }}>O nás</Link>
-            <Link to="/login" className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100" activeProps={{ className: "opacity-100" }}>Prihlásiť</Link>
+            <Link to="/about" className="hidden rounded-md px-3 py-2 opacity-75 transition hover:opacity-100 sm:block" activeProps={{ className: "opacity-100" }}>About</Link>
+            <Link to="/login" className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100" activeProps={{ className: "opacity-100" }}>Sign in</Link>
           </nav>
         </div>
       </header>

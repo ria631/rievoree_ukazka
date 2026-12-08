@@ -8,7 +8,7 @@ import "./services.css"
  */
 const OFFERS = [
   {
-    n: "01", href: "#how", tag: "Live demo on this page",
+    n: "01", href: "#how", tag: "With a live demo",
     title: "Reporting",
     body: "Numbers from many companies in one place — P&L, cash, receivables, forecasts. Each person sees only their companies.",
     see: "See how it works",

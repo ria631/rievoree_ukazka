@@ -360,7 +360,7 @@ export const STEPS: Step[] = [
   {
     id: "xray-rls", chapter: "X-ray", route: "/journal", xray: "rls", target: "xray-rls", code: "xray-rls",
     title: "How the data is protected",
-    body: "The SAME query, run as three different users. A Viewer sees one building, a Manager two, an Admin all four — because Postgres decides, not the screen. I'll run each; it happens in an isolated session, so your own view doesn't change.",
+    body: "The SAME query, run as three different users: a viewer invited to one company sees that one, a Manager two, an Admin all four — because Postgres decides, not the screen. I'll run each; it happens in an isolated session, so your own view doesn't change.",
     money: "In a multi-company product, one client seeing another's books is a company-ending bug. Here it's impossible by design.",
     tech: "Row-level security on every table checks auth.uid() against the companies a user belongs to; seeing everything needs an explicit platform-staff flag.",
     actions: [

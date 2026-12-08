@@ -6,8 +6,8 @@ A full-stack financial reporting tool whose real product is **visible backend
 machinery**: every page carries an X-ray panel that shows the live API calls,
 RLS policies, SQL and security layers doing the work.
 
-**Live demo:** https://rievoree-ukazka.vercel.app — click **Explore the demo**
-(read-only, no account), then press **X** (or the lime X-RAY pill) on any page.
+**Live demo:** https://rievoree-ukazka.vercel.app — click **Open the live demo**
+(read-only: just your e-mail, no password), then press **X** (or the lime X-RAY pill) on any page.
 
 Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
 
@@ -18,7 +18,7 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
 | ![Dashboard](docs/img/dashboard.jpg) | ![X-ray RLS tab: 1 / 2 / 4 companies](docs/img/xray-rls.jpg) |
 
 ### Five minutes, if you're reviewing
-1. **Explore the demo** → Dashboard. Every figure is a query result, RLS-scoped.
+1. **Open the live demo** → Dashboard. Every figure is a query result, RLS-scoped.
 2. Press **X** → **RLS** → *Run as* Viewer / Manager / Admin: Postgres returns
    1 / 2 / 4 companies for the identical `select` (real sign-ins, isolated session).
 3. **Calls** — every request the page made, timed at one fetch seam
@@ -28,8 +28,9 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
 5. Switch to **Manager** in the sidebar → **Ingest**: a batch held by the z-score
    screen, and why ([`detect_anomalies`](supabase/tests/detect_anomalies_test.sql)).
 6. Skim [`supabase/migrations/`](supabase/migrations) and
-   [`supabase/tests/`](supabase/tests): 45 migrations, 98 pgTAP assertions —
-   plus 81 vitest tests for the reporting maths and 14 Deno tests for the parser.
+   [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
+   plus 243 vitest tests (reporting maths, file reading, the X-ray code map) and
+   18 Deno tests for the worker and the shared file reader.
 
 ## Architecture
 
@@ -165,12 +166,14 @@ read-only — register a real account to try uploads and role switching.
 ## Tests
 
 ```bash
-supabase test db          # pgTAP (98): transform, z-score, load, tenant isolation, demo lockdown
-cd worker && deno test    # 14 tests: CSV/XLSX parser + CSV-injection sanitizer
-npm test                  # 81 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV
+supabase test db          # pgTAP (214): transform, z-score, load, tenant isolation, demo lockdown
+cd worker && deno test    # the worker: CSV/XLSX parser + CSV-injection sanitizer
+deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
+npm test                  # 243 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
 npm run lint              # ESLint
 npm run build             # tsc -b (typecheck) + vite build
 bash scripts/check-migrations.sh   # migration-safety scanner (no fake-RLS)
+node scripts/site-facts.mjs --check   # the counts quoted here and on the landing page
 ```
 
 CI (`.github/workflows/ci.yml`) runs all of the above on every push and PR.

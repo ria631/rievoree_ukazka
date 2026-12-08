@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate, Link } from "@tanstack/react-router"
 import { AuthShell } from "@/components/auth/AuthShell"
+import { usePageMeta } from "@/lib/pageMeta"
 import { TwoFactorEnroll } from "@/components/auth/TwoFactorEnroll"
 import { OAuthButtons } from "@/components/auth/OAuthButtons"
 import { SimpleSelect } from "@/components/ui/select"
@@ -24,6 +25,7 @@ const DATA_OPTIONS = [
 ]
 
 export function Register() {
+  usePageMeta("Create an account — X-Ray", "Create an X-Ray account with your own private sandbox of sample companies.")
   const navigate = useNavigate()
   const { refreshRole } = useAuth()
   const [stage, setStage] = useState<Stage>("form")

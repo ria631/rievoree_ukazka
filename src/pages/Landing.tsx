@@ -10,6 +10,7 @@ import { AskYourData } from "./landing/AskYourData"
 import { MoveYourData } from "./landing/MoveYourData"
 import { Offer } from "./landing/Services"
 import { Desk, SkeletonList } from "./landing/Desk"
+import FACTS from "@/lib/siteFacts.json"
 import { watchInView } from "./landing/viewport"
 import "./landing/landing.css"
 
@@ -105,7 +106,7 @@ export function Landing() {
                 without losing a row.
               </p>
               <p className="lede2">
-                The demo on this page is real: <b>X-Ray</b>, a reporting engine on sample data. Open it and{" "}
+                The demo is real: <b>X-Ray</b>, a reporting engine on sample data. Open it and{" "}
                 {touch ? <>tap the <b>X-ray</b> button</> : <>press <kbd>X</kbd></>} on any screen to see how it works.
               </p>
               <div className="ctas">
@@ -138,10 +139,10 @@ export function Landing() {
                 <p className="kicker">Try it · talk to me</p>
                 <h2>See it run on a real set of books</h2>
                 <p>
-                  Four sample companies, two years of accounts, seven reports — read-only, no sign-up, reset every hour.
+                  Four sample companies, two years of accounts, seven reports — read-only, just your e-mail, no password, reset every hour.
                 </p>
                 <ul className="try">
-                  <li><b>Switch roles.</b> Viewer, Manager or Admin: the same page shows one, two or four companies. The database decides.</li>
+                  <li><b>Switch roles.</b> Viewer, Manager or Admin: the Manager sees two of the four companies, and X-ray → RLS runs one query as a viewer invited to just one. The database decides.</li>
                   <li><b>{touch ? <>Tap the X-ray button on any page.</> : <>Press <kbd>X</kbd> on any page.</>}</b> The API calls, SQL and security rule behind it.</li>
                   <li><b>Take the tour.</b> Two minutes through reports, data pipeline and security.</li>
                 </ul>
@@ -163,7 +164,7 @@ export function Landing() {
                 <h3>Work with me</h3>
                 <p>
                   Reporting, AI on your database, or a migration — tell me what you have and what you need, and I'll
-                  tell you honestly which fits.
+                  tell you which fits.
                 </p>
                 <div className="links">
                   {contacts.map((c) => (
@@ -226,7 +227,7 @@ function WhoSeesWhat() {
               <button key={k} aria-pressed={role === k} onClick={() => pick(k)}>{k}</button>
             ))}
           </div>
-          <div className="q"><code>select name from companies</code><span>as {ROLES[role].who}</span></div>
+          <div className="q"><code>select name from entities</code><span>as {ROLES[role].who}</span></div>
           <div className="rows">
             {scanKey > 0 && <div key={scanKey} className="scan go" />}
             {ENTS.map((n, i) => {
@@ -275,7 +276,7 @@ const STEPS = [
   },
   {
     title: "Report",
-    plain: "Approved numbers flow into the P&L, rent roll, cash budget and forecast within a minute, on their own.",
+    plain: "Approved numbers reach the P&L, the dashboard and the forecast's history within a minute, on their own.",
     tech: "Trigger → refresh queue → pg_cron · materialized views",
     path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql", label: "the cron refresh",
   },
@@ -410,7 +411,7 @@ function HowItWorks() {
   return (
     <section className="sec" id="how">
       <div className="sec-head">
-        <p className="eyebrow">01 · Reporting · live demo</p>
+        <p className="eyebrow">01 · Reporting · how it works</p>
         <h2>How a month of numbers becomes a report</h2>
         <p>
           Spreadsheets come in, every row is checked, each company's figures stay private, and the reports rebuild
@@ -482,9 +483,9 @@ function Skills() {
       </ul>
       <h3 className="tested-h">Tested on every change</h3>
       <div className="tested">
-        <div className="stat"><b>138</b><span>database assertions (pgTAP) against a real Postgres</span></div>
-        <div className="stat"><b>81</b><span>unit tests for the money maths</span></div>
-        <div className="stat"><b>14</b><span>tests for the file parser</span></div>
+        <div className="stat"><b>{FACTS.pgtap}</b><span>database assertions (pgTAP) against a real Postgres</span></div>
+        <div className="stat"><b>{FACTS.unit}</b><span>unit tests: reporting maths, file reading, the code map</span></div>
+        <div className="stat"><b>{FACTS.deno}</b><span>Deno tests for the worker and the file reader</span></div>
         <div className="stat tests">
           <span className="k3">Three of them</span>
           <ul>

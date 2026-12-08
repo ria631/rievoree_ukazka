@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react"
+import FACTS from "@/lib/siteFacts.json"
 import "./desk.css"
 
 /**
@@ -91,18 +92,20 @@ function Sheet({ name, seed, flags = [], held, clip }: { name: string; seed: num
 
 /* ───────────── the report: KPIs, bars, the NOI line, a donut, a table ───────────── */
 
-const REV = [96, 101, 98, 106, 112, 118]
-const COST = [31, 33, 30, 32, 31, 34]
+// Portfolio revenue and running costs, Apr–Sep 2026 in the demo, scaled to the
+// chart (Sep revenue €501k = 118).
+const REV = [119, 117, 116, 118, 118, 118]
+const COST = [31, 28, 30, 39, 32, 30]
 const MONTHS = ["Apr", "May", "Jun", "Jul", "Aug", "Sep"]
 const BASE = 168
 const gx = (g: number) => 30 + g * 30
 const NOI_PTS = REV.map((v, g) => `${gx(g) + 11.5},${BASE - (v - COST[g]) * 0.95}`)
-// Company shares of revenue (supabase/seed.sql's four buildings), in % of the ring.
+// Each company's share of September's revenue in the demo, in % of the ring.
 const SHARE = [
-  { name: "Danube Office Park", pct: 38, val: "€188k", cls: "c1" },
-  { name: "Riverside Retail Park", pct: 27, val: "€139k", cls: "c2" },
-  { name: "Lindenhof Residences", pct: 21, val: "€104k", cls: "c3" },
-  { name: "Westgate Logistics Hub", pct: 14, val: "€70k", cls: "c4" },
+  { name: "Danube Office Park", pct: 32, val: "€163k", cls: "c1" },
+  { name: "Westgate Logistics Hub", pct: 31, val: "€156k", cls: "c2" },
+  { name: "Riverside Retail Park", pct: 29, val: "€145k", cls: "c3" },
+  { name: "Lindenhof Residences", pct: 8, val: "€39k", cls: "c4" },
 ]
 
 function Report() {
@@ -170,7 +173,7 @@ function Tablet() {
       <circle className="live" cx="148" cy="31.5" r="2.6" />
       <text className="t2" x="154" y="34.5">LIVE</text>
       <text className="t2 dim" x="21" y="56">Cash in bank</text>
-      <text className="big" x="21" y="74">€3,657,920</text>
+      <text className="big" x="21" y="74">€3,641,007</text>
       <defs>
         <clipPath id="dk-tab-clip"><rect x="21" y="84" width="148" height="70" /></clipPath>
         <linearGradient id="dk-tab-fill" x1="0" y1="0" x2="0" y2="1">
@@ -199,7 +202,7 @@ function Tablet() {
 }
 
 function Calculator() {
-  const shown = ["501,377.00", "372,911.00", "88.1", "1.81", "3,657,920"]
+  const shown = ["501,377.00", "372,911.00", "88.1", "1.81", "3,641,007"]
   return (
     <svg viewBox="0 0 150 190">
       <rect className="body" x="1" y="1" width="148" height="188" rx="14" />
@@ -339,9 +342,9 @@ type Node = { x: number; y: number; w: number; h: number; t: string; s: string[]
 
 const NODES: Node[] = [
   { x: 34, y: 92, w: 228, h: 66, k: "src", t: "Upload", s: ["CSV · Excel → Storage", "edge fn ingest-submit"] },
-  { x: 34, y: 170, w: 228, h: 66, k: "src", t: "Google Sheet link", s: ["pg_cron + pg_net", "pulled every 10 min"] },
+  { x: 34, y: 170, w: 228, h: 66, k: "src", t: "Google Sheet link", s: ["pg_cron + pg_net", "re-read every hour"] },
   { x: 34, y: 248, w: 228, h: 66, k: "src", t: "Signed webhook", s: ["edge fn connector-webhook", "HMAC-verified"] },
-  { x: 34, y: 326, w: 228, h: 66, k: "src", t: "Excel parser", s: ["Node worker (Docker)", "claims jobs · SKIP LOCKED"] },
+  { x: 34, y: 326, w: 228, h: 66, k: "src", t: "File reader", s: ["CSV + Excel, one parser", "browser · webhook · worker"] },
   { x: 316, y: 100, w: 266, h: 66, k: "db", t: "Staging", s: ["ingest_batches", "journal_staging"] },
   { x: 316, y: 196, w: 266, h: 66, k: "db", t: "Check", s: ["transform_batch · rulesets", "detect_anomalies · z-score"] },
   { x: 316, y: 292, w: 266, h: 66, k: "rev", t: "Review — a person", s: ["needs_review → notify-review", "approve · reject · recheck"] },
@@ -401,7 +404,7 @@ function Skeleton() {
       ))}
       <g className="tests" style={{ "--dl": at5(600) } as CSSProperties}>
         <rect x="296" y="488" width="604" height="34" rx="8" />
-        <text x="598" y="510">Tested on every change · 138 pgTAP assertions · 81 unit tests · Playwright under CSP</text>
+        <text x="598" y="510">Tested on every change · {FACTS.pgtap} pgTAP assertions · {FACTS.unit} unit tests · {FACTS.deno} Deno tests</text>
       </g>
     </svg>
   )
@@ -415,13 +418,13 @@ export function SkeletonList() {
   return (
     <div className="dk-list">
       <h4>Ways in</h4>
-      <ul>{by(["Upload", "Google Sheet link", "Signed webhook", "Excel parser"]).map(item)}</ul>
+      <ul>{by(["Upload", "Google Sheet link", "Signed webhook", "File reader"]).map(item)}</ul>
       <h4 className="db">Postgres · Supabase <em>the business logic runs inside the database</em></h4>
       <ol>{by(["Staging", "Check", "Review — a person", "Ledger", "Refresh", "Reports", "pipeline_events", "Tenancy"]).map(item)}</ol>
       <h4 className="pol">Row-level security <em>entities_select — every read filtered by company</em></h4>
       <h4>In the browser</h4>
       <ul>{by(["React app", "X-ray panel", "Realtime"]).map(item)}</ul>
-      <p className="tests">Tested on every change · 138 pgTAP assertions · 81 unit tests · Playwright under CSP</p>
+      <p className="tests">Tested on every change · {FACTS.pgtap} pgTAP assertions · {FACTS.unit} unit tests · {FACTS.deno} Deno tests</p>
     </div>
   )
 }
@@ -457,7 +460,7 @@ export function Desk() {
         <div className="dk-beam"><b>X-ray check</b></div>
         <div className="dk-o dk-note" style={at(546, 288, 118, 118, 7, 1.1)}>
           <b>← Row 7 held</b>
-          <span>costs 9× the usual — a person decides</span>
+          <span>costs 3.9× the usual — a person decides</span>
         </div>
         {IMPRESSIONS.map((m) => (
           <div key={m.who} className="dk-o dk-imp" style={at(m.x, m.y, 100, 46, m.r, m.z, { "--dl": `${m.dl}s` })}>

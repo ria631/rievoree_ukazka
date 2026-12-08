@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
-import { Link } from "@tanstack/react-router"
 import { MotionConfig, motion } from "motion/react"
+import { openDemoGate } from "@/lib/demoSession"
 
 /**
  * Lime "paper" wrapper for the auth pages. AppShell already supplies the `.paper`
@@ -16,7 +16,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         {subtitle && <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{subtitle}</p>}
         <div className="mt-7 rounded-xl border border-border p-6 md:p-8">{children}</div>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          Or <Link to="/" className="font-semibold text-foreground underline-offset-4 hover:underline">explore the demo</Link> — no account needed.
+          Just looking?{" "}
+          <button type="button" onClick={openDemoGate} className="font-semibold text-foreground underline-offset-4 hover:underline">Open the demo</button>
+          : just your e-mail, no password.
         </p>
       </motion.div>
     </section>

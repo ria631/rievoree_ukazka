@@ -10,7 +10,7 @@ import { useCoarsePointer, useMedia } from "@/lib/useMedia"
 const INSIDE = [
   "Seven reports on four sample companies — two years of books",
   "X-RAY on any page: the API calls, the SQL and the security policy behind it",
-  "Switch between Viewer, Manager and Admin and watch the data change",
+  "Switch between Viewer, Manager and Admin: the Manager sees two of the four companies",
   "A two-minute guided tour, if you want one",
 ]
 

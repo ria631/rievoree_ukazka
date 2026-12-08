@@ -9,7 +9,7 @@ const LAYERS = [
   ["Browser", "React 19 reaches Postgres through one instrumented fetch — the seam the X-ray panel taps."],
   ["Edge / Deno", "Validated ingest and review notifications run as Deno edge functions."],
   ["Postgres", "Row-level security, trigger chains, scheduled refresh and HTTP callbacks live in the database."],
-  ["Docker worker", "A containerised Deno service drains the ingest queue with atomic, skip-locked claims — in the local stack (docker compose); the hosted demo parses CSV in the browser."],
+  ["Docker worker", "A containerised Deno service drains the ingest queue with atomic, skip-locked claims — in the local stack (docker compose); the hosted demo reads CSV and Excel in the browser."],
 ]
 
 export function About() {

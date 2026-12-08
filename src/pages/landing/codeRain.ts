@@ -132,7 +132,7 @@ function moneyFace(): Paint[][] {
   coin(25, 18, "20")
   // the month's total beside them, on a dark backing so the rain never runs through it
   const label = (x: number, y: number, s2: string, c: string) => [...s2.padEnd(13)].forEach((chr, k) => put(x + k, y, chr, c, C.bg))
-  label(35, 17, " RENT · SEP", C.label)
+  label(35, 17, " SEP REVENUE", C.label)
   label(35, 18, " €501,377", C.num)
   label(35, 19, " 4 companies", C.dim)
   label(35, 20, "", C.dim)

@@ -2,11 +2,11 @@ import { useState } from "react"
 import { Link, useNavigate, useSearch } from "@tanstack/react-router"
 import { supabase } from "@/lib/supabase"
 import { AuthShell } from "@/components/auth/AuthShell"
+import { usePageMeta } from "@/lib/pageMeta"
 import { TwoFactorChallenge } from "@/components/auth/TwoFactorChallenge"
 import { OAuthButtons } from "@/components/auth/OAuthButtons"
 import { needsMfaChallenge } from "@/lib/auth/mfa"
 import { safeRedirect } from "@/lib/auth/redirect"
-import { openDemoGate } from "@/lib/demoSession"
 
 /**
  * Sign in — email/password over the SAME instrumented factory the X-ray RLS demo
@@ -17,6 +17,7 @@ const fieldClass =
   "rounded-full border border-border bg-foreground/[0.04] px-5 py-3 text-foreground placeholder:text-foreground/40 outline-none transition focus:border-foreground/60"
 
 export function Login() {
+  usePageMeta("Sign in — X-Ray", "Sign in to your X-Ray workspace, or open the read-only demo with just your e-mail.")
   const navigate = useNavigate()
   const { redirect } = useSearch({ from: "/login" })
   const [email, setEmail] = useState("")
@@ -104,16 +105,6 @@ export function Login() {
       <p className="mt-4 text-center text-sm text-muted-foreground">
         No account? <Link to="/register" className="font-semibold text-foreground underline-offset-4 hover:underline">Create one</Link>
       </p>
-
-      {/* The demo isn't behind this form: its accounts have no known password.
-          It opens through the e-mail gate (DemoGate), as everywhere else. */}
-      <div className="mt-6 border-t border-border pt-5 text-center">
-        <p className="text-sm text-muted-foreground">Just looking?</p>
-        <button type="button" onClick={openDemoGate}
-          className="mt-2 rounded-full border border-border px-5 py-2.5 text-sm font-semibold text-foreground transition hover:bg-foreground hover:text-background">
-          Open the live demo
-        </button>
-      </div>
     </AuthShell>
   )
 }

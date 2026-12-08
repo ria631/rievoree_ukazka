@@ -3,6 +3,7 @@ import { PASSWORD_MIN } from "@/lib/auth/redirect"
 import { useNavigate } from "@tanstack/react-router"
 import { supabase } from "@/lib/supabase"
 import { AuthShell } from "@/components/auth/AuthShell"
+import { usePageMeta } from "@/lib/pageMeta"
 
 /**
  * Lands here from an invite OR a password-recovery email. supabase-js parses the
@@ -14,6 +15,7 @@ const fieldClass =
   "rounded-full border border-border bg-foreground/[0.04] px-5 py-3 text-foreground placeholder:text-foreground/40 outline-none transition focus:border-foreground/60"
 
 export function ResetPassword() {
+  usePageMeta("Set your password — X-Ray", "Choose a new password for your X-Ray account.")
   const navigate = useNavigate()
   const [ready, setReady] = useState<boolean | null>(null) // null = checking
   const [password, setPassword] = useState("")

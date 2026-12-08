@@ -20,19 +20,19 @@ import "./ask.css"
 /** What teams typically use it for — generic, no client details. */
 const USES = ["Excel and PDF reports on request", "Questions about the numbers", "Bookings drafted for approval", "Approvals by chat"]
 
-const Q1 = "Make an Excel: Danube's September P&L + unpaid invoices"
+const Q1 = "Make an Excel: Danube's September P&L + overdue invoices"
 const Q2 = "Book the new electricity invoice"
 
-/** The sheet the AI hands back (figures from the demo's sample data). */
+/** The sheet the AI hands back: Danube Office Park, September 2026 in the demo. */
 const SHEET: [string, string, string][] = [
-  ["Revenue", "€188,400", ""],
-  ["Operating costs", "−€47,200", ""],
-  ["NOI", "€141,200", "pos"],
-  ["Unpaid invoices (3)", "€12,900", "neg"],
+  ["Revenue", "€162,619", ""],
+  ["Operating costs", "−€38,341", ""],
+  ["NOI", "€124,278", "pos"],
+  ["Overdue invoices (1)", "€10,638", "neg"],
 ]
 
-/** NOI by month for the chart beside it (relative heights, September last). */
-const BARS: [string, number][] = [["Apr", 0.72], ["May", 0.78], ["Jun", 0.7], ["Jul", 0.84], ["Aug", 0.8], ["Sep", 0.95]]
+/** Danube's NOI by month for the chart beside it (relative heights, September last). */
+const BARS: [string, number][] = [["Apr", 0.95], ["May", 0.93], ["Jun", 0.91], ["Jul", 0.83], ["Aug", 0.89], ["Sep", 0.92]]
 
 export function AskYourData() {
   const ref = useRef<HTMLDivElement>(null)
@@ -54,7 +54,7 @@ export function AskYourData() {
         </p>
       </div>
 
-      <div ref={ref} className="mcp" aria-label="Animation: in an AI chat someone asks for an Excel with September's P&L and unpaid invoices; the AI reads the company database through an MCP server and returns a spreadsheet. Then they ask it to book an invoice; the booking is proposed, checked by a second model, approved by an accountant and written.">
+      <div ref={ref} className="mcp" aria-label="Animation: in an AI chat someone asks for an Excel with September's P&L and overdue invoices; the AI reads the company database through an MCP server and returns a spreadsheet. Then they ask it to book an invoice; the booking is proposed, checked by a second model, approved by an accountant and written.">
         <p className="mcp-lbl l1">What your team sees</p>
         <p className="mcp-lbl l2">What happens behind it</p>
 
@@ -96,7 +96,7 @@ export function AskYourData() {
                   </span>
                 ))}
               </div>
-              <div className="xl-tabs"><span className="on">P&amp;L</span><span>Unpaid invoices</span></div>
+              <div className="xl-tabs"><span className="on">P&amp;L</span><span>Overdue invoices</span></div>
             </div>
             <div className="chart a g0">
               <p className="chart-h"><b>NOI by month</b><span>chart in the file</span></p>

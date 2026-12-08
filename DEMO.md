@@ -8,7 +8,7 @@ your own account.
 
 ## The 3-minute path (what to look at, in order)
 
-1. **Landing → Explore the demo.** You land on the Dashboard as a read-only
+1. **Landing → Open the live demo.** You land on the Dashboard as a read-only
    visitor. Nothing you do here is saved.
 
 2. **Press X (or the lime X-RAY pill, bottom-right) → Calls.** Every number on the page
