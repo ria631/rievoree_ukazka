@@ -196,17 +196,19 @@ export function rentRollSpec(p: { scope: string; asOf: string; rows: RollRow[]; 
     columns: [{ header: "Measure", key: "k", width: 36 }, { header: "Value", key: "v", width: 16, align: "right" }, { header: "Unit", key: "u", width: 14 }],
     rows: [
       { _kind: "section", k: "Space" },
-      { k: "Lettable area", v: Math.round(k.gla), u: "m²" }, { k: "Let area", v: Math.round(k.letArea), u: "m²" },
-      { k: "Vacant area", v: Math.round(k.vacantArea), u: "m²" }, { k: "Units", v: k.units, u: "units" },
-      { k: "Occupancy (by area)", v: `${k.occupancyPct.toFixed(1)} %` },
+      { k: "Lettable area", v: Math.round(k.gla), u: "m²", _format: "int" }, { k: "Let area", v: Math.round(k.letArea), u: "m²", _format: "int" },
+      { k: "Vacant area", v: Math.round(k.vacantArea), u: "m²", _format: "int" },
+      { k: "Units", v: k.units, u: "units", _format: "int" }, { k: "Let units", v: k.letUnits, u: "units", _format: "int" },
+      { k: "Occupancy (by area)", v: k.occupancyPct / 100, _format: "pct" },
       { _kind: "section", k: "Rent" },
-      { k: "Passing rent per year", v: Math.round(k.passingPa), u: "€" }, { k: "Market rent (ERV) per year", v: Math.round(k.ervPa), u: "€" },
-      { k: "Market rent of empty units per year", v: Math.round(k.vacantErvPa), u: "€" },
-      { k: "Reversion (market vs passing)", v: `${k.reversionPct >= 0 ? "+" : ""}${k.reversionPct.toFixed(1)} %` },
-      { k: "Rent expiring in the next 12 months", v: Math.round(k.expiring12Pa), u: "€ per year" },
+      { k: "Passing rent per year", v: Math.round(k.passingPa), u: "€", _format: "int" },
+      { k: "Market rent (ERV) per year", v: Math.round(k.ervPa), u: "€", _format: "int" },
+      { k: "Market rent of empty units per year", v: Math.round(k.vacantErvPa), u: "€", _format: "int" },
+      { k: "Reversion (market vs passing)", v: k.reversionPct / 100, _format: "pct" },
+      { k: "Rent expiring in the next 12 months", v: Math.round(k.expiring12Pa), u: "€ per year", _format: "int" },
       { _kind: "section", k: "Risk" },
-      { k: "Weighted lease term (WALT)", v: Number(k.walt.toFixed(1)), u: "years" }, { k: "Arrears", v: Math.round(k.arrears), u: "€" },
-    ].map((r) => (typeof r.v === "number" ? { ...r, v: r.v.toLocaleString("en-GB") } : r)) as Row[],
+      { k: "Weighted lease term (WALT)", v: k.walt, u: "years", _format: "num1" }, { k: "Arrears", v: Math.round(k.arrears), u: "€", _format: "int" },
+    ] as Row[],
   }
   const sorted = [...p.rows].sort((a, b) => a.property.localeCompare(b.property) || a.code.localeCompare(b.code, undefined, { numeric: true }))
   const units: SheetSpec = {
@@ -296,13 +298,10 @@ export function arApSpec(p: { scope: string; asOf: string; ar: boolean; open: In
       ...p.aging.map((r) => ({ name: r.name, total: r.total, ...Object.fromEntries(r.buckets.map((v, i) => [`b${i}`, v])) })),
       { _kind: "total", name: "Total", total: sumBy(p.aging, (r) => r.total),
         ...Object.fromEntries(BUCKETS.map((_, i) => [`b${i}`, sumBy(p.aging, (r) => r.buckets[i])])) },
-      { _kind: "subtotal", name: "Share of the total", total: 1,
+      { _kind: "subtotal", _format: "pct", name: "Share of the total", total: 1,
         ...Object.fromEntries(BUCKETS.map((_, i) => [`b${i}`, ratio(sumBy(p.aging, (r) => r.buckets[i]), sumBy(p.aging, (r) => r.total))])) },
     ],
   }
-  // The last row holds shares — format those cells as %.
-  agingSheet.rows[agingSheet.rows.length - 1] = Object.fromEntries(Object.entries(agingSheet.rows.at(-1)!).map(([key, v]) =>
-    [key, typeof v === "number" ? `${(v * 100).toFixed(0)} %` : v])) as Row
   const partySheet: SheetSpec = {
     name: p.ar ? "By tenant" : "By supplier", heading: `Largest open balances by ${p.ar ? "tenant" : "supplier"}`, bars: ["open"],
     columns: [

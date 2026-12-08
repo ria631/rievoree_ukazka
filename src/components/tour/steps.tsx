@@ -11,11 +11,11 @@ import { OpenPageCode, TourDataGenerator, TourCloseSlot } from "./slots"
  * watches the app respond instead of reading about it.
  */
 export type Chapter =
-  | "Welcome" | "Dashboard" | "P&L" | "Rent roll" | "AR / AP" | "Budget flow" | "Forecast" | "Journal"
+  | "Welcome" | "Overview" | "P&L" | "Rent roll" | "AR / AP" | "Cash budget" | "Forecast" | "Journal"
   | "X-ray" | "Upload data" | "Connectors" | "Your turn"
 
 export const CHAPTERS: Chapter[] = [
-  "Welcome", "Dashboard", "P&L", "Rent roll", "AR / AP", "Budget flow", "Forecast", "Journal",
+  "Welcome", "Overview", "P&L", "Rent roll", "AR / AP", "Cash budget", "Forecast", "Journal",
   "X-ray", "Upload data", "Connectors", "Your turn",
 ]
 
@@ -82,7 +82,7 @@ export const STEPS: Step[] = [
 
   // ───────────────────────── Dashboard
   {
-    id: "dash-top", chapter: "Dashboard", route: "/dashboard", target: "dash-top", live: "dash-kpis", code: "dash-kpis",
+    id: "dash-top", chapter: "Overview", route: "/dashboard", target: "dash-top", live: "dash-kpis", code: "dash-kpis",
     title: "The monthly pulse of the portfolio",
     body: "Last month's revenue (rent, service charges, parking), NOI — what the buildings earn after their running costs — occupancy, and cash in the bank. The arrow compares with the month before, the line shows the last 12 months. Watch: I'll narrow it to one building and the whole page recalculates.",
     money: "NOI is the number a building is valued and financed on: at a 6% yield every €1 of yearly NOI is worth about €17 of property value.",
@@ -93,27 +93,27 @@ export const STEPS: Step[] = [
     ],
   },
   {
-    id: "dash-ratios", chapter: "Dashboard", route: "/dashboard", target: "dash-ratios", live: true, code: "dash-ratios",
+    id: "dash-ratios", chapter: "Overview", route: "/dashboard", target: "dash-ratios", live: true, code: "dash-ratios",
     title: "Would the bank be comfortable?",
     body: "NOI margin — how much of each euro of revenue the buildings keep. WALT — how many years of rent are contractually secured. DSCR — NOI ÷ what the loans cost per year (interest + repayments). LTV — the loans as a share of what the buildings are worth. Green = inside the comfortable range.",
     money: "Loan agreements set limits (here DSCR ≥ 1.20×, LTV ≤ 60%). Break one and the bank can demand repayment — these four are watched every month.",
     tech: "Same rows, no second query: DSCR uses the interest and loan-repayment postings, LTV the loan balance against the latest valuation of each property.",
   },
   {
-    id: "dash-noi", chapter: "Dashboard", route: "/dashboard", target: "dash-noi", code: "dash-noi",
+    id: "dash-noi", chapter: "Overview", route: "/dashboard", target: "dash-noi", code: "dash-noi",
     title: "Income, running costs — and what's left",
     body: "Green is revenue, violet the cost of running the buildings, amber the gap between them: NOI. Costs rise every winter (heating); revenue steps up when rents are indexed and down when a tenant leaves. Hover any month for the exact figures.",
     money: "A flat revenue line with a creeping cost line is a margin squeeze you'd see here first.",
     tech: "classify() sorts every account into revenue, operating cost, depreciation or interest — by the chart's codes first, then by name, so a custom chart of accounts still lands in the right line.",
   },
   {
-    id: "dash-buildings", chapter: "Dashboard", route: "/dashboard", target: "dash-buildings", code: "dash-buildings",
+    id: "dash-buildings", chapter: "Overview", route: "/dashboard", target: "dash-buildings", code: "dash-buildings",
     title: "Which building earns the most",
     body: "Each building's NOI over the last 12 months. The logistics hub leads: big halls, long leases, and tenants who pay most of their own running costs. The flats earn least — small units, more turnover, more management.",
     money: "Where capital works hardest — and which building would hurt most if it lost a tenant.",
   },
   {
-    id: "dash-costs", chapter: "Dashboard", route: "/dashboard", target: "dash-costs", code: "dash-costs",
+    id: "dash-costs", chapter: "Overview", route: "/dashboard", target: "dash-costs", code: "dash-costs",
     title: "Where the running costs go",
     body: "Every operating cost as a box — the bigger the box, the bigger the spend over the last 12 months. Hover a box for its share.",
     money: "Utilities and cleaning/security are mostly passed on to tenants as service charges — the boxes that really hit NOI are repairs, management and property tax.",
@@ -237,24 +237,24 @@ export const STEPS: Step[] = [
 
   // ───────────────────────── Budget flow
   {
-    id: "cf-kpis", chapter: "Budget flow", route: "/budget-flow", target: "cf-kpis", live: true, code: "cf-kpis",
+    id: "cf-kpis", chapter: "Cash budget", route: "/budget-flow", target: "cf-kpis", live: true, code: "cf-kpis",
     title: "The cash plan for the year",
     body: "Cash today, the year's net cash flow against plan, the year-end outlook (actuals so far plus the plan for the rest), and the lowest balance the year reaches against a minimum buffer.",
     money: "Profit isn't cash: building works, loan repayments and dividends never touch the P&L, but they empty the bank account.",
   },
   {
-    id: "cf-balance", chapter: "Budget flow", route: "/budget-flow", target: "cf-balance", code: "cf-balance",
+    id: "cf-balance", chapter: "Cash budget", route: "/budget-flow", target: "cf-balance", code: "cf-balance",
     title: "Cash through the year",
     body: "Solid = what the bank statements say; dashed = the plan; dotted = the outlook for the months still open. The drop in June is the dividend and a loan repayment landing together. The red line is the buffer: three months of debt service.",
     money: "If the outlook ever dips under the buffer, it's time to delay a project or a dividend — months before it hurts.",
   },
   {
-    id: "cf-bridge", chapter: "Budget flow", route: "/budget-flow", target: "cf-bridge", code: "cf-bridge",
+    id: "cf-bridge", chapter: "Cash budget", route: "/budget-flow", target: "cf-bridge", code: "cf-bridge",
     title: "Where the cash went",
     body: "From the balance on 1 January to cash today: rent received, running costs and tax paid, building works, the bank's interest and repayments, and the dividend.",
   },
   {
-    id: "cf-table", chapter: "Budget flow", route: "/budget-flow", target: "cf-table", code: "cf-table",
+    id: "cf-table", chapter: "Cash budget", route: "/budget-flow", target: "cf-table", code: "cf-table",
     title: "The cash budget itself",
     body: "Months across, cash categories down, in € thousands. Closed months show actuals, open months the plan in italics. Switch to Variance to see where each month beat or missed the plan — I'll do it.",
     money: "Capex a month earlier than planned is timing, not overspend — this view tells the two apart.",
@@ -400,8 +400,8 @@ export const STEPS: Step[] = [
   {
     id: "nav", chapter: "Upload data", as: "manager", route: "/dashboard", target: "main-nav",
     title: "New pages appeared",
-    body: "As a Manager, Ingest (upload data) and Connectors (automatic import) unlock in the menu — and the reports show the two buildings this Manager looks after. Let's open Ingest.",
-    actions: [{ to: "nav-ingest", say: "Opening Ingest…", wait: 1200 }],
+    body: "As a Manager, Upload data and Connectors (automatic import) unlock in the menu — and the reports show the two buildings this Manager looks after. Let's open Upload data.",
+    actions: [{ to: "nav-ingest", say: "Opening Upload data…", wait: 1200 }],
   },
   {
     id: "ingest-guide", chapter: "Upload data", as: "manager", route: "/ingest", target: "ingest-guide", code: "ingest-guide",

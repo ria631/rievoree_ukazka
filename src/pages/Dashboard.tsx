@@ -51,7 +51,9 @@ export function Dashboard() {
 
   const margin = revLtm ? noiLtm / revLtm : 0
   const walt = roll12?.k.walt ?? 0
-  const scopeLabel = entityId === "all" ? `all ${names.size} companies` : (names.get(entityId) ?? "one company").replace(/ s\.r\.o\.$/, "")
+  const short = (n: string) => n.replace(/ s\.r\.o\.$/, "")
+  const scopeLabel = entityId !== "all" ? short(names.get(entityId) ?? "one company")
+    : names.size === 1 ? short([...names.values()][0]) : names.size === 2 ? "both companies" : `all ${names.size} companies`
 
   const trend = useMemo(() => series.map((p) => ({ month: mLabel(p.month), revenue: p.revenue, opex: p.opex, noi: p.noi })), [series])
   const byBuilding = useMemo(() => noiByEntity(scoped, new Map([...names].map(([k, v]) => [k, v.replace(/ s\.r\.o\.$/, "")])), ltm), [scoped, names, ltm])
@@ -59,7 +61,7 @@ export function Dashboard() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Overview" title="Dashboard"
+      <PageIntro title="Overview"
         guide={[
           ["see", <><b>Top row</b> — last month's revenue, what's left after running costs (NOI), how full the buildings are and the cash in the bank. The small line is the trend.</>],
           ["see", <><b>Second row</b> — the health checks a lender watches. The tick on each bar is the target.</>],
@@ -74,7 +76,7 @@ export function Dashboard() {
 
       {isLoading ? <LoadingNote label="loading portfolio…" />
         : error ? <ErrorNote message={error.message} />
-        : !last ? <EmptyNote title="No report data for your entities" hint="Once a batch is approved and loaded, figures appear here." />
+        : !last ? <EmptyNote title="No report data for your companies yet" hint="Once a batch is approved and loaded, figures appear here." />
         : (
         <div className="space-y-4">
           <div data-tour="dash-top">

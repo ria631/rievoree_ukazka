@@ -18,7 +18,7 @@ const k = (n: number) => (Math.round(n / 1000) === 0 ? "–" : `${n < 0 ? "(" : 
 
 const DRIVERS: { key: keyof Drivers; label: string; min: number; max: number; step: number; unit: string; hint: string }[] = [
   { key: "renewal", label: "Lease renewals", min: 0, max: 100, step: 5, unit: "%", hint: "of expiring leases stay" },
-  { key: "voidMonths", label: "Void before re-letting", min: 0, max: 18, step: 1, unit: " mo", hint: "empty months (flats ⅓)" },
+  { key: "voidMonths", label: "Void before re-letting", min: 0, max: 18, step: 1, unit: " mo", hint: "empty months (flats: a third of that)" },
   { key: "cpi", label: "Indexation / market growth", min: 0, max: 6, step: 0.5, unit: "%", hint: "p.a. — rents and ERV" },
   { key: "opexInfl", label: "Cost inflation", min: 0, max: 10, step: 0.5, unit: "%", hint: "p.a. on last year's costs" },
   { key: "badDebt", label: "Bad debt", min: 0, max: 6, step: 0.5, unit: "%", hint: "of revenue never collected" },
@@ -57,7 +57,7 @@ export function Forecast() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Rolling 12 months" title="Financial forecast"
+      <PageIntro title="Forecast"
         guide={[
           ["see", <><b>Actual → forecast</b> — the months behind us, then the next twelve built lease by lease, against the budget.</>],
           ["see", <><b>Full-year outlook</b> — the year's totals, in € thousands.</>],
@@ -65,13 +65,13 @@ export function Forecast() {
         ]}
         actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
           <ExportButton disabled={!fc} build={() => fc ? forecastSpec({ scope: scopeName(entityId, names), fc, scenario: scenario[0].toUpperCase() + scenario.slice(1) }) : null} /></>}>
-        Next year's income built lease by lease from the rent roll: contracts run to expiry with their indexation,
+        The next 12 months' income, built lease by lease from the rent roll: contracts run to expiry with their indexation,
         expiries renew or re-let after a void, costs follow last year plus inflation. Move a driver — it re-forecasts instantly.
       </PageIntro>
 
       {isLoading ? <LoadingNote label="loading forecast inputs…" />
         : error ? <ErrorNote message={error.message} />
-        : !fc || !last ? <EmptyNote title="Nothing to forecast yet" hint="The forecast needs a rent roll and budgets. Add a company with “Clone demo data” on the Users page to see one." />
+        : !fc || !last ? <EmptyNote title="Nothing to forecast yet" hint="The forecast needs a rent roll and a budget. Create a company with “Clone demo data” on the Account page to see one." />
         : (
         <div className="space-y-4">
           <div data-tour="fc-controls" className="space-y-4 rounded-xl bg-card p-5 shadow-soft ring-1 ring-border md:p-6">
@@ -123,7 +123,7 @@ export function Forecast() {
                       <th className="px-2 py-2.5 text-right font-normal">+ Forecast</th>
                       <th className="px-2 py-2.5 text-right font-normal">= Outlook</th>
                       <th className="px-2 py-2.5 text-right font-normal">Budget</th>
-                      <th className="px-5 py-2.5 text-right font-normal">Var.</th>
+                      <th className="px-5 py-2.5 text-right font-normal">Better/(worse)</th>
                     </tr>
                   </thead>
                   <tbody className="font-mono tabular-nums">
@@ -137,7 +137,7 @@ export function Forecast() {
                           <td className="px-2 py-2 text-right">{k(r.outlook)}</td>
                           <td className="px-2 py-2 text-right text-muted-foreground">{k(r.budget)}</td>
                           <td className={cn("px-5 py-2 text-right", Math.abs(v) < 500 ? "text-muted-foreground" : v > 0 ? "text-accent" : "text-destructive")}>
-                            {v > 0 ? "+" : ""}{k(v)}
+                            {k(v)}
                           </td>
                         </tr>
                       )
@@ -148,7 +148,7 @@ export function Forecast() {
               {noiRow && (
                 <p className="border-t border-border px-5 py-3 font-mono text-[12.5px] text-muted-foreground">
                   NOI outlook <span className="text-foreground">{eurShort(noiRow.outlook)}</span> vs budget {eurShort(noiRow.budget)} —{" "}
-                  {pct(noiRow.budget ? ((noiRow.outlook - noiRow.budget) / Math.abs(noiRow.budget)) * 100 : 0)} {noiRow.outlook >= noiRow.budget ? "ahead" : "short"}.
+                  {pct(noiRow.budget ? (Math.abs(noiRow.outlook - noiRow.budget) / Math.abs(noiRow.budget)) * 100 : 0)} {noiRow.outlook >= noiRow.budget ? "ahead" : "short"}.
                 </p>
               )}
             </TableCard>

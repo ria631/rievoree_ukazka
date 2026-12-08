@@ -103,10 +103,16 @@ export function AppLayout({ path, role, email, isDemo }: { path: string; role: s
   )
 }
 
-// Below 1180px the tabs drop their icons and tighten, so every page fits one row
+// Below 1440px the tabs drop their icons, tighten and use short labels, so every
+// page fits one row for every role, locked tabs included
 // (an iPad in landscape is 1024px wide).
-const tabBase = "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-medium transition-colors max-[1179px]:px-2"
-const tabIcon = "size-4 shrink-0 max-[1179px]:hidden"
+const tabBase = "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-medium transition-colors max-[1440px]:px-2"
+const tabIcon = "size-4 shrink-0 max-[1440px]:hidden"
+
+function TabLabel({ item }: { item: NavItem }) {
+  if (!item.short) return <>{item.label}</>
+  return <><span className="min-[1440px]:hidden">{item.short}</span><span className="max-[1440px]:hidden">{item.label}</span></>
+}
 
 function TopLink({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -115,7 +121,7 @@ function TopLink({ item }: { item: NavItem }) {
       activeProps={{ className: "text-foreground shadow-[inset_0_-2px_0_var(--accent)] [&_svg]:text-accent", "aria-current": "page" }}
       inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}>
       <Icon className={tabIcon} strokeWidth={1.8} />
-      {item.label}
+      <TabLabel item={item} />
     </Link>
   )
 }
@@ -126,7 +132,7 @@ function TopLocked({ item, lockedBy }: { item: NavItem; lockedBy: string }) {
     <span aria-disabled="true" data-tour={`nav-${item.to.slice(1)}`} title={`Needs the ${lockedBy} role — switch at the top right to see it`}
       className={cn(tabBase, "cursor-not-allowed text-muted-foreground opacity-45")}>
       <Icon className={tabIcon} strokeWidth={1.8} />
-      {item.label}
+      <TabLabel item={item} />
       <span className="font-mono text-[11.5px] text-cold">{lockedBy}+</span>
     </span>
   )
@@ -402,9 +408,9 @@ function useLeaveTo(to: "/register" | "/login") {
 // instead of a silent redirect so the visitor knows why and what to do next.
 const HANDS_ON: Record<string, { title: string; what: string }> = {
   "/ingest": { title: "Upload data", what: "Here a manager uploads a company's monthly accounting export (CSV or Excel). Every row is checked, anything unusual waits for approval, and then the figures appear in the reports." },
-  "/connectors": { title: "Auto-ingest", what: "Here a manager connects a Google Sheet or a CSV link, and the database re-reads it every hour — through the same checks and approval as an upload." },
-  "/users": { title: "User management", what: "Here an admin invites colleagues by e-mail and decides which companies each of them can see." },
-  "/account": { title: "Settings", what: "Here you manage your own account: password, two-factor sign-in and your workspace." },
+  "/connectors": { title: "Connectors", what: "Here a manager connects a Google Sheet or a CSV link, and the database re-reads it every hour — through the same checks and approval as an upload." },
+  "/users": { title: "Users", what: "Here an admin invites colleagues by e-mail and decides which companies each of them can see." },
+  "/account": { title: "Account", what: "Here you manage your own account: password, two-factor sign-in and your workspace." },
 }
 
 function DemoBlockedScreen({ path }: { path: string }) {

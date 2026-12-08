@@ -80,13 +80,13 @@ export function Connectors() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Connectors" title="Auto-ingest"
+      <PageIntro title="Connectors"
         guide={isDemo ? [
           ["try", <>Press <b>Sync now</b> on the shared spreadsheet below — the database fetches it and checks every row, live.</>],
           ["see", <>Adding your own sheet needs your own account — real data never goes into the shared demo.</>],
         ] : [
           ["see", <><b>What a connector is</b> — a saved link to a spreadsheet (Google Sheets, or any link to a .csv file). It replaces the monthly upload.</>],
-          ["try", <><b>Try it in three clicks:</b> in the form below press <b>Use the sample sheet</b>, pick a company and <b>Save</b>, then press <b>Sync now</b> on the new connector. Its rows appear on the <b>Ingest</b> page.</>],
+          ["try", <><b>Try it in three clicks:</b> in the form below press <b>Use the sample sheet</b>, pick a company and <b>Save</b>, then press <b>Sync now</b> on the new connector. Its rows appear on the <b>Upload data</b> page.</>],
         ]}>
         Instead of uploading a file every month, give the app a link to your spreadsheet. Every hour it opens the
         link by itself and brings in the new rows — checked the same way as an upload.
@@ -529,8 +529,8 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
             {result.status === "preview" && <>Read <span className="text-foreground">{result.rows} rows</span> for {monthSpan(result)}. The shared demo stops here — on your own account each month becomes a batch waiting for review.</>}
             {result.status === "created" && (allLoaded(result)
               ? <>Every changed month passed all checks and went straight into the reports (auto-approval is on for this company).</>
-              : <>Changed months are on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Ingest</Link> — one batch per month; those waiting need a review.</>)}
-            {result.status === "scheduled" && <>The hourly sync read the link at the same moment — its result is on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Ingest</Link> and in this connector's last sync time.</>}
+              : <>Changed months are on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Upload data</Link> — one batch per month; those waiting need a review.</>)}
+            {result.status === "scheduled" && <>The hourly sync read the link at the same moment — its result is on <Link to="/ingest" className="text-accent underline-offset-4 hover:underline">Upload data</Link> and in this connector's last sync time.</>}
             {result.status === "duplicate" && <>This exact content was already imported for this company — nothing new.</>}
             {result.status === "unchanged" && <>No change since the last sync{result.message ? ` (${result.message})` : ""} — nothing imported twice.</>}
           </p>

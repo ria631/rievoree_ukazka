@@ -11,6 +11,8 @@ export const RANK: Record<string, number> = { viewer: 0, manager: 1, admin: 2, s
 export interface NavItem {
   to: string
   label: string
+  /** A shorter label for the top tabs on narrower screens. */
+  short?: string
   icon: ComponentType<{ className?: string; strokeWidth?: number }>
   /** Lowest role that may open it; absent = everyone. */
   min?: Exclude<Role, "viewer" | "super_admin">
@@ -25,13 +27,13 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { to: "/dashboard", label: "Overview", icon: LayoutGrid },
     { to: "/pl", label: "P&L", icon: BarChart3 },
     { to: "/rent-roll", label: "Rent roll", icon: Home },
-    { to: "/receivables", label: "AR / AP", icon: ArrowLeftRight },
-    { to: "/budget-flow", label: "Budget flow", icon: TrendingUp },
+    { to: "/receivables", label: "Receivables & payables", short: "AR / AP", icon: ArrowLeftRight },
+    { to: "/budget-flow", label: "Cash budget", icon: TrendingUp },
     { to: "/forecast", label: "Forecast", icon: LineChart },
   ] },
   { group: "Ledger", items: [
     { to: "/journal", label: "Journal", icon: BookText },
-    { to: "/ingest", label: "Ingest", icon: Download, hands: true },
+    { to: "/ingest", label: "Upload data", icon: Download, hands: true },
     { to: "/connectors", label: "Connectors", icon: Link2, min: "manager", hands: true },
   ] },
   { group: "Settings", items: [

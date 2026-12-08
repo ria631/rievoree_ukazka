@@ -38,7 +38,7 @@ export function Account() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Account" title="Settings">
+      <PageIntro title="Account">
         Your profile, password and two-factor sign-in — and a role switch to watch how the app behaves:
         viewers only read reports, managers run the ingest and approval pipeline.
       </PageIntro>
@@ -87,7 +87,7 @@ export function Account() {
 
         {error && <p role="alert" className="mt-4 font-mono text-xs text-destructive">{error}</p>}
         {saved && !error && (
-          <p className="mt-4 font-mono text-xs text-accent">Role updated — try the Ingest page and the reports.</p>
+          <p className="mt-4 font-mono text-xs text-accent">Role updated — try the Upload data page and the reports.</p>
         )}
       </section>
 
@@ -105,7 +105,7 @@ export function Account() {
 function DemoAccountNotice({ role }: { role: string | null }) {
   return (
     <div className="relative">
-      <PageIntro eyebrow="Account" title="Settings">
+      <PageIntro title="Account">
         You're signed in to a <span className="text-foreground">shared demo account</span>
         {role ? <> ({role})</> : null}. It's read-only so everyone exploring sees the same clean state —
         role switching, password, two-factor and sandboxes are off here, and the database enforces that too.

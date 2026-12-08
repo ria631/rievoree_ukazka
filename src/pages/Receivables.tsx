@@ -44,7 +44,7 @@ export function Receivables() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Credit control" title="Receivables & payables"
+      <PageIntro title="Receivables & payables"
         guide={[
           ["see", <><b>Aging</b> — open invoices by how many days late they are, per property.</>],
           ["see", <><b>Ties to the books</b> — the open invoices add up to the balance in the ledger, to the cent.</>],
@@ -58,7 +58,7 @@ export function Receivables() {
 
       {isLoading ? <LoadingNote label="loading open items…" />
         : error ? <ErrorNote message={error.message} />
-        : !k || !asOf ? <EmptyNote title="No invoices yet" hint="Open invoices come with the books. Add a company with “Clone demo data” on the Users page to see them." />
+        : !k || !asOf ? <EmptyNote title="No invoices yet" hint="Invoices come from the invoice register, not from the monthly upload. Create a company with “Clone demo data” on the Account page to see them." />
         : (
         <div className="space-y-4">
           <div data-tour="rp-filters" className="flex flex-wrap items-center gap-3">

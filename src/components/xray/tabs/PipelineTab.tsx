@@ -148,7 +148,7 @@ function EmptyState({ authed }: { authed: boolean }) {
           Signed out — RLS hides pipeline_events from anon.
           <br />
           Open the <span className="text-accent">RLS</span> tab and run as
-          Manager or Admin to see your entities' events stream in live.
+          Manager or Admin to see your companies' events stream in live.
         </p>
       ) : role === "viewer" ? (
         <p>
@@ -159,7 +159,7 @@ function EmptyState({ authed }: { authed: boolean }) {
         </p>
       ) : (
         <p>
-          No pipeline events for your entities yet. Approve a batch or load data,
+          No pipeline events for your companies yet. Approve a batch or load data,
           then watch events stream in live.
           {isDemo && <><br />The demo queues a real report refresh every hour — the next one lands here.</>}
         </p>

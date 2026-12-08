@@ -70,23 +70,23 @@ export function buildRentRoll(data: RentRollData, openAr: Invoice[], asOf: strin
 }
 
 export interface RollKpis {
-  gla: number; units: number; letArea: number; occupancyPct: number; vacantArea: number
+  gla: number; units: number; letUnits: number; letArea: number; occupancyPct: number; vacantArea: number
   passingPa: number; ervPa: number; vacantErvPa: number; walt: number; reversionPct: number
   arrears: number; expiring12Pa: number
 }
 
 export function rollKpis(rows: RollRow[]): RollKpis {
-  let gla = 0, letArea = 0, passing = 0, ervLet = 0, ervVacant = 0, waltNum = 0, arrears = 0, expiring = 0
+  let gla = 0, letUnits = 0, letArea = 0, passing = 0, ervLet = 0, ervVacant = 0, waltNum = 0, arrears = 0, expiring = 0
   for (const r of rows) {
     gla += r.area
     if (r.lease) {
-      letArea += r.area; passing += r.rentMonth; ervLet += r.ervMonth
+      letUnits++; letArea += r.area; passing += r.rentMonth; ervLet += r.ervMonth
       waltNum += r.rentMonth * r.yearsLeft; arrears += r.arrears
       if (r.expiring12) expiring += r.rentMonth
     } else ervVacant += r.ervMonth
   }
   return {
-    gla, units: rows.length, letArea, occupancyPct: gla ? (letArea / gla) * 100 : 0, vacantArea: gla - letArea,
+    gla, units: rows.length, letUnits, letArea, occupancyPct: gla ? (letArea / gla) * 100 : 0, vacantArea: gla - letArea,
     passingPa: passing * 12, ervPa: (ervLet + ervVacant) * 12, vacantErvPa: ervVacant * 12,
     walt: passing ? waltNum / passing : 0, reversionPct: passing ? (ervLet / passing - 1) * 100 : 0,
     arrears, expiring12Pa: expiring * 12,

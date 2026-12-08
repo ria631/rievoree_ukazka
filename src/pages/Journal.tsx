@@ -66,7 +66,7 @@ export function Journal() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="General ledger" title="Journal"
+      <PageIntro title="Journal"
         guide={[
           ["see", <><b>Documents per month</b> — rent invoices, supplier bills, bank items and vouchers posted each month.</>],
           ["see", <><b>Trial balance</b> — every account; total debits equal total credits, so the books balance.</>],
@@ -80,7 +80,7 @@ export function Journal() {
 
       {/* The page never waits for the summary: filters and the paged documents
           render at once; the counts and the chart fill in when they arrive. */}
-      {summary && !summary.length && !(rows?.length) ? <EmptyNote title="The journal is empty" hint="Approve and load a batch on the Ingest page." />
+      {summary && !summary.length && !(rows?.length) ? <EmptyNote title="The journal is empty" hint="Upload a month on the Upload data page and approve it." />
         : (
         <div className="space-y-4">
           <div data-tour="jr-filters" className="flex flex-wrap items-center gap-3">

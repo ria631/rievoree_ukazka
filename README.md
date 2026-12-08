@@ -29,7 +29,7 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
    screen, and why ([`detect_anomalies`](supabase/tests/detect_anomalies_test.sql)).
 6. Skim [`supabase/migrations/`](supabase/migrations) and
    [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
-   plus 243 vitest tests (reporting maths, file reading, the X-ray code map) and
+   plus 248 vitest tests (reporting maths, file reading, the X-ray code map) and
    18 Deno tests for the worker and the shared file reader.
 
 ## Architecture
@@ -169,7 +169,7 @@ read-only — register a real account to try uploads and role switching.
 supabase test db          # pgTAP (214): transform, z-score, load, tenant isolation, demo lockdown
 cd worker && deno test    # the worker: CSV/XLSX parser + CSV-injection sanitizer
 deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
-npm test                  # 243 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
+npm test                  # 248 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
 npm run lint              # ESLint
 npm run build             # tsc -b (typecheck) + vite build
 bash scripts/check-migrations.sh   # migration-safety scanner (no fake-RLS)

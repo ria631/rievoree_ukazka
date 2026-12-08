@@ -46,7 +46,7 @@ export function BudgetFlow() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Cash budget" title="Budget flow"
+      <PageIntro title="Cash budget"
         guide={[
           ["see", <><b>Cash balance</b> — solid line: what really happened; dashed: the plan; dotted: the outlook to year end.</>],
           ["see", <><b>Where the cash went</b> — from cash on 1 January, through money in (green) and out (red), to cash today.</>],
@@ -61,7 +61,7 @@ export function BudgetFlow() {
 
       {isLoading ? <LoadingNote label="loading cash budget…" />
         : error ? <ErrorNote message={error.message} />
-        : !model || !plan?.length ? <EmptyNote title="No cash budget yet" hint="The cash plan and bank lines come with the books. Add a company with “Clone demo data” on the Users page to see them." />
+        : !model || !plan?.length ? <EmptyNote title="No cash budget yet" hint="The cash budget is built from a cash plan and bank lines, not from the monthly upload. Create a company with “Clone demo data” on the Account page to see one." />
         : (
         <div className="space-y-4">
           <div data-tour="cf-filters" className="flex flex-wrap items-center gap-3">

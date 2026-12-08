@@ -175,7 +175,7 @@ export function Ingest() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Ingest" title="Upload data"
+      <PageIntro title="Upload data"
         guide={[
           ["see", <><b>Your uploads</b> (below) show <b>Done</b>, <b>Needs review</b> or <b>Failed</b> — click one to see what was checked.</>],
           ["try", <>No file at hand? Use <b>Download a sample file</b> in step 2.</>],

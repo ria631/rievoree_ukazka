@@ -49,10 +49,10 @@ export function Pl() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Income statement" title="P&L"
+      <PageIntro title="P&L"
         guide={[
           ["see", <><b>From revenue to profit</b> — each bar is one step down from revenue to profit before tax.</>],
-          ["see", <><b>Biggest variances</b> — where the month came in furthest from the budget, above or below.</>],
+          ["see", <><b>Biggest variances</b> — where the selected period came in furthest from the budget, better or worse.</>],
           ["try", <>Pick <b>one company</b> at the top; the table below has every line against its budget.</>],
         ]}
         actions={<><EntitySelect inHeader value={entityId} onChange={setEntityId} names={names} />
@@ -63,7 +63,7 @@ export function Pl() {
 
       {isLoading ? <LoadingNote label="loading statement…" />
         : error ? <ErrorNote message={error.message} />
-        : !last ? <EmptyNote title="No report data for your entities" hint="Approve and load a batch on the Ingest page." />
+        : !last ? <EmptyNote title="No report data for your companies yet" hint="Upload a month on the Upload data page and approve it." />
         : (
         <div className="space-y-4">
           <div data-tour="pl-filters" className="flex flex-wrap items-center gap-3">
@@ -92,8 +92,8 @@ export function Pl() {
                 <span className="text-center">12-mo trend</span>
                 <span className="text-right">Actual</span>
                 <span className="text-right">Budget</span>
-                <span className="text-right">Variance</span>
-                <span className="text-right">Var %</span>
+                <span className="text-right">Better/(worse)</span>
+                <span className="text-right">%</span>
               </div>
 
               {model.map((r) => {
@@ -110,19 +110,19 @@ export function Pl() {
                 }
                 if (r.kind === "line") {
                   if (collapsed.has(r.sectionId)) return null
-                  const v = r.actual - r.budget
+                  const v = better(r)
                   return (
                     <div key={r.code} className={cn(ROW, "py-2 text-sm hover:bg-secondary/50")}>
                       <span className="truncate pl-5 text-foreground/90"><span className="mr-2 font-mono text-xs text-muted-foreground">{r.code}</span>{r.label}</span>
                       <span className="h-7"><MiniSpark data={r.monthly} color={r.favorableUp ? COLORS.income : COLORS.cost} /></span>
                       <span className="text-right font-mono tabular-nums">{money(r.actual)}</span>
                       <Budget hasBudget={hasBudget} value={r.budget} />
-                      <Var hasBudget={hasBudget} v={v} favorableUp={r.favorableUp} />
+                      <Var hasBudget={hasBudget} v={v} />
                       <VarPct hasBudget={hasBudget} v={v} budget={r.budget} />
                     </div>
                   )
                 }
-                const v = r.actual - r.budget
+                const v = better(r)
                 return (
                   <div key={r.id} data-tour={r.id === "noi" ? "pl-noi" : undefined}
                     className={cn(ROW, "border-t border-border py-2.5 font-medium", r.strong ? "bg-secondary/40 text-base" : "text-sm")}>
@@ -130,7 +130,7 @@ export function Pl() {
                     <span />
                     <span className="text-right font-mono font-semibold tabular-nums">{money(r.actual)}</span>
                     <Budget hasBudget={hasBudget} value={r.budget} bold />
-                    <Var hasBudget={hasBudget} v={v} favorableUp={r.favorableUp} bold />
+                    <Var hasBudget={hasBudget} v={v} bold />
                     <VarPct hasBudget={hasBudget} v={v} budget={r.budget} bold />
                   </div>
                 )
@@ -146,13 +146,15 @@ export function Pl() {
 function Budget({ hasBudget, value, bold }: { hasBudget: boolean; value: number; bold?: boolean }) {
   return <span className={cn("text-right font-mono tabular-nums text-muted-foreground", bold && "font-semibold")}>{hasBudget ? money(value) : "—"}</span>
 }
-function Var({ hasBudget, v, favorableUp, bold }: { hasBudget: boolean; v: number; favorableUp: boolean; bold?: boolean }) {
+/** Better (+) or worse (−) than budget, the same sign as the variance chart: more revenue is better, less cost is better. */
+const better = (r: { actual: number; budget: number; favorableUp: boolean }) => (r.favorableUp ? r.actual - r.budget : r.budget - r.actual)
+
+function Var({ hasBudget, v, bold }: { hasBudget: boolean; v: number; bold?: boolean }) {
   if (!hasBudget) return <span className="text-right font-mono tabular-nums text-muted-foreground">—</span>
-  const good = favorableUp ? v >= 0 : v <= 0
-  return <span className={cn("text-right font-mono tabular-nums", bold && "font-semibold", Math.round(v) === 0 ? "text-muted-foreground" : good ? "text-accent" : "text-destructive")}>{money(v)}</span>
+  return <span className={cn("text-right font-mono tabular-nums", bold && "font-semibold", Math.round(v) === 0 ? "text-muted-foreground" : v > 0 ? "text-accent" : "text-destructive")}>{money(v)}</span>
 }
 function VarPct({ hasBudget, v, budget, bold }: { hasBudget: boolean; v: number; budget: number; bold?: boolean }) {
   if (!hasBudget || budget === 0) return <span className="text-right font-mono tabular-nums text-muted-foreground">—</span>
-  const p = Math.round((v / Math.abs(budget)) * 100) || 0 // no "-0%"
-  return <span className={cn("text-right font-mono tabular-nums text-muted-foreground", bold && "font-semibold")}>{p}%</span>
+  const p = Math.round((v / Math.abs(budget)) * 100)
+  return <span className={cn("text-right font-mono tabular-nums text-muted-foreground", bold && "font-semibold")}>{p < 0 ? `(${-p}%)` : `${p}%`}</span>
 }

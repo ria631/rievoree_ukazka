@@ -36,7 +36,8 @@ export interface Col {
 export type RowKind = "section" | "line" | "subtotal" | "total"
 
 export type Cell = string | number | null | undefined
-export type Row = Record<string, Cell> & { _kind?: RowKind }
+/** `_format` overrides the column formats for the row's numeric cells (a summary of mixed units, a row of shares). */
+export type Row = Record<string, Cell> & { _kind?: RowKind; _format?: ColFormat }
 
 /** A key figure shown as a card above the table. */
 export interface Kpi {
@@ -154,7 +155,7 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
 
     // Column widths from the content (header and values), within sensible bounds.
     const widths = sh.columns.map((c, i) => {
-      const longest = Math.max(c.header.length * 0.95, ...sh.rows.map((r) => shown(r[c.key], c.format).length))
+      const longest = Math.max(c.header.length * 0.95, ...sh.rows.map((r) => shown(r[c.key], r._format ?? c.format).length))
       return c.width ?? Math.min(Math.max(longest + 3, 8), i === 0 ? 48 : 34)
     })
     // Key-figure cards sit on the table's columns, so each card spans as many
@@ -249,7 +250,8 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
           cell.numFmt = FMT.date!
         } else {
           cell.value = v === undefined ? null : (v as string | number | null)
-          const fmt = c.format ? FMT[c.format] : undefined
+          const f = r._format ?? c.format
+          const fmt = f ? FMT[f] : undefined
           if (fmt && typeof v === "number") cell.numFmt = fmt
         }
         cell.font = { name: "Calibri", size: kind === "total" ? 11 : 10, bold: kind !== "line", color: { argb: kind === "section" ? C.accent : "FF1B2420" } }

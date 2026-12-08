@@ -133,7 +133,7 @@ function UserAdmin() {
 
 function PageHead() {
   return (
-    <PageIntro eyebrow="Users" title="User management"
+    <PageIntro title="Users"
       guide={[
         ["see", <><b>Who has access</b> — everyone in the workspace, their role and the companies they can see.</>],
         ["see", <><b>Invite</b> — add a colleague by e-mail and choose exactly which companies they get.</>],

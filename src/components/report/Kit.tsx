@@ -10,14 +10,11 @@ import { useTourControl } from "@/lib/tourBus"
 import { useRouterState } from "@tanstack/react-router"
 import { useAuth } from "@/lib/auth/useAuth"
 import { navGroupOf } from "@/app/nav"
+import { money } from "@/lib/format"
 
 /** Shared building blocks of the reporting pages — one look, one vocabulary. */
 
-export const eur = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 })
-/** Accounting format — negatives in parentheses, never "-€0". */
-export const money = (n: number) => (Math.round(n) === 0 ? eur.format(0) : n < 0 ? `(${eur.format(Math.abs(n))})` : eur.format(n))
-export const num = new Intl.NumberFormat("en-IE", { maximumFractionDigits: 0 })
-export const pct = (n: number, d = 1) => `${(Math.round(n * 10 ** d) / 10 ** d || 0).toFixed(d)}%`
+export { eur, money, num, pct, signedPct } from "@/lib/format"
 
 /**
  * The page header: plain white type on the dark app — crumbs (nav group / page),
@@ -27,8 +24,8 @@ export const pct = (n: number, d = 1) => `${(Math.round(n * 10 ** d) / 10 ** d |
 /** How to read a page at a glance: what each part shows ("see") and what to try ("try"). */
 export type PageGuide = ["see" | "try", ReactNode][]
 
-export function PageIntro({ eyebrow, title, children, actions, status, guide }: {
-  eyebrow: string; title: string; children?: ReactNode; actions?: ReactNode; status?: ReactNode; guide?: PageGuide
+export function PageIntro({ title, children, actions, status, guide }: {
+  title: string; children?: ReactNode; actions?: ReactNode; status?: ReactNode; guide?: PageGuide
 }) {
   const path = useRouterState({ select: (s) => s.location.pathname })
   const { role, session } = useAuth()
@@ -36,7 +33,7 @@ export function PageIntro({ eyebrow, title, children, actions, status, guide }: 
     <header className="mb-7 border-b border-border pb-7 pt-5 min-[900px]:pt-7">
       <div className="flex min-h-[34px] items-center gap-3.5 text-sm text-muted-foreground">
         <nav aria-label="Breadcrumb" className="hidden items-center gap-2 sm:flex">
-          <span>{navGroupOf(path)}</span><span aria-hidden>/</span><span className="font-semibold text-foreground">{eyebrow}</span>
+          <span>{navGroupOf(path)}</span><span aria-hidden>/</span><span className="font-semibold text-foreground">{title}</span>
         </nav>
         <span className="flex-1" />
         {status && (
@@ -126,7 +123,7 @@ export function Segmented<T extends string>({ options, value, onChange, tour }: 
     <div data-tour={tour} role="group" className="inline-flex max-w-full flex-wrap gap-[3px] rounded-lg border border-border bg-card p-[3px]">
       {options.map((o) => (
         <button key={o.value} data-tour={tour ? `${tour}-${o.value}` : undefined} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("min-h-9 rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors max-sm:min-h-10 max-[359px]:px-2.5",
+          className={cn("min-h-9 rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors max-sm:min-h-10 max-[360px]:px-2.5",
             value === o.value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>

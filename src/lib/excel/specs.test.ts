@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { journalSpec, plSpec } from "./specs"
+import { arApSpec, journalSpec, plSpec, rentRollSpec } from "./specs"
+import type { RollKpis } from "@/lib/data/rentroll"
 import type { PlRow } from "@/lib/data/pl"
 
 describe("Excel report specs", () => {
@@ -38,6 +39,26 @@ describe("Excel report specs", () => {
     expect(sheet.rows.map((r) => r._kind ?? "line")).toEqual(["section", "line", "subtotal", "section", "line", "subtotal", "total"])
     expect(sheet.rows[0].code).toBe("Assets")
     expect(sheet.kpis?.[3]).toMatchObject({ value: 0, tone: "good" })
+  })
+
+  it("rent roll summary keeps numbers numeric, each with its own format", () => {
+    const k: RollKpis = { gla: 500, units: 4, letUnits: 2, letArea: 300, occupancyPct: 60, vacantArea: 200, passingPa: 36000, ervPa: 63600,
+      vacantErvPa: 24000, walt: 2.83, reversionPct: -0.3, arrears: 2000, expiring12Pa: 12000 }
+    const summary = rentRollSpec({ scope: "x", asOf: "2026-09-30", rows: [], k, expiry: [] }).sheets[0]
+    const row = (label: string) => summary.rows.find((r) => r.k === label)!
+    expect(row("Occupancy (by area)")).toMatchObject({ v: 0.6, _format: "pct" })
+    expect(row("Reversion (market vs passing)")).toMatchObject({ v: -0.003, _format: "pct" })
+    expect(row("Let units")).toMatchObject({ v: 2, _format: "int" })
+    expect(row("Passing rent per year")).toMatchObject({ v: 36000, _format: "int" })
+    expect(summary.rows.filter((r) => r._kind !== "section").every((r) => typeof r.v === "number")).toBe(true)
+  })
+
+  it("aging shares are numbers formatted as percentages", () => {
+    const aging = [{ name: "A", total: 300, buckets: [100, 50, 50, 50, 50] }, { name: "B", total: 100, buckets: [100, 0, 0, 0, 0] }]
+    const sheet = arApSpec({ scope: "x", asOf: "2026-09-30", ar: true, open: [], aging, parties: [], names: new Map() }).sheets
+      .find((s) => s.name === "Aging")!
+    const share = sheet.rows.at(-1)!
+    expect(share).toMatchObject({ _format: "pct", total: 1, b0: 0.5, b1: 0.125 })
   })
 
   it("file names name the report, the companies and the period", () => {

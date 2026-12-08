@@ -7,7 +7,7 @@ import { useOpenItems } from "@/lib/data/useInvoices"
 import { buildRentRoll, rollKpis, expiryProfile, tenantConcentration, type RollRow } from "@/lib/data/rentroll"
 import { dLong, lastClosed, monthEnd } from "@/lib/data/period"
 import { ChartCard, ExpiryBars, RankBars, COLORS } from "@/components/charts/FinancialCharts"
-import { PageIntro, KpiTile, EntitySelect, Segmented, Chip, TableCard, useEntityScope, eur, num, pct } from "@/components/report/Kit"
+import { PageIntro, KpiTile, EntitySelect, Segmented, Chip, TableCard, useEntityScope, eur, num, pct, signedPct } from "@/components/report/Kit"
 import { ExportButton } from "@/components/report/ExportButton"
 import { scopeName } from "@/lib/excel/report"
 import { rentRollSpec } from "@/lib/excel/specs"
@@ -52,7 +52,7 @@ export function RentRoll() {
 
   return (
     <div className="relative">
-      <PageIntro eyebrow="Leases & income" title="Rent roll"
+      <PageIntro title="Rent roll"
         guide={[
           ["see", <><b>Lease expiry</b> — how much yearly rent ends in each period. Tall bars soon mean re-letting risk.</>],
           ["see", <><b>Tenant concentration</b> — how much of the rent depends on the biggest tenants.</>],
@@ -66,7 +66,7 @@ export function RentRoll() {
 
       {isLoading ? <LoadingNote label="loading rent roll…" />
         : error ? <ErrorNote message={error.message} />
-        : !roll?.units.length ? <EmptyNote title="No units yet" hint="The rent roll comes with property books. Add a company with “Clone demo data” on the Users page to see one." />
+        : !roll?.units.length ? <EmptyNote title="No leases yet" hint="The rent roll is built from a register of units and leases, not from the monthly upload. Create a company with “Clone demo data” on the Account page to see it." />
         : (
         <div className="space-y-4">
           <div data-tour="roll-filters" className="flex flex-wrap items-center gap-3">
@@ -77,9 +77,9 @@ export function RentRoll() {
           <div data-tour="roll-kpis" className="grid grid-cols-2 gap-4 @min-[700px]:grid-cols-5">
             <KpiTile i={0} label="Occupancy" value={k.occupancyPct} format={(n) => pct(n)} tone={k.occupancyPct >= 90 ? "good" : undefined}
               hint={`${num.format(k.letArea)} of ${num.format(k.gla)} m² let`} />
-            <KpiTile i={1} label="Passing rent p.a." value={k.passingPa} format={eur.format} hint={`${k.units} units · contracted today`} />
+            <KpiTile i={1} label="Passing rent p.a." value={k.passingPa} format={eur.format} hint={`${k.letUnits} of ${k.units} units let`} />
             <KpiTile i={2} label="WALT" value={k.walt} format={(n) => `${n.toFixed(1)} yrs`} hint="lease term left, weighted by rent" />
-            <KpiTile i={3} label="Reversion" value={k.reversionPct} format={(n) => `${n >= 0 ? "+" : ""}${pct(n)}`}
+            <KpiTile i={3} label="Reversion" value={k.reversionPct} format={(n) => signedPct(n)}
               hint="market rent (ERV) vs passing" tone={k.reversionPct >= 0 ? "good" : "bad"} />
             <KpiTile i={4} label="Rent arrears" value={k.arrears} format={eur.format} tone={k.arrears > 0 ? "bad" : "good"}
               hint="overdue rent still unpaid" />
@@ -152,7 +152,7 @@ function UnitRow({ r }: { r: RollRow }) {
       <span className="text-right font-mono tabular-nums text-muted-foreground">{r.lease ? r.rentM2.toFixed(2) : "—"}</span>
       <span className="text-right font-mono tabular-nums text-muted-foreground">{r.ervM2.toFixed(2)}</span>
       <span className={cn("text-right font-mono tabular-nums", r.reversionPct == null ? "text-muted-foreground" : r.reversionPct >= 0 ? "text-accent" : "text-destructive")}>
-        {r.reversionPct == null ? "—" : `${r.reversionPct >= 0 ? "+" : ""}${r.reversionPct.toFixed(0)}%`}
+        {r.reversionPct == null ? "—" : signedPct(r.reversionPct, 0)}
       </span>
       <span className="text-right font-mono tabular-nums">
         {r.arrears > 0 ? <span className="text-destructive">{eur.format(r.arrears)}<span className="block text-[12px] text-destructive/70">{r.arrearsDays} days</span></span> : <span className="text-muted-foreground/60">—</span>}

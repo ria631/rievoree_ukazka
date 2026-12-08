@@ -75,7 +75,7 @@ describe("rollKpis", () => {
 
   it("measures occupancy by area, not by unit count", () => {
     // let 200 + 100 of 500 m² = 60 % (by count it would be 2 of 4 = 50 %)
-    expect(k).toMatchObject({ gla: 500, units: 4, letArea: 300, vacantArea: 200 })
+    expect(k).toMatchObject({ gla: 500, units: 4, letUnits: 2, letArea: 300, vacantArea: 200 })
     expect(k.occupancyPct).toBeCloseTo(60, 10)
   })
 

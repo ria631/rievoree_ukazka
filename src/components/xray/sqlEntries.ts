@@ -71,7 +71,7 @@ export const SQL_ENTRIES: SqlEntry[] = [
   },
   {
     target: "invoices", pages: ["/receivables", "/rent-roll"],
-    title: "invoices — the open items behind AR / AP",
+    title: "invoices — the open items behind receivables & payables",
     note: "The aging buckets and the sub-ledger tie-out read these rows, scoped like everything else.",
     cuts: [{ file: M("20260626000003_invoices"), from: "create policy invoices_select", to: ";" }],
   },
