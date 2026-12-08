@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
+import { useCoarsePointer } from "@/lib/useMedia"
 import { Link } from "@tanstack/react-router"
 import { useExploreDemo } from "@/app/AppShell"
 import { AUTHOR, EVIDENCE, TOP_TESTS, contactLinks, repoUrl } from "@/lib/author"
@@ -26,6 +27,7 @@ import "./landing/landing.css"
  * the rest HTML, SVG and CSS on transform and opacity — all paused off screen.
  */
 export function Landing() {
+  const touch = useCoarsePointer()
   const { busy, explore } = useExploreDemo()
   const bar = useRef<HTMLElement>(null)
   const hero = useRef<HTMLElement>(null)
@@ -82,6 +84,7 @@ export function Landing() {
             <a href="#contact">Contact</a>
           </nav>
           <span className="spacer" />
+          <a href="#contact" className="bar-contact">Contact</a>
           {demoBtn("btn-ink btn-sm", "Open the demo")}
         </div>
       </header>
@@ -102,8 +105,8 @@ export function Landing() {
                 without losing a row.
               </p>
               <p className="lede2">
-                The demo on this page is real: <b>X-Ray</b>, a reporting engine on sample data. Open it and press{" "}
-                <kbd>X</kbd> on any screen to see how it works.
+                The demo on this page is real: <b>X-Ray</b>, a reporting engine on sample data. Open it and{" "}
+                {touch ? <>tap the <b>X-ray</b> button</> : <>press <kbd>X</kbd></>} on any screen to see how it works.
               </p>
               <div className="ctas">
                 {demoBtn("btn-ink")}
@@ -139,7 +142,7 @@ export function Landing() {
                 </p>
                 <ul className="try">
                   <li><b>Switch roles.</b> Viewer, Manager or Admin: the same page shows one, two or four companies. The database decides.</li>
-                  <li><b>Press <kbd>X</kbd> on any page.</b> The API calls, SQL and security rule behind it.</li>
+                  <li><b>{touch ? <>Tap the X-ray button on any page.</> : <>Press <kbd>X</kbd> on any page.</>}</b> The API calls, SQL and security rule behind it.</li>
                   <li><b>Take the tour.</b> Two minutes through reports, data pipeline and security.</li>
                 </ul>
                 <div className="ctas">

@@ -42,7 +42,7 @@ function SelectTrigger({
         "data-[placeholder]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
         "focus-visible:ring-2 focus-visible:ring-accent/50 hover:border-accent/60",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "data-[size=sm]:px-3 data-[size=sm]:py-1.5 data-[size=sm]:text-xs data-[size=sm]:uppercase data-[size=sm]:tracking-wider",
+        "data-[size=sm]:px-3 data-[size=sm]:py-1.5 data-[size=sm]:text-xs data-[size=sm]:uppercase data-[size=sm]:tracking-wider max-sm:min-h-10",
         "data-[size=default]:px-3 data-[size=default]:py-2 data-[size=default]:text-sm",
         className,
       )}

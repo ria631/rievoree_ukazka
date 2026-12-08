@@ -132,12 +132,12 @@ export function profitBridge(model: PlRow[]): WfStep[] {
   const dep = model.filter((r) => r.kind === "line" && r.sectionId === "dep").reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
   const int = model.filter((r) => r.kind === "line" && r.sectionId === "fin").reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
   return [
-    { name: "Revenue", value: rev },
-    { name: "Operating costs", value: -opex },
+    { name: "Revenue", short: "Rev", value: rev },
+    { name: "Operating costs", short: "OpEx", value: -opex },
     { name: "NOI", value: noi, isTotal: true },
-    { name: "Depreciation", value: -dep },
-    { name: "Interest", value: -int },
-    { name: "Profit before tax", value: pbt, isTotal: true },
+    { name: "Depreciation", short: "Depr.", value: -dep },
+    { name: "Interest", short: "Int.", value: -int },
+    { name: "Profit before tax", short: "PBT", value: pbt, isTotal: true },
   ]
 }
 

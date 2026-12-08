@@ -305,7 +305,7 @@
 }
 
 /* the bar under the desk: which act (dots) and the X-ray toggle */
-.lp .dk-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:10px 12px 10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--deep-2)}
+.lp .dk-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:14px;padding:10px 12px 10px 16px;border:1px solid var(--line);border-radius:14px;background:var(--deep-2)}
 .lp .dk-dots{display:flex;gap:6px;margin:0;padding:0;list-style:none;flex:none}
 .lp .dk-dots li{width:22px;height:4px;border-radius:2px;background:var(--line-hi);transition:background-color .35s}
 .lp .flow[data-act="1"] .dk-dots .d1,.lp .flow[data-act="2"] .dk-dots :is(.d1,.d2),

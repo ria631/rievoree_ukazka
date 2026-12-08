@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { Code2, X, FileCode2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { prewarmHighlighter } from "@/lib/code-xray"
+import { useCoarsePointer } from "@/lib/useMedia"
 import { useXrayPanel } from "./XrayPanelContext"
 import { CODE_MAP } from "./codeMap"
 
@@ -65,6 +66,7 @@ function unmarkAll() {
  */
 export function InspectLayer() {
   const { inspecting, setInspecting, openCode } = useXrayPanel()
+  const touch = useCoarsePointer()
 
   useEffect(() => {
     if (!inspecting) return
@@ -117,18 +119,18 @@ export function InspectLayer() {
   if (!inspecting) return null
   return createPortal(
     <div data-inspect-ui className="pointer-events-none fixed inset-x-0 bottom-[76px] z-[66] flex justify-center px-4">
-      <div className="pointer-events-auto flex max-w-[min(92vw,780px)] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#0b0f0a] px-5 py-3 font-mono text-xs text-white/80 shadow-soft ring-1 ring-accent/60">
+      <div className="pointer-events-auto flex max-w-[min(92vw,780px)] flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-[#0b0f0a] px-5 py-3 font-mono text-xs text-white/80 shadow-soft ring-1 ring-accent/60 max-sm:gap-x-3 max-sm:px-4 max-sm:py-2.5">
         <span className="inline-flex items-center gap-2 font-bold uppercase tracking-widest text-accent">
           <Code2 className="size-4" /> X-ray code
         </span>
-        <span>Click any <span className="text-accent">outlined</span> chart, table or control to open its real code.</span>
+        <span>{touch ? "Tap" : "Click"} any <span className="text-accent">outlined</span> {touch ? "element" : "chart, table or control"} to open its real code.</span>
         <button onClick={() => openCode({ kind: "page" })}
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] uppercase tracking-wider text-white/75 ring-1 ring-white/20 transition hover:text-white hover:ring-accent">
           <FileCode2 className="size-3.5" /> whole page file
         </button>
         <button onClick={() => setInspecting(false)}
           className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] uppercase tracking-wider text-white/60 transition hover:text-white">
-          Esc <X className="size-3.5" />
+          {touch ? "Close" : "Esc"} <X className="size-3.5" />
         </button>
       </div>
     </div>,

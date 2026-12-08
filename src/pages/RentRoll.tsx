@@ -15,7 +15,7 @@ import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
 
 type Status = "all" | "let" | "vacant" | "expiring"
-const COLS = "grid grid-cols-[58px_minmax(150px,1.6fr)_62px_124px_52px_82px_54px_54px_64px_86px] items-center gap-x-2.5 px-5"
+const COLS = "grid grid-cols-[96px_minmax(150px,1.6fr)_62px_150px_52px_82px_54px_54px_64px_86px] items-center gap-x-2.5 px-5"
 
 /**
  * Rent roll — every unit, who rents it, on what terms and until when. The
@@ -86,7 +86,7 @@ export function RentRoll() {
           </div>
 
           <div className="grid gap-5 @min-[700px]:grid-cols-2">
-            <ChartCard tour="roll-expiry" title="Lease expiry profile" hint="rent p.a. by time to expiry">
+            <ChartCard tour="roll-expiry" title="Lease expiry profile" hint="rent p.a. by years to expiry">
               <ExpiryBars data={expiry} />
             </ChartCard>
             <ChartCard tour="roll-tenants" title="Tenant concentration" hint={`top ${tenants.length} = ${pct(topShare, 0)} of rent`}>
@@ -97,7 +97,7 @@ export function RentRoll() {
           <TableCard tour="roll-table" title="Units"
             hint={<span data-live={`${shown.length} of ${all.length} units shown`}>{shown.length} of {all.length} units</span>}>
             <div className="overflow-x-auto">
-              <div className="min-w-[900px]">
+              <div className="min-w-[980px]">
                 <div className={cn(COLS, "border-b border-border py-2.5 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground")}>
                   <span>Unit</span><span>Tenant</span><span className="text-right">Area m²</span><span>Lease</span>
                   <span className="text-right">Yrs left</span><span className="text-right">Rent / mo</span>
@@ -116,7 +116,7 @@ export function RentRoll() {
                   })
                   return (
                     <Fragment key={prop}>
-                      <button onClick={toggle} className={cn(COLS, "w-full border-b border-border/60 bg-secondary/30 py-2 text-left font-mono text-[12.5px] transition-colors hover:bg-secondary/60")}>
+                      <button onClick={toggle} className={cn(COLS, "min-h-10 w-full border-b border-border/60 bg-secondary/30 py-2 text-left font-mono text-[12.5px] transition-colors hover:bg-secondary/60")}>
                         <span className="col-span-2 flex items-center gap-1.5 font-semibold uppercase tracking-wider text-foreground/85">
                           <ChevronDown className={cn("size-3.5 shrink-0 transition-transform", isClosed && "-rotate-90")} />{prop}
                         </span>
@@ -141,10 +141,10 @@ export function RentRoll() {
 function UnitRow({ r }: { r: RollRow }) {
   return (
     <div className={cn(COLS, "border-b border-border/40 py-2 text-[14px] last:border-b-0 hover:bg-secondary/40")}>
-      <span className="font-mono text-xs text-muted-foreground">{r.code}<span className="block text-[11.5px] text-muted-foreground/60">{r.use}</span></span>
+      <span className="min-w-0 font-mono text-xs text-muted-foreground" title={`${r.code} · ${r.use}`}>{r.code}<span className="block truncate text-[12px] text-muted-foreground/60">{r.use}</span></span>
       <span className="truncate">{r.tenant ?? <Chip tone="muted">Vacant</Chip>}</span>
       <span className="text-right font-mono tabular-nums text-muted-foreground">{num.format(r.area)}</span>
-      <span className="font-mono text-[12.5px] text-muted-foreground">
+      <span className="whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">
         {r.lease ? <>{r.start!.slice(0, 7)} → <span className={cn(r.expiring12 && "text-[#e3c35a]")}>{r.end!.slice(0, 7)}</span></> : "—"}
       </span>
       <span className="text-right font-mono tabular-nums">{r.lease ? r.yearsLeft.toFixed(1) : "—"}</span>
@@ -155,7 +155,7 @@ function UnitRow({ r }: { r: RollRow }) {
         {r.reversionPct == null ? "—" : `${r.reversionPct >= 0 ? "+" : ""}${r.reversionPct.toFixed(0)}%`}
       </span>
       <span className="text-right font-mono tabular-nums">
-        {r.arrears > 0 ? <span className="text-destructive">{eur.format(r.arrears)}<span className="block text-[11.5px] text-destructive/70">{r.arrearsDays} days</span></span> : <span className="text-muted-foreground/60">—</span>}
+        {r.arrears > 0 ? <span className="text-destructive">{eur.format(r.arrears)}<span className="block text-[12px] text-destructive/70">{r.arrearsDays} days</span></span> : <span className="text-muted-foreground/60">—</span>}
       </span>
     </div>
   )

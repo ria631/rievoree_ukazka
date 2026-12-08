@@ -11,6 +11,8 @@ const SAY: Record<Phase, string> = {
   release: "That's how every number in the demo is made. Press X there to see it.",
   rain: "That's how every number in the demo is made. Press X there to see it.",
 }
+const touch = () => typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches
+const sayFor = (p: Phase) => (touch() ? SAY[p].replace("Press X there", "Tap the X-ray button there") : SAY[p])
 
 /**
  * The hero's right side: money forms out of the code rain and turns into the
@@ -36,7 +38,7 @@ export function CodeHero({ host, avoid }: { host: RefObject<HTMLElement | null>;
         avoid: avoid.current ?? undefined,
         lens: lens.current ?? undefined,
         onPhase: (p) => {
-          if (say.current) say.current.textContent = SAY[p]
+          if (say.current) say.current.textContent = sayFor(p)
           zone.current?.setAttribute("data-phase", p)
         },
       })

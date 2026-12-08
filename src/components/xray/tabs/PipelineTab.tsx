@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/lib/auth/useAuth"
+import { usePhoneMenu } from "@/lib/useMedia"
 import {
   usePipelineEvents,
   type PipelineEvent,
@@ -138,6 +139,7 @@ function summarizeDetail(detail: Record<string, unknown>): string {
 }
 
 function EmptyState({ authed }: { authed: boolean }) {
+  const phoneMenu = usePhoneMenu()
   const { role, isDemo } = useAuth()
   return (
     <div className="flex flex-1 flex-col justify-center gap-2 px-4 text-center font-mono text-xs text-muted-foreground">
@@ -152,7 +154,7 @@ function EmptyState({ authed }: { authed: boolean }) {
         <p>
           Viewers don't see the machinery: the <span className="text-foreground">pipeline_events</span> policy
           is manager and up, so Postgres returns nothing here.
-          {isDemo && <><br />Switch to <span className="text-accent">Manager</span> at the top right to watch the
+          {isDemo && <><br />Switch to <span className="text-accent">Manager</span> {phoneMenu ? "in the menu (☰)" : "at the top right"} to watch the
           hourly refresh and the connector syncs.</>}
         </p>
       ) : (

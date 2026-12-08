@@ -17,6 +17,7 @@
 .lp .offer-sec .own div{display:flex;flex-direction:column;gap:4px;max-width:640px}
 .lp .offer-sec .own b{font-family:var(--f-disp);font-weight:800;font-size:clamp(20px,2vw,24px);line-height:1.1;text-transform:uppercase;color:var(--text)}
 .lp .offer-sec .own span{font-size:var(--fs-body);line-height:1.5;color:var(--dim)}
-.lp .offer-sec .own .mail{flex:none;padding:12px 18px;border-radius:10px;background:var(--lime);color:var(--ink);font-weight:700;text-decoration:none;font-size:var(--fs-body);word-break:break-all}
+.lp .offer-sec .own .mail{flex:0 1 auto;max-width:100%;padding:12px 18px;border-radius:10px;background:var(--lime);color:var(--ink);font-weight:700;text-decoration:none;font-size:var(--fs-body);word-break:break-all}
 .lp .offer-sec .own .mail:hover{filter:brightness(1.08)}
+@media (max-width:360px){.lp .offer-sec .own .mail{padding:11px 14px;font-size:var(--fs-small)}}
 @media (max-width:900px){.lp .offers{grid-template-columns:1fr}}

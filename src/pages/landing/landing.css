@@ -58,7 +58,8 @@
 .lp .bar nav a{text-decoration:none;opacity:.75}
 .lp .bar nav a:hover{opacity:1}
 .lp .spacer{flex:1}
-@media (max-width:1023px){.lp .bar nav{display:none}}
+.lp .bar .bar-contact{display:none;padding:10px 4px;font-size:var(--fs-body);font-weight:600;text-decoration:none;white-space:nowrap}
+@media (max-width:1023px){.lp .bar nav{display:none}.lp .bar .bar-contact{display:inline-block}}
 
 /* ---------- 1 · hero: one screen; the copy and the living code share it (code-hero.css) ---------- */
 /* paper grain for the closing sheet: one small noise tile, rasterised once */

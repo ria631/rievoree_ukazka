@@ -5,7 +5,7 @@ import { useOpenItems, useInvoiceMonthly } from "@/lib/data/useInvoices"
 import { agingBy, arApKpis, byCounterparty, bucketOf, ledgerBalance, settlementSeries, BUCKETS } from "@/lib/data/receivables"
 import { daysBetween, dLong, lastClosed, mLabel, monthEnd } from "@/lib/data/period"
 import { ChartCard, AgingStacked, SettlementBars, BUCKET_COLORS } from "@/components/charts/FinancialCharts"
-import { PageIntro, KpiTile, EntitySelect, Segmented, TieOut, TableCard, Chip, useEntityScope, eur, pct } from "@/components/report/Kit"
+import { PageIntro, KpiTile, EntitySelect, Segmented, TieOut, TableCard, FillScroll, Chip, useEntityScope, eur, pct } from "@/components/report/Kit"
 import { ExportButton } from "@/components/report/ExportButton"
 import { scopeName } from "@/lib/excel/report"
 import { arApSpec } from "@/lib/excel/specs"
@@ -97,7 +97,7 @@ export function Receivables() {
                   <div key={c.entityId + c.name} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm">{c.name}</div>
-                      <div className="truncate font-mono text-[11.5px] text-muted-foreground">{short(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
+                      <div className="truncate font-mono text-[12px] text-muted-foreground">{short(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
                     </div>
                     <div className="text-right">
                       <div className="font-mono text-sm tabular-nums">{eur.format(c.open)}</div>
@@ -111,9 +111,9 @@ export function Receivables() {
               </div>
             </TableCard>
 
-            <TableCard tour="rp-items" title="Open items" hint={`${open.length} invoices`}>
-              <div className="max-h-[420px] overflow-auto">
-                <table className="w-full min-w-[560px] text-[14px]">
+            <TableCard tour="rp-items" title="Open items" hint={`${open.length} invoices`} className="flex flex-col">
+              <FillScroll>
+                <table className="w-full min-w-[600px] text-[14px]">
                   <thead className="sticky top-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
                     <tr className="border-b border-border">
                       <th className="px-5 py-2.5 text-left font-normal">Document</th>
@@ -128,22 +128,22 @@ export function Receivables() {
                       const d = daysBetween(i.due_date, asOf)
                       return (
                         <tr key={i.id} className="border-b border-border/40 hover:bg-secondary/40">
-                          <td className="px-5 py-2 font-mono text-xs text-muted-foreground">{i.doc_no ?? "—"}</td>
+                          <td className="whitespace-nowrap px-5 py-2 font-mono text-xs text-muted-foreground">{i.doc_no ?? "—"}</td>
                           <td className="max-w-[220px] truncate px-2 py-2">{i.counterparty}</td>
-                          <td className="px-2 py-2 font-mono text-xs text-muted-foreground">{i.due_date}</td>
+                          <td className="whitespace-nowrap px-2 py-2 font-mono text-xs text-muted-foreground">{i.due_date}</td>
                           <td className="px-2 py-2 text-right font-mono text-xs tabular-nums">
                             <span className="inline-flex items-center gap-1.5">
                               <span className="size-2 rounded-full" style={{ background: BUCKET_COLORS[bucketOf(d)] }} />
                               <span className={cn(d > 0 ? "text-foreground" : "text-muted-foreground")}>{d > 0 ? d : "not due"}</span>
                             </span>
                           </td>
-                          <td className="px-5 py-2 text-right font-mono tabular-nums">{eur.format(i.amount)}</td>
+                          <td className="whitespace-nowrap px-5 py-2 text-right font-mono tabular-nums">{eur.format(i.amount)}</td>
                         </tr>
                       )
                     })}
                   </tbody>
                 </table>
-              </div>
+              </FillScroll>
             </TableCard>
           </div>
         </div>

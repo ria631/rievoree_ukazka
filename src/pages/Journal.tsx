@@ -88,17 +88,17 @@ export function Journal() {
               <SimpleSelect aria-label="Month" value={period} onValueChange={setPeriod}
                 options={[{ value: "all", label: `All (${months.length} mo.)` }, ...[...months].reverse().map((m) => ({ value: `${m}-01`, label: mLong(m) }))]} />
             </FilterLabel>
-            <label className="ml-auto flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 focus-within:border-accent/60">
+            <label className="ml-auto flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 focus-within:border-accent/60 max-sm:ml-0 max-sm:w-full max-sm:py-0">
               <Search className="size-3.5 text-muted-foreground" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Document no. or text…"
-                className="w-48 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/60" aria-label="Search journal" />
+                className="w-48 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/60 max-sm:h-10 max-sm:w-full max-sm:min-w-0 max-sm:flex-1 max-sm:text-base" aria-label="Search journal" />
             </label>
           </div>
 
           <div data-tour="jr-types" className="flex flex-wrap gap-2">
             {[{ key: "all", label: "All documents" }, ...DOC_TYPES.filter((d) => (summary ? scoped.some((s) => s.doc_type === d.key) : d.key !== "UP"))].map((d) => (
               <button key={d.key} data-tour={`jr-type-${d.key}`} onClick={() => setType(d.key)}
-                className={cn("inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest ring-1 transition",
+                className={cn("inline-flex min-h-9 items-center gap-2 rounded-full px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest ring-1 transition max-sm:min-h-10",
                   type === d.key ? "bg-accent text-accent-foreground ring-accent" : "text-muted-foreground ring-border hover:text-foreground")}>
                 {d.key !== "all" && <span className="size-2 rounded-full" style={{ background: DOC_COLORS[d.key] }} />}
                 {d.key === "all" ? d.label : `${d.key} · ${d.label}`}
@@ -130,7 +130,7 @@ export function Journal() {
                   <thead className="sticky top-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
                     <tr className="border-b border-border"><th className="px-5 py-2 text-left font-normal">Account</th><th className="px-2 py-2 text-right font-normal">Debit</th><th className="px-5 py-2 text-right font-normal">Credit</th></tr>
                   </thead>
-                  <tbody className="font-mono tabular-nums">
+                  <tbody className="font-mono tabular-nums [&_td]:whitespace-nowrap">
                     {tb.lines.map((l) => (
                       <tr key={l.code} className="border-b border-border/40">
                         <td className="max-w-[200px] truncate px-5 py-1.5 font-sans"><span className="mr-2 font-mono text-[12.5px] text-muted-foreground">{l.code}</span>{l.name}</td>
@@ -150,7 +150,7 @@ export function Journal() {
           <TableCard tour="jr-docs" title="Documents"
             hint={<span className={cn(isFetching && "animate-pulse")}>{total ? `${page * PAGE_SIZE + 1}–${Math.min(total, (page + 1) * PAGE_SIZE)} of ${num.format(total)}` : "no match"}</span>}>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-[14px]">
+              <table className="w-full min-w-[820px] text-[14px]">
                 <thead className="font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
                   <tr className="border-b border-border">
                     <th className="w-8 px-3 py-2.5" /><th className="px-2 py-2.5 text-left font-normal">Date</th>
@@ -170,16 +170,16 @@ export function Journal() {
                         <tr data-tour={i === 0 ? "jr-doc-row" : undefined} onClick={() => setOpenDoc(isOpen ? null : key)}
                           className={cn("cursor-pointer border-b border-border/40 hover:bg-secondary/40", isOpen && "bg-secondary/40")}>
                           <td className="px-3 py-2 text-muted-foreground"><ChevronDown className={cn("size-3.5 transition-transform", !isOpen && "-rotate-90")} /></td>
-                          <td className="px-2 py-2 font-mono text-xs text-muted-foreground">{d.txn_date}</td>
-                          <td className="px-2 py-2 font-mono text-xs">
+                          <td className="whitespace-nowrap px-2 py-2 font-mono text-xs text-muted-foreground">{d.txn_date}</td>
+                          <td className="whitespace-nowrap px-2 py-2 font-mono text-xs">
                             <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full" style={{ background: DOC_COLORS[d.doc_type] ?? "#78889b" }} />{d.doc_no}</span>
                           </td>
                           {entityId === "all" && <td className="whitespace-nowrap px-2 py-2 font-mono text-[12.5px] text-muted-foreground">{short(names.get(d.entity_id))}</td>}
                           <td className="max-w-[340px] truncate px-2 py-2 text-foreground/85">{d.description}</td>
                           <td className="px-2 py-2 text-right font-mono tabular-nums text-muted-foreground">{d.lines}</td>
-                          <td className="px-2 py-2 text-right font-mono tabular-nums">{money(d.debit)}</td>
-                          <td className="px-2 py-2 text-right font-mono tabular-nums">{money(d.credit)}</td>
-                          <td className="px-5 py-2 text-right">{d.balanced ? <Chip tone="good">balanced</Chip> : <Chip tone="bad">off {money(d.debit - d.credit)}</Chip>}</td>
+                          <td className="whitespace-nowrap px-2 py-2 text-right font-mono tabular-nums">{money(d.debit)}</td>
+                          <td className="whitespace-nowrap px-2 py-2 text-right font-mono tabular-nums">{money(d.credit)}</td>
+                          <td className="whitespace-nowrap px-5 py-2 text-right">{d.balanced ? <Chip tone="good">balanced</Chip> : <Chip tone="bad">off {money(d.debit - d.credit)}</Chip>}</td>
                         </tr>
                         {isOpen && <DocLines doc={d} names={names} span={entityId === "all" ? 8 : 7} />}
                       </Fragment>
@@ -188,14 +188,14 @@ export function Journal() {
                 </tbody>
               </table>
             </div>
-            <div className="flex items-center justify-between border-t border-border px-5 py-3 font-mono text-[12.5px] text-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-border px-5 py-3 font-mono text-[12.5px] text-muted-foreground max-sm:px-4">
               <span>{type === "all" ? "All types" : docLabel(type)} · {period === "all" ? "all months" : mLong(mk(period))}{last ? ` · closed to ${mLong(last)}` : ""}</span>
-              <span className="flex items-center gap-2">
+              <span className="ml-auto flex shrink-0 items-center gap-2 whitespace-nowrap">
                 <button aria-label="Previous page" disabled={page === 0} onClick={() => setPage((p) => p - 1)}
-                  className="rounded-md p-1 ring-1 ring-border transition enabled:hover:text-foreground disabled:opacity-40"><ChevronLeft className="size-4" /></button>
+                  className="grid size-9 place-items-center rounded-md ring-1 ring-border transition enabled:hover:text-foreground disabled:opacity-40 max-sm:size-10"><ChevronLeft className="size-4" /></button>
                 <span className="tabular-nums">page {page + 1} / {pages}</span>
                 <button aria-label="Next page" disabled={page + 1 >= pages} onClick={() => setPage((p) => p + 1)}
-                  className="rounded-md p-1 ring-1 ring-border transition enabled:hover:text-foreground disabled:opacity-40"><ChevronRight className="size-4" /></button>
+                  className="grid size-9 place-items-center rounded-md ring-1 ring-border transition enabled:hover:text-foreground disabled:opacity-40 max-sm:size-10"><ChevronRight className="size-4" /></button>
               </span>
             </div>
           </TableCard>

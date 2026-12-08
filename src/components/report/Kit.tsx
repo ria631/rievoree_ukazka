@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { motion } from "motion/react"
 import { CheckCircle2, AlertTriangle, Eye, MousePointerClick } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -120,10 +120,10 @@ export function Segmented<T extends string>({ options, value, onChange, tour }: 
   options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; tour?: string
 }) {
   return (
-    <div data-tour={tour} role="group" className="inline-flex gap-[3px] rounded-lg border border-border bg-card p-[3px]">
+    <div data-tour={tour} role="group" className="inline-flex max-w-full flex-wrap gap-[3px] rounded-lg border border-border bg-card p-[3px]">
       {options.map((o) => (
         <button key={o.value} data-tour={tour ? `${tour}-${o.value}` : undefined} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors",
+          className={cn("min-h-9 rounded-md px-3 py-1.5 text-[14px] font-semibold transition-colors max-sm:min-h-10 max-[359px]:px-2.5",
             value === o.value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>
           {o.label}
         </button>
@@ -182,8 +182,9 @@ export function RatioTile({ label, value, hint, good, verdict, fill, mark }: {
 }) {
   return (
     <div data-live={`${label} ${value}`} className="flex min-w-0 flex-col gap-1 rounded-xl border border-border bg-card px-4 py-3.5 sm:px-[18px]">
-      <div className="flex items-center gap-2 text-[14.5px] text-muted-foreground">
-        <span className="min-w-0 truncate">{label}</span>
+      {/* On a narrow tile the verdict moves under the label instead of hiding it. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14.5px] text-muted-foreground">
+        <span className="min-w-0">{label}</span>
         <span className={cn("ml-auto whitespace-nowrap font-mono text-[12.5px]", good ? "text-signal" : "text-gold")}>{verdict ?? (good ? "healthy" : "watch")}</span>
       </div>
       <div className="font-display text-[26px] font-bold leading-[1.1] tabular-nums">{value}</div>
@@ -238,6 +239,38 @@ export function Chip({ tone, children }: { tone: "good" | "warn" | "bad" | "mute
 }
 
 /** Card shell for tables. */
+/**
+ * A scrolling list that fills the rest of its card on wide layouts and caps at
+ * 420px when the cards stack. A fade and a "more" hint show while rows remain below.
+ */
+export function FillScroll({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState(false)
+  const check = useCallback(() => {
+    const el = ref.current
+    if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4)
+  }, [])
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(el)
+    if (el.firstElementChild) ro.observe(el.firstElementChild)
+    return () => ro.disconnect()
+  }, [check])
+  return (
+    <div className="relative min-h-0 flex-1 @min-[860px]:min-h-[320px]">
+      <div ref={ref} onScroll={check} className="max-h-[420px] overflow-auto @min-[860px]:absolute @min-[860px]:inset-0 @min-[860px]:max-h-none">
+        {children}
+      </div>
+      <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-card to-transparent pb-1 font-mono text-[12px] text-muted-foreground transition-opacity", more ? "opacity-100" : "opacity-0")}>
+        more ↓
+      </div>
+    </div>
+  )
+}
+
 export function TableCard({ tour, title, hint, children, className }: { tour?: string; title: string; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <div data-tour={tour} className={cn("min-w-0 overflow-hidden rounded-xl border border-border bg-card", className)}>

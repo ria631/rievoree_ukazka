@@ -14,6 +14,7 @@ import { useAuth } from "@/lib/auth/useAuth"
 import { supabase } from "@/lib/supabase"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { leaveDemo, openDemoGate, switchDemoIdentity } from "@/lib/demoSession"
+import { usePhoneMenu } from "@/lib/useMedia"
 import { DemoGateHost } from "@/components/DemoGate"
 import { DemoReadOnlyHost } from "@/components/DemoReadOnlyHost"
 import { GlobalTooltip } from "@/components/GlobalTooltip"
@@ -133,10 +134,10 @@ function AppLayout({ path, role, email, isDemo }: { path: string; role: string |
 
   return (
     <div className="min-h-screen">
-      {/* The menu lives at the top: identity + role + guides, then the pages. */}
+      {/* The demo notice scrolls away with the page; the menu stays on top. */}
+      {isDemo && <DemoStrip email={email} />}
       <header data-shell-top className="sticky top-0 z-40 border-b border-border bg-side/95 backdrop-blur-md">
-        {isDemo && <DemoStrip email={email} />}
-        <div className="flex h-14 items-center gap-3 px-4 min-[900px]:px-6">
+        <div className="flex h-14 items-center gap-3 px-4 min-[900px]:px-6 [@media(max-height:420px)]:h-12">
           <BrandLink to="/dashboard" className="text-xl" />
           <span className="flex-1" />
           <div className="hidden items-center gap-2.5 min-[900px]:flex">
@@ -155,7 +156,7 @@ function AppLayout({ path, role, email, isDemo }: { path: string; role: string |
               </button>
             </SheetTrigger>
             <SheetContent side="right" aria-describedby={undefined} showCloseButton={false} data-mobile-menu overlay={!menuByTour}
-              className="w-[min(320px,88vw)] gap-0 border-l border-border bg-side px-3.5 py-[18px]">
+              className="w-[min(320px,88vw)] gap-0 overflow-y-auto overscroll-contain border-l border-border bg-side px-3.5 py-[18px]">
               <SheetTitle className="sr-only">Menu</SheetTitle>
               <SidebarBody role={role} email={email} isDemo={isDemo} isExploreTour={isExploreTour} onNavigate={() => setMenuOpen(false)} />
             </SheetContent>
@@ -185,7 +186,10 @@ function AppLayout({ path, role, email, isDemo }: { path: string; role: string |
   )
 }
 
-const tabBase = "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-medium transition-colors"
+// Below 1180px the tabs drop their icons and tighten, so every page fits one row
+// (an iPad in landscape is 1024px wide).
+const tabBase = "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-[14px] font-medium transition-colors max-[1179px]:px-2"
+const tabIcon = "size-4 shrink-0 max-[1179px]:hidden"
 
 function TopLink({ item }: { item: NavItem }) {
   const Icon = item.icon
@@ -193,7 +197,7 @@ function TopLink({ item }: { item: NavItem }) {
     <Link to={item.to} data-tour={`nav-${item.to.slice(1)}`} className={tabBase}
       activeProps={{ className: "text-foreground shadow-[inset_0_-2px_0_var(--accent)] [&_svg]:text-accent", "aria-current": "page" }}
       inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}>
-      <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+      <Icon className={tabIcon} strokeWidth={1.8} />
       {item.label}
     </Link>
   )
@@ -204,7 +208,7 @@ function TopLocked({ item, lockedBy }: { item: NavItem; lockedBy: string }) {
   return (
     <span aria-disabled="true" data-tour={`nav-${item.to.slice(1)}`} title={`Needs the ${lockedBy} role — switch at the top right to see it`}
       className={cn(tabBase, "cursor-not-allowed text-muted-foreground opacity-45")}>
-      <Icon className="size-4 shrink-0" strokeWidth={1.8} />
+      <Icon className={tabIcon} strokeWidth={1.8} />
       {item.label}
       <span className="font-mono text-[11.5px] text-cold">{lockedBy}+</span>
     </span>
@@ -264,7 +268,7 @@ function SidebarBody({ role, email, isDemo, isExploreTour, onNavigate }: {
   return (
     <>
       <BrandLink to="/dashboard" onClick={onNavigate} className="px-2 pb-[22px] pt-0.5 [@media(max-height:940px)]:pb-4" />
-      <nav data-tour="main-nav" aria-label="Pages" className="-mx-1 flex min-h-0 flex-col gap-0.5 overflow-y-auto px-1">
+      <nav data-tour="main-nav" aria-label="Pages" className="-mx-1 flex shrink-0 flex-col gap-0.5 px-1">
         {NAV.map(({ group, items }, gi) => {
           // A demo identity has no account of its own to manage.
           const shown = items.filter((it) => !(isDemo && it.to === "/account"))
@@ -285,7 +289,7 @@ function SidebarBody({ role, email, isDemo, isExploreTour, onNavigate }: {
         })}
       </nav>
 
-      <div className="mt-auto pt-4">
+      <div className="mt-auto shrink-0 pt-4">
         <GuideButtons onPick={onNavigate} />
         <div className="border-t border-border pt-4">
           {isDemo ? <DemoRoleSwitch role={role} email={email} /> : <SignedIn role={role} email={email} />}
@@ -439,7 +443,8 @@ function ExitDemo() {
 }
 
 /**
- * Always on top in a demo session, at every width: "Open the demo" signs the
+ * At the top of every page in a demo session, at every width (it scrolls away
+ * with the page, so phones keep the screen): "Open the demo" signs the
  * visitor in to a shared demo account, and the browser keeps that session for
  * the next visit — so say plainly who you are and that the companies and files
  * are fictional, with the way out.
@@ -458,8 +463,8 @@ function DemoStrip({ email }: { email: string }) {
         </span>
       </span>
       <span className="inline-flex items-center gap-3">
-        <button onClick={() => void toRegister()} className="rounded-md bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-foreground transition hover:brightness-110">Create account</button>
-        <button onClick={() => void leave()} className="text-[13.5px] font-semibold text-accent underline-offset-2 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
+        <button onClick={() => void toRegister()} className="relative rounded-md bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-foreground transition before:absolute before:-inset-x-1 before:-inset-y-2 hover:brightness-110">Create account</button>
+        <button onClick={() => void leave()} className="relative px-1 text-[13.5px] font-semibold text-accent underline-offset-2 before:absolute before:-inset-x-1 before:-inset-y-3 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
       </span>
     </div>
   )
@@ -486,6 +491,7 @@ const HANDS_ON: Record<string, { title: string; what: string }> = {
 }
 
 function DemoBlockedScreen({ path }: { path: string }) {
+  const phoneMenu = usePhoneMenu()
   const toRegister = useLeaveTo("/register")
   const page = HANDS_ON[path] ?? { title: "A hands-on page", what: "This page changes data, so it's off for the read-only viewer." }
   return (
@@ -498,7 +504,7 @@ function DemoBlockedScreen({ path }: { path: string }) {
         <h1 className="mt-2 font-display text-3xl font-extrabold uppercase">{page.title}</h1>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{page.what}</p>
         <ul className="mx-auto mt-5 grid max-w-lg gap-2 text-left text-sm leading-snug">
-          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Just looking?</b> <span className="text-muted-foreground">Switch to <b className="text-foreground">Manager</b> at the top to see this page in the demo. Nothing you do there is saved.</span></li>
+          <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Just looking?</b> <span className="text-muted-foreground">Switch to <b className="text-foreground">Manager</b> {phoneMenu ? "in the menu (☰)" : "at the top"} to see this page in the demo. Nothing you do there is saved.</span></li>
           <li className="rounded-lg bg-card px-4 py-3 ring-1 ring-border"><b className="text-foreground">Your own files?</b> <span className="text-muted-foreground">Create an account first. Real data never goes into the shared demo — it lives in your own private workspace, visible only to the people you invite.</span></li>
         </ul>
       </div>

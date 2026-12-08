@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, type CSSProperties } from "react"
 import { cn } from "@/lib/utils"
 import { useReport } from "@/lib/data/useReport"
 import { useBudget } from "@/lib/data/useBudget"
@@ -90,8 +90,9 @@ export function Forecast() {
                   </span>
                   <input type="range" min={d.min} max={d.max} step={d.step} value={drivers[d.key]}
                     onChange={(e) => { setScenario("custom"); setDrivers((cur) => ({ ...cur, [d.key]: Number(e.target.value) })) }}
-                    className="mt-2 w-full accent-accent" aria-label={d.label} />
-                  <span className="font-mono text-[11.5px] text-muted-foreground/70">{d.hint}</span>
+                    style={{ "--fill": `${((drivers[d.key] - d.min) / (d.max - d.min)) * 100}%` } as CSSProperties}
+                    className="range-input mt-1 w-full" aria-label={d.label} />
+                  <span className="font-mono text-[12px] text-muted-foreground/70">{d.hint}</span>
                 </label>
               ))}
             </div>
@@ -160,7 +161,7 @@ export function Forecast() {
                   <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm">{e.tenant ?? `Unit ${e.unit} — vacant`}</div>
-                      <div className="truncate font-mono text-[11.5px] text-muted-foreground">
+                      <div className="truncate font-mono text-[12px] text-muted-foreground">
                         {e.property.replace(/ s\.r\.o\.$/, "")} · {e.unit} · ERV {eurShort(e.ervPa)} p.a.
                       </div>
                     </div>

@@ -14,7 +14,7 @@ export function BrandMark({ className }: { className?: string }) {
 export function BrandLink({ className, to = "/", onClick }: { className?: string; to?: string; onClick?: () => void }) {
   return (
     <Link to={to} onClick={onClick} aria-label="X-Ray home"
-      className={cn("flex shrink-0 items-center gap-2.5 font-display text-[22px] font-extrabold uppercase leading-none tracking-[0.01em]", className)}>
+      className={cn("flex min-h-10 shrink-0 items-center gap-2.5 font-display text-[22px] font-extrabold uppercase leading-none tracking-[0.01em]", className)}>
       <BrandMark />
       X-Ray
     </Link>

@@ -5,10 +5,11 @@ import { Check, X } from "lucide-react"
 import { supabase } from "@/lib/supabase"
 import { isDemoEmail } from "@/lib/auth/demo"
 import { enterDemo, onOpenDemoGate, rememberedDemoEmail, DemoSessionError } from "@/lib/demoSession"
+import { useCoarsePointer, useMedia } from "@/lib/useMedia"
 
 const INSIDE = [
   "Seven reports on four sample companies — two years of books",
-  "Press X on any page: the API calls, the SQL and the security policy behind it",
+  "X-RAY on any page: the API calls, the SQL and the security policy behind it",
   "Switch between Viewer, Manager and Admin and watch the data change",
   "A two-minute guided tour, if you want one",
 ]
@@ -28,6 +29,9 @@ export function DemoGateHost() {
   const [error, setError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const reduceMotion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches
+  const touch = useCoarsePointer()
+  const wide = useMedia("(min-width: 768px)") // the recording only where there is room for it
+  const inside = INSIDE.map((t) => (t.startsWith("X-RAY") ? t.replace("X-RAY", touch ? "Tap the X-ray button" : "Press X") : t))
 
   useEffect(() => onOpenDemoGate(async () => {
     const { data } = await supabase.auth.getSession()
@@ -57,29 +61,33 @@ export function DemoGateHost() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/60 data-[state=open]:animate-in data-[state=open]:fade-in-0" />
         <Dialog.Content
-          onOpenAutoFocus={(e) => { e.preventDefault(); input.current?.focus() }}
-          className="fixed left-1/2 top-1/2 z-[91] grid max-h-[94vh] w-[min(94vw,940px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-card text-foreground shadow-2xl md:grid-cols-[1.25fr_1fr]">
-          <Dialog.Close aria-label="Close" className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-md bg-card/80 text-muted-foreground hover:bg-secondary hover:text-foreground">
+          // A phone's keyboard would cover the dialog and scroll it to the input:
+          // focus the field only where there is a mouse.
+          onOpenAutoFocus={(e) => { e.preventDefault(); if (!touch) input.current?.focus() }}
+          className="fixed left-1/2 top-1/2 z-[91] flex max-h-[94dvh] w-[min(94vw,940px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-2xl">
+          {/* Outside the scrolling part, so Close stays in view. */}
+          <Dialog.Close aria-label="Close" className="absolute right-2 top-2 z-10 grid size-10 place-items-center rounded-md bg-card/80 text-muted-foreground hover:bg-secondary hover:text-foreground">
             <X className="size-4" />
           </Dialog.Close>
+          <div className="grid min-h-0 overflow-y-auto overscroll-contain md:grid-cols-[1.25fr_1fr]">
           {/* What's inside, before anyone is asked for anything: a real, silent
               walk through the demo (recorded from the live site). Loaded only
               when the gate opens; still poster for reduced motion. */}
-          <figure className="relative m-0 flex flex-col justify-center bg-[#061716] p-3 md:rounded-l-2xl md:p-4">
+          {wide && <figure className="relative m-0 flex flex-col justify-center bg-[#061716] p-3 md:rounded-l-2xl md:p-4">
             <video className="block aspect-[8/5] w-full rounded-lg ring-1 ring-border" poster="/img/demo-peek.webp"
               autoPlay={!reduceMotion} muted loop playsInline preload="metadata" controls={reduceMotion} aria-label="A silent walk through the demo: the overview, the X-ray panel's row-level security check, the P&L and the rent roll">
               <source src="/img/demo-peek.webm" type="video/webm" />
               <source src="/img/demo-peek.mp4" type="video/mp4" />
             </video>
             <figcaption className="mt-2.5 text-center text-[13px] text-muted-foreground">The real demo, recorded — overview · X-ray security check · P&amp;L · rent roll</figcaption>
-          </figure>
+          </figure>}
           <div className="flex flex-col p-6 sm:p-7">
             <Dialog.Title className="pr-8 font-display text-2xl font-extrabold uppercase leading-none">Open the live demo</Dialog.Title>
             <Dialog.Description className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
               The whole product, read-only, on sample data. No password, no sign-up — just your e-mail.
             </Dialog.Description>
             <ul className="mt-4 grid gap-2 text-[14.5px] leading-snug">
-              {INSIDE.map((t) => (
+              {inside.map((t) => (
                 <li key={t} className="flex gap-2"><Check className="mt-0.5 size-4 flex-none text-accent" />{t}</li>
               ))}
             </ul>
@@ -87,7 +95,7 @@ export function DemoGateHost() {
               <label className="text-[14px] font-semibold" htmlFor="demo-email">E-mail</label>
               <input id="demo-email" ref={input} type="email" required autoComplete="email" inputMode="email" maxLength={254}
                 value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"
-                className="h-12 rounded-lg border border-border bg-background px-4 text-[15px] outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40" />
+                className="h-12 rounded-lg border border-border bg-background px-4 text-base outline-none transition focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40" />
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <button type="submit" disabled={busy}
                 className="mt-1 h-12 rounded-lg bg-accent text-[15px] font-semibold text-accent-foreground transition hover:brightness-110 disabled:cursor-wait disabled:opacity-70">
@@ -97,6 +105,7 @@ export function DemoGateHost() {
             <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
               I keep your e-mail only to follow up about this project — no newsletter, never shared. Ask and it's deleted.
             </p>
+          </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

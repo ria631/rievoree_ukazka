@@ -100,7 +100,7 @@ export function Pl() {
                   const open = !collapsed.has(r.id)
                   return (
                     <button key={r.id} data-tour="pl-section" onClick={() => toggle(r.id)}
-                      className={cn(ROW, "w-full border-t border-border/60 py-2.5 text-left transition-colors hover:bg-secondary first:border-t-0")}>
+                      className={cn(ROW, "min-h-10 w-full border-t border-border/60 py-2.5 text-left transition-colors hover:bg-secondary first:border-t-0")}>
                       <span className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold uppercase tracking-wider text-foreground/80">
                         <ChevronDown className={cn("size-3.5 transition-transform", !open && "-rotate-90")} /> {r.label}
                       </span>

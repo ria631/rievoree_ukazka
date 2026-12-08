@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useRouterState } from "@tanstack/react-router"
 import { ArrowUpRight, Code2, Database, FileCode2, Maximize2, MousePointerClick } from "lucide-react"
+import { useCoarsePointer } from "@/lib/useMedia"
 import { useXrayPanel } from "@/components/xray/XrayPanelContext"
 import { CODE_MAP, type CodeTarget } from "@/components/xray/codeMap"
 import { ROUTE_FILE } from "@/components/xray/sources"
@@ -30,6 +31,7 @@ function scanPage(): Item[] {
 
 export function CodeTab() {
   const { openCode, setInspecting, setOpen } = useXrayPanel()
+  const touch = useCoarsePointer()
   const path = useRouterState({ select: (s) => s.location.pathname })
   const file = ROUTE_FILE[path]
   const [items, setItems] = useState<Item[]>([])
@@ -111,7 +113,7 @@ export function CodeTab() {
       <div className="border-t border-border px-4 py-3">
         <button onClick={() => { setOpen(false); setInspecting(true) }}
           className="inline-flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground transition hover:text-accent">
-          <MousePointerClick className="size-3.5" /> Or point at it: X-ray code → click any chart on the page
+          <MousePointerClick className="size-3.5" /> Or point at it: X-ray code → {touch ? "tap" : "click"} any chart on the page
         </button>
       </div>
     </div>

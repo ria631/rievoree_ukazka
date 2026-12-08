@@ -401,3 +401,32 @@ html:has(.paper-page) body { background-color: transparent; }
 }
 /* The phone menu covers the page: the floating X-ray pill steps aside. */
 body:has([data-mobile-menu][data-state="open"]) [data-tour="xray-button"] { opacity: 0; pointer-events: none; }
+
+/* Range sliders: a 40px touch row, a visible track that fills to the value, a 22px thumb. */
+.range-input {
+  appearance: none;
+  height: 40px;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--border) var(--fill, 50%));
+}
+.range-input:focus-visible { outline: none; }
+.range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track); }
+.range-input::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+.range-input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px; height: 22px; margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 1px var(--accent), 0 1px 3px rgb(0 0 0 / 0.3);
+}
+.range-input::-moz-range-thumb {
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  box-shadow: 0 0 0 1px var(--accent), 0 1px 3px rgb(0 0 0 / 0.3);
+}
+.range-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 40%, transparent); }
+.range-input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px color-mix(in srgb, var(--accent) 40%, transparent); }

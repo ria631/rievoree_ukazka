@@ -1,4 +1,5 @@
 import { useId, useState } from "react"
+import { useCoarsePointer } from "@/lib/useMedia"
 import { PageIntro } from "@/components/report/Kit"
 import { Check, Download, UploadCloud } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
@@ -229,7 +230,7 @@ export function Ingest() {
               hint="CSV or Excel (.xlsx) — the first sheet is read" />
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
               <button type="button" onClick={downloadTemplate}
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-accent underline-offset-4 hover:underline">
                 <Download className="size-4" /> Download a sample file
               </button>
               <UploadGuide />
@@ -342,7 +343,7 @@ export function Ingest() {
                       {b.status === "awaiting_review" && canManage(role) && (
                         <Button
                           size="xs"
-                          className="font-mono text-[11.5px]"
+                          className="font-mono text-[12px] max-sm:h-10 max-sm:px-3"
                           onClick={(e) => { e.stopPropagation(); setSelectedId(b.id) }}
                         >
                           Review
@@ -352,7 +353,7 @@ export function Ingest() {
                         <Button
                           size="xs"
                           variant="outline"
-                          className="font-mono text-[11.5px]"
+                          className="font-mono text-[12px] max-sm:h-10 max-sm:px-3"
                           disabled={reject.isPending}
                           title="Withdraw this upload so the same file can be uploaded again"
                           onClick={(e) => { e.stopPropagation(); guard(() => reject.mutate(b.id))() }}
@@ -547,6 +548,7 @@ function MonthPicker({ value, onChange }: { value: string; onChange: (v: string)
 function FilePicker({ file, accept, onPick, hint }: { file: File | null; accept: string; onPick: (f: File | null) => void; hint: string }) {
   const id = useId()
   const [over, setOver] = useState(false)
+  const touch = useCoarsePointer()
   return (
     <div>
       <input id={id} type="file" accept={accept} className="sr-only" onChange={(e) => onPick(e.target.files?.[0] ?? null)} />
@@ -562,8 +564,8 @@ function FilePicker({ file, accept, onPick, hint }: { file: File | null; accept:
           {file ? <Check className="size-5" strokeWidth={3} /> : <UploadCloud className="size-5" />}
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold text-foreground">{file ? file.name : "Click to choose a file"}</span>
-          <span className="block text-sm text-muted-foreground">{file ? "Click to choose a different file" : `or drag it here · ${hint}`}</span>
+          <span className="block truncate text-[15px] font-semibold text-foreground">{file ? file.name : `${touch ? "Tap" : "Click"} to choose a file`}</span>
+          <span className="block text-sm text-muted-foreground">{file ? `${touch ? "Tap" : "Click"} to choose a different file` : touch ? hint : `or drag it here · ${hint}`}</span>
         </span>
       </label>
     </div>
@@ -621,7 +623,7 @@ function DemoPreview({ data }: { data: DemoPreviewData }) {
       </ul>
       <div className="mt-3 overflow-x-auto rounded-lg bg-card ring-1 ring-border">
         <table className="w-full min-w-[520px] text-left text-[13px]">
-          <thead className="bg-secondary/50 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+          <thead className="bg-secondary/50 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
             <tr><th className="px-3 py-2">Account</th><th className="px-3 py-2">Date</th><th className="px-3 py-2">Description</th><th className="px-3 py-2 text-right">Debit</th><th className="px-3 py-2 text-right">Credit</th></tr>
           </thead>
           <tbody>

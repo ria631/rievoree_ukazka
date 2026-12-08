@@ -111,4 +111,5 @@ export function noiByEntity(rows: ReportRow[], names: Map<string, string>, month
 }
 
 /** One step of a bridge (waterfall) chart. */
-export interface WfStep { name: string; value: number; isTotal?: boolean }
+/** A bridge step. `short` is the name used where a column is too narrow for `name`. */
+export interface WfStep { name: string; short?: string; value: number; isTotal?: boolean }

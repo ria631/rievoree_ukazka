@@ -121,12 +121,12 @@ export function buildCashModel(actual: CashActualRow[], plan: CashPlanRow[], yea
 export function cashBridge(m: CashModel): WfStep[] {
   const ytd = (...keys: FlowKey[]) => m.lines.filter((l) => keys.includes(l.key)).reduce((s, l) => s + l.ytdActual, 0)
   const steps: WfStep[] = [
-    { name: "Cash 1 Jan", value: m.opening, isTotal: true },
-    { name: "Tenant receipts", value: ytd("rent_receipts", "deposits") },
-    { name: "Running costs & tax", value: ytd("opex", "property_tax") },
+    { name: "Cash 1 Jan", short: "1 Jan", value: m.opening, isTotal: true },
+    { name: "Tenant receipts", short: "Rents", value: ytd("rent_receipts", "deposits") },
+    { name: "Running costs & tax", short: "Opex", value: ytd("opex", "property_tax") },
     { name: "Capex", value: ytd("capex") },
-    { name: "Debt service", value: ytd("interest", "principal") },
-    { name: "Dividends", value: ytd("distributions") },
+    { name: "Debt service", short: "Debt", value: ytd("interest", "principal") },
+    { name: "Dividends", short: "Divs", value: ytd("distributions") },
   ].filter((s) => s.isTotal || Math.abs(s.value) >= 1)
-  return [...steps, { name: "Cash today", value: m.opening + m.ytdActual, isTotal: true }]
+  return [...steps, { name: "Cash today", short: "Today", value: m.opening + m.ytdActual, isTotal: true }]
 }

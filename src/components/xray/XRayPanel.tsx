@@ -69,16 +69,18 @@ export function XRayPanel() {
         data-tour="xray-button"
         className={cn(
           "fixed bottom-4 right-4 z-[70] inline-flex h-12 items-center gap-2.5 rounded-full bg-paper pl-3 pr-[18px] font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-ink",
+          // On phones: a 44px round button, so it covers less of the page.
+          "max-sm:size-11 max-sm:justify-center max-sm:p-0",
           "shadow-[0_14px_30px_-10px_rgba(0,0,0,0.7)] transition-[opacity,transform] hover:-translate-y-0.5 min-[900px]:bottom-[22px] min-[900px]:right-[22px]",
           open && "pointer-events-none opacity-0",
         )}
       >
         <BrandMark className="size-6 rounded-[5px]" />
-        X-ray
+        <span className="max-sm:sr-only">X-ray</span>
         {events.length > 0 && (
-          <span className="rounded-full bg-ink px-1.5 py-px text-[12.5px] tabular-nums text-paper">{events.length}</span>
+          <span className="rounded-full bg-ink px-1.5 py-px text-[12.5px] tabular-nums text-paper max-sm:absolute max-sm:-right-1 max-sm:-top-1 max-sm:text-[12px]">{events.length}</span>
         )}
-        <kbd className="rounded bg-ink/15 px-1.5 py-px text-[12.5px] max-sm:hidden">X</kbd>
+        <kbd className="rounded bg-ink/15 px-1.5 py-px text-[12.5px] max-sm:hidden [@media(pointer:coarse)]:hidden">X</kbd>
       </button>
 
       <Sheet open={open} onOpenChange={setOpen} modal={false}>
