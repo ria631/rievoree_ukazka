@@ -113,7 +113,7 @@
 .lp .erow .ic{width:12px;height:12px;border-radius:3px;background:var(--em);box-shadow:0 0 10px rgba(127,227,182,.5)}
 .lp .erow .nm{font-weight:500}
 .lp .erow .why{font-size:var(--fs-small);color:var(--dim)}
-.lp .erow.out{opacity:.45;background:repeating-linear-gradient(-45deg,transparent 0 8px,rgba(240,106,93,.08) 8px 16px)}
+.lp .erow.out{opacity:.65;background:repeating-linear-gradient(-45deg,transparent 0 8px,rgba(240,106,93,.08) 8px 16px)}
 .lp .erow.out .ic{background:transparent;border:1.5px solid var(--red);box-shadow:none}
 .lp .erow.out .why{color:var(--red)}
 /* the scan line: a full-height layer whose top edge glows, moved by transform
@@ -153,7 +153,7 @@
 .lp .flow.play:not(.out) .track .token{opacity:1}
 @keyframes lp-draw{to{transform:scaleX(1)}}
 .lp .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.lp .steps li{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 20px 22px;border:1px solid var(--line);border-radius:12px;background:var(--deep-2);opacity:.55;transform:translateY(10px)}
+.lp .steps li{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px 20px 22px;border:1px solid var(--line);border-radius:12px;background:var(--deep-2);opacity:.8;transform:translateY(10px)}
 /* the lit card: a glow layer that only fades (opacity runs on the compositor;
    animating the shadow itself would repaint the card every frame) */
 .lp .steps li::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1px solid var(--lime);
@@ -200,6 +200,7 @@
 .lp .tested .tests ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lp .tested .tests li a{display:block;padding:8px 12px;border:1px solid var(--line-hi);border-radius:10px;color:var(--em);font-size:var(--fs-small);text-decoration:none}
 .lp .tested .tests li a:hover{border-color:var(--em)}
+.lp .tested-note{margin-top:16px;max-width:72ch;font-size:var(--fs-small);line-height:1.55;color:var(--dim)}
 @media (max-width:1100px){.lp .areas{grid-template-columns:repeat(2,minmax(0,1fr))}.lp .tested{grid-template-columns:repeat(3,minmax(0,1fr))}.lp .tested .tests{grid-column:1/-1}}
 @media (max-width:640px){.lp .areas{grid-template-columns:1fr}.lp .tested{grid-template-columns:1fr}}
 

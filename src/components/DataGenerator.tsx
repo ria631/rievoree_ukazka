@@ -74,7 +74,7 @@ export function DataGenerator({ compact = false }: { compact?: boolean } = {}) {
             balanced, with one planted anomaly. Download it, then upload it as a real account to watch it get
             validated, flagged and loaded.
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11.5px] leading-relaxed text-foreground/75">{preview}
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[11.5px] leading-relaxed text-foreground/75">{preview}
 …</pre>
         </>
       )}

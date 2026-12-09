@@ -187,7 +187,7 @@ export function BatchDetail({
                     </button>
                   ))}
                 </div>
-                <div data-tour="batch-rows" className="@container mt-3 max-h-[52vh] overflow-auto rounded-xl border border-border">
+                <div data-tour="batch-rows" tabIndex={0} role="region" aria-label="The file's rows" className="@container mt-3 max-h-[52vh] overflow-auto rounded-xl border border-border">
                   <table className="w-full border-collapse text-sm">
                     <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_var(--border)]">
                       <tr className="text-left text-[13px] font-semibold text-muted-foreground">
@@ -473,7 +473,7 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
     <details className="mt-4 rounded-xl border border-border bg-background/40 p-4 open:bg-background/60">
       <summary className="flex cursor-pointer select-none items-center gap-2 text-sm font-semibold  text-muted-foreground">
         <Wand2 className="size-3.5 text-accent" /> Columns read wrong?
-        <span className="text-foreground/50">match them again and re-check</span>
+        <span className="text-muted-foreground">match them again and re-check</span>
       </summary>
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
         Pick which source column feeds each field, then re-run validation — no re-upload.
@@ -486,7 +486,7 @@ function RemapPanel({ batchId, rows }: { batchId: string; rows: StagingRowView[]
               value={map[f.key] ?? NONE} onValueChange={(v) => setMap((m) => ({ ...m, [f.key]: v }))}
               options={options} />
             {map[f.key] && map[f.key] !== NONE && (
-              <span className="truncate font-mono text-[11.5px] text-foreground/50">
+              <span className="truncate font-mono text-[11.5px] text-muted-foreground">
                 e.g. {String((sample as Record<string, unknown>)[map[f.key]] ?? "—")}
               </span>
             )}

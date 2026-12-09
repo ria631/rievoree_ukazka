@@ -33,6 +33,11 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
    [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
    plus 262 vitest tests (reporting maths, file reading, the X-ray code map) and
    21 Deno tests for the worker, the shared file reader and the demo sign-in.
+   [`e2e/`](e2e) drives the built site in a real browser (Playwright): the demo
+   on a desktop, an iPhone and an iPad, an accessibility scan of every page, and
+   every Excel export read back. A script on the local stack runs the data flows
+   end to end: sign-up, CSV and Excel uploads through review, duplicates,
+   flags, the signed webhook, the spreadsheet link and auto-approve.
 
 ## Architecture
 
@@ -175,12 +180,26 @@ slate: `supabase db reset` (migrations, seed, 24 months of history).
 supabase test db          # pgTAP (214): transform, z-score, load, tenant isolation, demo lockdown
 cd worker && deno test    # the worker: CSV/XLSX parser + CSV-injection sanitizer
 deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
+deno test --allow-env supabase/functions/demo-session/   # the demo sign-in helpers
 npm test                  # 262 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
 npm run lint              # ESLint
 npm run build             # tsc -b (typecheck) + vite build
 bash scripts/check-migrations.sh   # migration-safety scanner (no fake-RLS)
 node scripts/site-facts.mjs --check   # the counts quoted here and on the landing page
+npm run knip              # no unused files, exports or dependencies
+npm run e2e               # Playwright against the built site and the local stack (see below)
 ```
+
+The browser tests need the local stack and a build pointed at it:
+
+```bash
+supabase start
+npm run build:e2e         # vite build with the local Supabase URL and anon key
+npm run e2e               # desktop, iPhone 13 and iPad (WebKit), axe scan, Excel exports
+npm run e2e:flows         # sign-up, uploads through review, webhook, sheet link, auto-approve
+```
+
+What each covers, and the Lighthouse scores: [docs/OPERATIONS.md](docs/OPERATIONS.md#11-tests-in-a-real-browser-local-stack-only).
 
 CI (`.github/workflows/ci.yml`) runs all of the above on every push and PR.
 

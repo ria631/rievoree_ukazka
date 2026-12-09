@@ -15,7 +15,7 @@ export function ErrorNote({ message }: { message: string }) {
   return (
     <div className="rounded-2xl bg-destructive/5 px-5 py-4 font-mono text-xs text-destructive ring-1 ring-destructive/30">
       <p className="mb-1 uppercase tracking-widest">Query failed</p>
-      <p className="break-words text-destructive/80">{message}</p>
+      <p className="break-words text-destructive">{message}</p>
     </div>
   )
 }

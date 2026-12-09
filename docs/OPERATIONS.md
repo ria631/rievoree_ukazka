@@ -286,3 +286,72 @@ visitor's browser): `uuid` < 11.1.1 (the buffer bug needs `v3/v5/v6` with a
 caller-supplied buffer; exceljs calls neither), and `archiver` → `glob` (its
 `ignore` patterns are never used when building an .xlsx in the browser). npm's
 only offered fix downgrades exceljs to 3.4.0; revisit when exceljs updates them.
+
+## 11. Tests in a real browser (local stack only)
+
+Both run against `supabase start` and the production build. Neither touches
+the hosted project.
+
+**Playwright** (`e2e/`): it opens the demo from the landing page and walks to
+the X-ray on a desktop, an iPhone and an iPad. It also takes the two-minute
+tour, scans 17 pages with axe (WCAG 2.1 AA, no serious or critical finding
+allowed) and downloads every Excel export to read it back. It serves `dist/`
+with the security headers from `vercel.json` (`scripts/e2e-serve.mjs`), so
+the tests run under the site's real Content-Security-Policy. Any console
+error fails the test.
+
+```bash
+supabase start
+npm run build:e2e   # builds against the local stack's URL and key
+npm run e2e
+```
+
+The phone projects use WebKit. In a container without WebKit, set
+`E2E_MOBILE_BROWSER=chromium`. CI runs both browsers (job `e2e`) and keeps
+the HTML report as the `playwright-report` artifact for 14 days. A real
+iPhone is still worth a look before a client demo.
+
+**Data flows** (`scripts/local-e2e-dataflows.mjs`) cover what a browser test
+can't reach. The script signs up a fresh account and then goes through these
+steps, using the same Edge Functions, Storage calls, RPCs and file parser as
+the app:
+
+- the sample books are set up and the password-reset email arrives in Mailpit;
+- a CSV upload reaches review, its preview balances and Approve loads it;
+- the same file again is refused as a duplicate (409);
+- unusual amounts are flagged and Reject keeps them out of the books;
+- with looser rules, Recheck clears the flags;
+- an Excel upload is read from real date cells and loads;
+- a webhook with a wrong signature gets 401, the right one 201, and the same
+  delivery again 200;
+- a spreadsheet link to an unknown host is refused, and a Google link is
+  stored as its CSV export;
+- with auto-approve on, a clean month loads by itself.
+
+One hop is simulated: the local database can't fetch a Google Sheet from the
+internet, so the script writes the sheet's HTTP answer into pg_net's response
+table and lets the app's own `collect_url_sync` process it. The script stops
+on the first failure and refuses an API URL that isn't local.
+
+```bash
+supabase start
+npm run e2e:flows   # about 5 s; prints one line per flow
+```
+
+**Lighthouse** (mobile preset, 12.8, production build served compressed by
+`scripts/e2e-serve.mjs`, 9 Dec 2026):
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | 95 | 100 | 100 | 100 | 1.3 s | 0 |
+| `/dashboard` (demo) | 54–69 | 100 | 100 | 69 | 3.9–6.2 s | 0 |
+| `/pl` (demo) | 73 | 100 | 100 | 69 | 4.5 s | 0 |
+
+The landing page meets its targets (LCP under 4 s, CLS under 0.05). On the
+app pages, the largest text is the page summary, and it waits for the
+report data. Under Lighthouse's slow-4G model, each request to Supabase costs
+about 0.7 s, so the data sets LCP. SEO is 69 on the app pages because
+`robots.txt` keeps them out of search on purpose. To measure again, first
+enter the demo once in a Chromium profile. Then point Lighthouse at that
+profile and pass `--disable-storage-reset`, so the demo session survives
+between runs.

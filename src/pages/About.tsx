@@ -53,7 +53,7 @@ export function About() {
               transition={{ duration: 0.4, delay: i * 0.06 }}
               className="flex flex-col gap-2 rounded-2xl border border-border p-5 md:flex-row md:items-center md:gap-6">
               <span className="flex items-center gap-3 md:w-52 md:shrink-0">
-                <span className="font-mono text-sm text-foreground/55">{String(i + 1).padStart(2, "0")}</span>
+                <span className="font-mono text-sm text-foreground/75">{String(i + 1).padStart(2, "0")}</span>
                 <span className="text-lg font-semibold">{layer}</span>
               </span>
               <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{detail}</p>

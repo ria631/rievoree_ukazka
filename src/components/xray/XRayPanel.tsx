@@ -64,7 +64,6 @@ export function XRayPanel() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Open the X-ray panel"
         aria-expanded={open}
         data-tour="xray-button"
         className={cn(
@@ -76,11 +75,11 @@ export function XRayPanel() {
         )}
       >
         <BrandMark className="size-6 rounded-[5px]" />
-        <span className="max-sm:sr-only">X-ray</span>
+        <span className="max-sm:sr-only">X-ray</span><span className="sr-only"> — open the panel</span>
         {events.length > 0 && (
-          <span className="rounded-full bg-ink px-1.5 py-px text-[12.5px] tabular-nums text-paper max-sm:absolute max-sm:-right-1 max-sm:-top-1 max-sm:text-[12px]">{events.length}</span>
+          <span aria-hidden className="rounded-full bg-ink px-1.5 py-px text-[12.5px] tabular-nums text-paper max-sm:absolute max-sm:-right-1 max-sm:-top-1 max-sm:text-[12px]">{events.length}</span>
         )}
-        <kbd className="rounded bg-ink/15 px-1.5 py-px text-[12.5px] max-sm:hidden [@media(pointer:coarse)]:hidden">X</kbd>
+        <kbd aria-hidden className="rounded bg-ink/15 px-1.5 py-px text-[12.5px] max-sm:hidden [@media(pointer:coarse)]:hidden">X</kbd>
       </button>
 
       <Sheet open={open} onOpenChange={setOpen} modal={false}>

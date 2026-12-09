@@ -142,7 +142,7 @@ export function RentRoll() {
 function UnitRow({ r }: { r: RollRow }) {
   return (
     <div className={cn(COLS, "border-b border-border/40 py-2 text-[14px] last:border-b-0 hover:bg-secondary/40")}>
-      <span className="min-w-0 font-mono text-xs text-muted-foreground" title={`${r.code} · ${r.use}`}>{r.code}<span className="block truncate text-[12px] text-muted-foreground/60">{r.use}</span></span>
+      <span className="min-w-0 font-mono text-xs text-muted-foreground" title={`${r.code} · ${r.use}`}>{r.code}<span className="block truncate text-[12px] text-muted-foreground">{r.use}</span></span>
       <span className="truncate">{r.tenant ?? <Chip tone="muted">Vacant</Chip>}</span>
       <span className="text-right font-mono tabular-nums text-muted-foreground">{num.format(r.area)}</span>
       <span className="whitespace-nowrap font-mono text-[12.5px] text-muted-foreground">
@@ -156,7 +156,7 @@ function UnitRow({ r }: { r: RollRow }) {
         {r.reversionPct == null ? "—" : signedPct(r.reversionPct, 0)}
       </span>
       <span className="text-right font-mono tabular-nums">
-        {r.arrears > 0 ? <span className="text-destructive">{eur.format(r.arrears)}<span className="block text-[12px] text-destructive/70">{r.arrearsDays} days</span></span> : <span className="text-muted-foreground/60">—</span>}
+        {r.arrears > 0 ? <span className="text-destructive">{eur.format(r.arrears)}<span className="block text-[12px] text-destructive">{r.arrearsDays} days</span></span> : <span className="text-muted-foreground">—</span>}
       </span>
     </div>
   )

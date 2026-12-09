@@ -12,7 +12,7 @@ export const TOTAL = "#5F8580"
 export const DOWN = "#F06A5D"
 export const RAMP = ["#A3E635", "#8ADB78", "#7FE3B6", "#5DBF96", "#3E8F6E", "#2C6B58"] // magnitude, big → small
 export const GRID = "#1D4340"
-export const AXIS = "#5F8580"
+export const AXIS = "#789F99"
 export const INK = "rgba(228,242,236,0.88)"
 export const SURFACE = "#0B2423"
 

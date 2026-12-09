@@ -35,7 +35,7 @@
   --signal-foreground: #061716;
   --teal: #5DCFDA;                         /* data, costs, "processing" */
   --gold: #E8C55A;                         /* waiting for a person */
-  --cold: #5F8580;                         /* muted text on cards */
+  --cold: #789F99;                         /* muted text on cards (4.5:1 on raised rows) */
   --destructive: #F06A5D;                  /* negative, anomaly, rejected */
   --destructive-foreground: #1A0705;
   --border: #1D4340;                       /* hairline */
@@ -66,7 +66,7 @@
   --accent-foreground: #16301F;
   --signal: #7FE3B6;
   --signal-foreground: #061716;
-  --cold: #5F8580;
+  --cold: #789F99;
   --destructive: #F06A5D;
   --destructive-foreground: #1A0705;
   --border: #1D4340;

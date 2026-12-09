@@ -485,7 +485,7 @@ function Skills() {
       <div className="tested">
         <div className="stat"><b>{FACTS.pgtap}</b><span>database assertions (pgTAP) against a real Postgres</span></div>
         <div className="stat"><b>{FACTS.unit}</b><span>unit tests: reporting maths, file reading, the code map</span></div>
-        <div className="stat"><b>{FACTS.deno}</b><span>Deno tests for the worker and the file reader</span></div>
+        <div className="stat"><b>{FACTS.deno}</b><span>Deno tests for the worker, the file reader and the demo sign-in</span></div>
         <div className="stat tests">
           <span className="k3">Three of them</span>
           <ul>
@@ -495,6 +495,12 @@ function Skills() {
           </ul>
         </div>
       </div>
+      <p className="tested-note">
+        And in a real browser: the demo from the landing to the X-ray on a desktop, an iPhone and an iPad, every page
+        scanned for accessibility, every Excel export read back (Playwright, under the site's own security headers).
+        A second script takes a new account through CSV, Excel, webhook and spreadsheet-link uploads, from review to
+        the books.
+      </p>
     </section>
   )
 }

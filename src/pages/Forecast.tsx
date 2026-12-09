@@ -93,7 +93,7 @@ export function Forecast() {
                     onChange={(e) => { setScenario("custom"); setDrivers((cur) => ({ ...cur, [d.key]: Number(e.target.value) })) }}
                     style={{ "--fill": `${((drivers[d.key] - d.min) / (d.max - d.min)) * 100}%` } as CSSProperties}
                     className="range-input mt-1 w-full" aria-label={d.label} />
-                  <span className="font-mono text-[12px] text-muted-foreground/70">{d.hint}</span>
+                  <span className="font-mono text-[12px] text-muted-foreground">{d.hint}</span>
                 </label>
               ))}
             </div>
@@ -157,7 +157,7 @@ export function Forecast() {
             <TableCard tour="fc-events" title="What drives it" hint="biggest first" className="flex flex-col">
               {/* On wide screens the list takes the outlook table's height and scrolls. */}
               <div className="relative max-h-[360px] min-h-0 flex-1 xl:max-h-none">
-              <div className="divide-y divide-border/50 overflow-auto xl:absolute xl:inset-0">
+              <div tabIndex={0} role="region" aria-label="What drives the forecast" className="divide-y divide-border/50 overflow-auto xl:absolute xl:inset-0">
                 {fc.events.map((e, i) => (
                   <div key={i} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">

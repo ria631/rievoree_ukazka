@@ -109,7 +109,7 @@ const k0 = (n: number) => (Math.round(n / 1000) === 0 ? "–" : `${n < 0 ? "−"
  *  (or actual − plan), open months the plan in italics. */
 function CashTable({ m, view }: { m: CashModel; view: View }) {
   const cell = (a: number | null, p: number, i: number, good: (v: number) => boolean) => {
-    if (!m.closed[i]) return <span className="italic text-muted-foreground/70">{view === "values" ? k0(p) : ""}</span>
+    if (!m.closed[i]) return <span className="italic text-muted-foreground">{view === "values" ? k0(p) : ""}</span>
     if (view === "values") return <span>{k0(a ?? 0)}</span>
     const v = (a ?? 0) - p
     return <span className={cn(Math.abs(v) < 500 ? "text-muted-foreground" : good(v) ? "text-accent" : "text-destructive")}>{k0(v)}</span>
@@ -129,7 +129,7 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
       <div className="min-w-[940px] pb-2">
         <div className={cn(cols, "border-b border-border py-2.5 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground")}>
           <span>€ thousands</span>
-          {m.months.map((mo, i) => <span key={mo} className={cn("text-right", m.closed[i] ? "text-foreground/80" : "text-muted-foreground/60")}>{mLabel(mo).slice(0, 3)}</span>)}
+          {m.months.map((mo, i) => <span key={mo} className={cn("text-right", m.closed[i] ? "text-foreground/80" : "text-muted-foreground")}>{mLabel(mo).slice(0, 3)}</span>)}
           <span className="text-right">{view === "values" ? "YTD" : "Var YTD"}</span>
           <span className="text-right">Plan FY</span>
         </div>
@@ -142,7 +142,7 @@ function CashTable({ m, view }: { m: CashModel; view: View }) {
           <div className={cn(cols, "border-t border-border py-2 font-mono text-[13px] font-semibold tabular-nums")}>
             <span className="font-sans text-[14px] text-foreground">Closing cash</span>
             {m.months.map((_, i) => (
-              <span key={i} className={cn("text-right", !m.closed[i] && "italic text-muted-foreground/70")}>{k0(m.closingOutlook[i])}</span>
+              <span key={i} className={cn("text-right", !m.closed[i] && "italic text-muted-foreground")}>{k0(m.closingOutlook[i])}</span>
             ))}
             <span className="text-right">{k0(m.opening + m.ytdActual)}</span>
             <span className="text-right text-muted-foreground">{k0(m.opening + m.fyPlan)}</span>

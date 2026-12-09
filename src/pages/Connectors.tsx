@@ -19,6 +19,7 @@ import {
   type Connector, type ConnectorKind, type SheetSyncResult,
 } from "@/lib/data/useConnectors"
 import { hasRole } from "@/app/nav"
+import { mLong } from "@/lib/data/period"
 
 const STATUS_TONE: Record<string, string> = {
   active: "bg-signal text-signal-foreground",
@@ -307,7 +308,7 @@ function SecretReveal({ connectorId, secret, onDone }: { connectorId: string; se
       <CopyRow label="Endpoint" value={url} mono />
       <details className="mt-3">
         <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Example (curl)</summary>
-        <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{curlExample(url, secret)}</pre>
+        <pre tabIndex={0} className="mt-2 overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{curlExample(url, secret)}</pre>
       </details>
       <Button size="xs" variant="ghost" className="mt-3 font-mono text-[11.5px] uppercase tracking-wider" onClick={onDone}>Done</Button>
     </div>
@@ -465,10 +466,7 @@ const money = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximum
 const num = (v: string | number | null | undefined) => (v == null || v === "" || Number(v) === 0 ? "" : money.format(Number(v)))
 
 /** "2026-10" → "Oct 2026". */
-function monthLabel(p: string): string {
-  const [y, m] = p.split("-").map(Number)
-  return new Date(Date.UTC(y, (m || 1) - 1, 1)).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" })
-}
+const monthLabel = (p: string) => mLong(p.slice(0, 7))
 
 /** "Oct 2026", or "Oct 2026 – Dec 2026 (3 months)" for a sheet spanning several. */
 function monthSpan(r: SheetSyncResult): string {
@@ -499,7 +497,7 @@ function SyncResult({ pending, result, error }: { pending: boolean; result: Shee
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1.5 font-mono text-[11.5px] uppercase tracking-widest">
         {stages.map((s, i) => (
           <li key={s.label} className="flex items-center gap-2">
-            {i > 0 && <ArrowRight className="size-3 text-muted-foreground/60" />}
+            {i > 0 && <ArrowRight className="size-3 text-muted-foreground" />}
             <span className={cn(
               "inline-flex items-center gap-1.5 rounded-full px-2 py-1 ring-1",
               failed && i === 0 ? "bg-destructive/10 text-destructive ring-destructive/30"

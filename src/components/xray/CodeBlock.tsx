@@ -27,7 +27,7 @@ export function CodeBlock({ code, lang, file, onExpand }: { code: string; lang: 
           </button>
         )}
       </div>
-      <div className="code-shiki code-shiki-sm max-h-72 overflow-auto">
+      <div tabIndex={0} className="code-shiki code-shiki-sm max-h-72 overflow-auto">
         {html != null
           // Safe: Shiki's escaped output of our own source text.
           ? <div dangerouslySetInnerHTML={{ __html: html }} />

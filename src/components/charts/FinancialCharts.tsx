@@ -43,7 +43,7 @@ export function ChartCard({ title, hint, tour, children, className }: { title: s
     // `tour` = the anchor the guided tour + X-RAY CODE inspector point at.
     <div data-tour={tour} className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-5 ${className ?? ""}`}>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em] text-foreground">{title}</h3>
+        <h2 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em] text-foreground">{title}</h2>
         {hint && <span className="text-[14px] text-muted-foreground">{hint}</span>}
       </div>
       {children}

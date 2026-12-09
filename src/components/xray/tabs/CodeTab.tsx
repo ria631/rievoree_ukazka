@@ -84,7 +84,7 @@ export function CodeTab() {
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3">
         {items.length === 0 && (
-          <p className="font-mono text-[12.5px] text-muted-foreground/70">reading the page…</p>
+          <p className="font-mono text-[12.5px] text-muted-foreground">reading the page…</p>
         )}
         {items.map(({ id, target }) => (
           <button key={id} onClick={() => openCode({ kind: "target", target })}

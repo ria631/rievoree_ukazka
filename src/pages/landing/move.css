@@ -93,7 +93,7 @@
 }
 
 /* the old sources: each lights up as its rows leave; all dim once switched over */
-@keyframes mig-dim{0%,72%{opacity:1}75%,95%{opacity:.45}99%,100%{opacity:1}}
+@keyframes mig-dim{0%,72%{opacity:1}75%,95%{opacity:.65}99%,100%{opacity:1}}
 @keyframes mig-s1{0%,4%{opacity:0}5.5%,11%{opacity:1}13%,100%{opacity:0}}
 @keyframes mig-s2{0%,11%{opacity:0}12.5%,18%{opacity:1}20%,100%{opacity:0}}
 @keyframes mig-s3{0%,18%{opacity:0}19.5%,25%{opacity:1}27%,100%{opacity:0}}
@@ -115,9 +115,9 @@
 @keyframes mig-g3{0%,33%{opacity:0}35%,58%{opacity:1}60%,100%{opacity:0}}
 
 /* the checks: faint while "checking…", then the value and a tick */
-@keyframes mig-c1{0%,50%{opacity:.5}52%,95%{opacity:1}99%,100%{opacity:.5}}
-@keyframes mig-c2{0%,56%{opacity:.5}58%,95%{opacity:1}99%,100%{opacity:.5}}
-@keyframes mig-c3{0%,62%{opacity:.5}64%,95%{opacity:1}99%,100%{opacity:.5}}
+@keyframes mig-c1{0%,50%{opacity:.7}52%,95%{opacity:1}99%,100%{opacity:.7}}
+@keyframes mig-c2{0%,56%{opacity:.7}58%,95%{opacity:1}99%,100%{opacity:.7}}
+@keyframes mig-c3{0%,62%{opacity:.7}64%,95%{opacity:1}99%,100%{opacity:.7}}
 @keyframes mig-w1{0%,50%{opacity:1}51.5%,97%{opacity:0}99%,100%{opacity:1}}
 @keyframes mig-v1{0%,50%{opacity:0}52%,95%{opacity:1}99%,100%{opacity:0}}
 @keyframes mig-w2{0%,56%{opacity:1}57.5%,97%{opacity:0}99%,100%{opacity:1}}

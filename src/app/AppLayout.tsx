@@ -365,7 +365,7 @@ function ExitDemo() {
 function DemoStrip({ email }: { email: string }) {
   const leave = useLeaveDemo()
   return (
-    <div data-tour="demo-strip" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-b border-accent/25 bg-accent/[0.09] px-4 py-2 text-center text-[14px] leading-snug text-foreground">
+    <section aria-label="Demo notice" data-tour="demo-strip" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-b border-accent/25 bg-accent/[0.09] px-4 py-2 text-center text-[14px] leading-snug text-foreground">
       <span className="inline-flex items-center gap-2">
         <FlaskConical className="size-4 flex-none text-accent" strokeWidth={2.2} aria-hidden />
         <span>
@@ -378,7 +378,7 @@ function DemoStrip({ email }: { email: string }) {
         <button onClick={() => void leave("/register")} className="relative rounded-md bg-accent px-2.5 py-1 text-[13px] font-semibold text-accent-foreground transition before:absolute before:-inset-x-1 before:-inset-y-2 hover:brightness-110">Create account</button>
         <button onClick={() => void leave("/")} className="relative px-1 text-[13.5px] font-semibold text-accent underline-offset-2 before:absolute before:-inset-x-1 before:-inset-y-3 hover:underline" title={`Signed in to the shared demo as ${email}`}>Leave demo</button>
       </span>
-    </div>
+    </section>
   )
 }
 

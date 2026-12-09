@@ -214,7 +214,7 @@ export function TieOut({ tour, label, left, right, leftLabel, rightLabel }: {
       </span>
       <span className="font-mono text-xs tabular-nums text-muted-foreground">
         {leftLabel} <span className="text-foreground">{money(left)}</span>
-        <span className="mx-2 text-muted-foreground/60">{ok ? "=" : "≠"}</span>
+        <span className="mx-2 text-muted-foreground">{ok ? "=" : "≠"}</span>
         {rightLabel} <span className="text-foreground">{money(right)}</span>
       </span>
       <span className={cn("font-mono text-[12.5px]", ok ? "text-signal" : "text-destructive")}>
@@ -261,7 +261,7 @@ export function FillScroll({ children }: { children: ReactNode }) {
   }, [check])
   return (
     <div className="relative min-h-0 flex-1 @min-[860px]:min-h-[320px]">
-      <div ref={ref} onScroll={check} className="max-h-[420px] overflow-auto @min-[860px]:absolute @min-[860px]:inset-0 @min-[860px]:max-h-none">
+      <div ref={ref} onScroll={check} tabIndex={0} role="region" aria-label="Scrollable list" className="max-h-[420px] overflow-auto @min-[860px]:absolute @min-[860px]:inset-0 @min-[860px]:max-h-none">
         {children}
       </div>
       <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-card to-transparent pb-1 font-mono text-[12px] text-muted-foreground transition-opacity", more ? "opacity-100" : "opacity-0")}>
@@ -275,7 +275,7 @@ export function TableCard({ tour, title, hint, children, className }: { tour?: s
   return (
     <div data-tour={tour} className={cn("min-w-0 overflow-hidden rounded-xl border border-border bg-card", className)}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 pb-3 pt-4 sm:px-[18px]">
-        <h3 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em]">{title}</h3>
+        <h2 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em]">{title}</h2>
         {hint && <span className="text-[14px] text-muted-foreground">{hint}</span>}
       </div>
       {children}

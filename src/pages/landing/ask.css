@@ -49,29 +49,29 @@
 .lp .mcp .xl-ico{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:6px;background:#107C41;color:#fff;font-weight:800;font-size:15px}
 .lp .mcp .xl-name{min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .lp .mcp .xl-name b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp .mcp .xl-name span{font-size:12px;color:#6B756F}
+.lp .mcp .xl-name span{font-size:12px;color:#59625D}
 .lp .mcp .xl-btn{margin-left:auto;flex:none;padding:6px 11px;border-radius:8px;background:#107C41;color:#fff;font-size:12px;font-weight:600}
 .lp .mcp .xl-grid{display:grid;font-size:12.5px}
 .lp .mcp .xl-row{display:grid;grid-template-columns:28px minmax(0,1fr) 108px}
 .lp .mcp .xl-row > span{padding:5px 9px;border-right:1px solid #E2E8E2;border-bottom:1px solid #E2E8E2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp .mcp .xl-row > span:last-child{border-right:0}
-.lp .mcp .xl-row .hd{padding:5px 0;background:#F0F3F0;color:#6B756F;font-size:11px;text-align:center}
+.lp .mcp .xl-row .hd{padding:5px 0;background:#F0F3F0;color:#59625D;font-size:11px;text-align:center}
 .lp .mcp .xl-row .num{text-align:right;font-variant-numeric:tabular-nums}
 .lp .mcp .xl-row .num.pos{color:#107C41;font-weight:700}
 .lp .mcp .xl-row .num.neg{color:#C4314B;font-weight:700}
 .lp .mcp .xl-tabs{display:flex;gap:2px;padding:0 8px;background:#F0F3F0;font-size:11.5px}
-.lp .mcp .xl-tabs span{padding:5px 10px;color:#6B756F}
+.lp .mcp .xl-tabs span{padding:5px 10px;color:#59625D}
 .lp .mcp .xl-tabs .on{background:#fff;color:#107C41;font-weight:700;box-shadow:inset 0 -2px 0 #107C41}
 
 .lp .mcp .chart{flex:1 1 150px;max-width:220px;display:flex;flex-direction:column;padding:10px 12px;border:1px solid #D9D2F5;border-radius:12px;background:linear-gradient(180deg,#FFFFFF,#F5F2FF)}
 .lp .mcp .chart-h{display:flex;flex-direction:column;margin:0;line-height:1.25}
 .lp .mcp .chart-h b{font-size:13px}
-.lp .mcp .chart-h span{font-size:11.5px;color:#6B756F}
+.lp .mcp .chart-h span{font-size:11.5px;color:#59625D}
 .lp .mcp .cbars{flex:1;min-height:110px;display:flex;align-items:flex-end;gap:7px;margin-top:10px;padding-bottom:2px;border-bottom:1px solid #DCD6EE}
 .lp .mcp .cbar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
 .lp .mcp .cbar i{display:block;width:100%;height:calc(var(--h) * 82%);border-radius:4px 4px 0 0;background:linear-gradient(180deg,#A3E635,#22A35A);transform-origin:50% 100%}
 .lp .mcp .cbar:last-child i{background:linear-gradient(180deg,#C084FC,#7C3AED)}
-.lp .mcp .cbar em{font-style:normal;font-size:10.5px;color:#6B756F}
+.lp .mcp .cbar em{font-style:normal;font-size:10.5px;color:#59625D}
 
 /* the booking: proposed (amber), then approved (green) — one spot */
 .lp .mcp .appr{display:grid;margin-left:36px;font-size:13.5px;font-weight:600}
@@ -82,7 +82,7 @@
 /* the input box: typed text is revealed by a cover sliding off it; the
    cover's left edge is the caret */
 .lp .mcp .inp{position:relative;display:flex;align-items:center;height:46px;margin:0 14px 14px;padding:0 50px 0 14px;border:1px solid #D3D8CC;border-radius:14px;background:#fff;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
-.lp .mcp .ph{position:absolute;left:14px;color:#8A938D}
+.lp .mcp .ph{position:absolute;left:14px;color:#6B7470}
 .lp .mcp .ty{position:absolute;left:14px;max-width:calc(100% - 66px);overflow:hidden;white-space:nowrap;color:#18221E;opacity:0}
 .lp .mcp .cv{position:absolute;top:0;bottom:0;left:0;right:-4px;background:#fff;border-left:2px solid #18221E;transform:translateX(100%)}
 .lp .mcp .send{position:absolute;right:8px;top:50%;display:grid;place-items:center;width:30px;height:30px;margin-top:-15px;border-radius:50%;background:#18221E;color:#D9F99D;font-size:15px;font-weight:800}

@@ -21,6 +21,7 @@
  * in specs.ts); this file turns that description into the workbook.
  */
 import type { DataBarRuleType, PaperSize } from "exceljs"
+import { dLong, localDay } from "@/lib/data/period"
 import { downloadBlob } from "@/lib/download"
 
 export type ColFormat = "eur" | "pct" | "int" | "num1" | "text" | "date"
@@ -137,7 +138,7 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
   const wb = new ExcelJS.Workbook()
   wb.creator = "X-Ray (sample data)"
   wb.created = new Date()
-  const exported = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+  const exported = dLong(localDay(new Date()))
 
   for (const sh of spec.sheets) {
     const n = sh.columns.length

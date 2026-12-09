@@ -18,7 +18,7 @@ import type { Forecast } from "@/lib/data/forecast"
 import { DOC_TYPES, type TbRow } from "@/lib/data/journal"
 import type { MonthPoint, Slice } from "@/lib/data/aggregate"
 import type { JournalMonth } from "@/lib/data/useJournal"
-import { daysBetween, mLabel, mLong } from "@/lib/data/period"
+import { daysBetween, dLong, mLabel, mLong } from "@/lib/data/period"
 import { shortCompanyName } from "@/lib/format"
 
 const file = (report: string, scope: string, period: string) => `X-Ray ${report} - ${shortCompanyName(scope)} - ${period}`
@@ -26,7 +26,6 @@ const ratio = (a: number, b: number) => (b ? a / b : null)
 const sumBy = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0)
 const pctText = (v: number | null) => (v === null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)} %`)
 const eurText = (v: number) => `${v < 0 ? "−" : ""}${Math.round(Math.abs(v)).toLocaleString("en-GB")} €`
-const dateText = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 
 /* ───────────── Overview ───────────── */
 
@@ -184,7 +183,7 @@ export function plSpec(p: { scope: string; periodLabel: string; model: PlRow[]; 
 
 export function rentRollSpec(p: { scope: string; asOf: string; rows: RollRow[]; k: RollKpis; expiry: { name: string; value: number; share: number }[] }): ReportSpec {
   const { k } = p
-  const period = `As at ${dateText(p.asOf)}`
+  const period = `As at ${dLong(p.asOf)}`
   const summary: SheetSpec = {
     name: "Summary", heading: "Rent roll summary",
     kpis: [
@@ -264,7 +263,7 @@ export function rentRollSpec(p: { scope: string; asOf: string; rows: RollRow[]; 
 
 export function arApSpec(p: { scope: string; asOf: string; ar: boolean; open: Invoice[]; aging: AgingRow[]; parties: Counterparty[]; names: Map<string, string> }): ReportSpec {
   const what = p.ar ? "Receivables" : "Payables"
-  const period = `Open items at ${dateText(p.asOf)}`
+  const period = `Open items at ${dLong(p.asOf)}`
   const items = [...p.open].sort((a, b) => a.due_date.localeCompare(b.due_date))
   const overdueDays = (i: Invoice) => Math.max(0, daysBetween(i.due_date, p.asOf))
   const total = sumBy(items, (i) => i.amount)

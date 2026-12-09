@@ -92,7 +92,7 @@ export function Journal() {
             <label className="ml-auto flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 focus-within:border-accent/60 max-sm:ml-0 max-sm:w-full max-sm:py-0">
               <Search className="size-3.5 text-muted-foreground" />
               <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Document no. or text…"
-                className="w-48 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground/60 max-sm:h-10 max-sm:w-full max-sm:min-w-0 max-sm:flex-1 max-sm:text-base" aria-label="Search journal" />
+                className="w-48 bg-transparent font-mono text-xs outline-none placeholder:text-muted-foreground max-sm:h-10 max-sm:w-full max-sm:min-w-0 max-sm:flex-1 max-sm:text-base" aria-label="Search journal" />
             </label>
           </div>
 
@@ -126,7 +126,7 @@ export function Journal() {
               {summary ? <VolumeStacked data={volume} types={DOC_TYPES} /> : <LoadingNote label="loading…" />}
             </ChartCard>
             <TableCard tour="jr-tb" title="Trial balance" hint={period === "all" ? `${months.length} months` : mLong(mk(period))}>
-              <div className="max-h-[300px] overflow-auto">
+              <div tabIndex={0} role="region" aria-label="Trial balance" className="max-h-[300px] overflow-auto">
                 <table className="w-full text-[13.5px]">
                   <thead className="sticky top-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground [&_th]:bg-card">
                     <tr className="border-b border-border"><th className="px-5 py-2 text-left font-normal">Account</th><th className="px-2 py-2 text-right font-normal">Debit</th><th className="px-5 py-2 text-right font-normal">Credit</th></tr>

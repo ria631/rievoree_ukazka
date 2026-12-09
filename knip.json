@@ -24,7 +24,8 @@
     "zod"
   ],
   "ignoreBinaries": [
-    "supabase"
+    "supabase",
+    "eval"
   ],
   "ignore": [
     "src/lib/database.types.ts"

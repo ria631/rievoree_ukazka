@@ -31,6 +31,7 @@ import { ClassifyAccounts } from "@/components/ClassifyAccounts"
 import { ChartEditor } from "@/components/ChartEditor"
 import { hasRole } from "@/app/nav"
 import { downloadBlob } from "@/lib/download"
+import { dLong, localDay } from "@/lib/data/period"
 
 // Status → badge tone, across the cold palette (teal = done, periwinkle = in
 // review, destructive = failed, muted = in-flight).
@@ -452,7 +453,7 @@ function UploadGuide() {
           ))}
           <li className="pt-1 text-sm text-muted-foreground">Different column names are fine — you can match them after choosing the file.</li>
         </ul>
-        <pre className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
+        <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-background p-3 font-mono text-[12.5px] leading-relaxed text-foreground/80">{TEMPLATE_CSV}</pre>
       </div>
     </details>
   )
@@ -495,7 +496,7 @@ function isStalled(b: Batch): boolean {
 
 function duplicateMessage(existing: UploadResult["existing"]): string {
   if (!existing) return "This file was already uploaded before — nothing new to import."
-  const when = new Date(existing.created_at).toLocaleDateString("en-GB", { day: "numeric", month: "short" })
+  const when = dLong(localDay(new Date(existing.created_at))).replace(/ \d{4}$/, "")
   const where = existing.status === "awaiting_review"
     ? "it is waiting for your review below"
     : existing.status === "loaded"

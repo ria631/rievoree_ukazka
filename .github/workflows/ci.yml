@@ -50,6 +50,38 @@ jobs:
           DENO_NO_PACKAGE_JSON: "1"
         run: deno test --node-modules-dir=none --allow-env supabase/functions/demo-session/
 
+  e2e:
+    name: Browser tests and data flows (Playwright on WebKit, axe, Excel; uploads through review)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+      - run: npm ci
+      - name: Start local stack (with the edge functions the demo gate needs)
+        env:
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci
+          SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: ci
+          SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: ci
+        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
+      - name: Data flows (sign-up, uploads, review, webhook, spreadsheet link, auto-approve)
+        run: npm run e2e:flows
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build:e2e
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
   migration-safety:
     name: Migration-safety scanner
     runs-on: ubuntu-latest
