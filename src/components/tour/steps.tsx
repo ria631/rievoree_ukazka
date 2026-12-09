@@ -38,7 +38,7 @@ interface TourAction {
   wait?: number
 }
 
-interface Step {
+export interface Step {
   id: string
   chapter: Chapter
   route?: string

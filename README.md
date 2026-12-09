@@ -31,7 +31,7 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
    the database would refuse the write anyway: every demo identity is read-only.
 6. Skim [`supabase/migrations/`](supabase/migrations) and
    [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
-   plus 262 vitest tests (reporting maths, file reading, the X-ray code map) and
+   plus 263 vitest tests (reporting maths, file reading, the X-ray code map) and
    21 Deno tests for the worker, the shared file reader and the demo sign-in.
    [`e2e/`](e2e) drives the built site in a real browser (Playwright): the demo
    on a desktop, an iPhone and an iPad, an accessibility scan of every page, and
@@ -181,7 +181,7 @@ supabase test db          # pgTAP (214): transform, z-score, load, tenant isolat
 cd worker && deno test    # the worker: CSV/XLSX parser + CSV-injection sanitizer
 deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
 deno test --allow-env supabase/functions/demo-session/   # the demo sign-in helpers
-npm test                  # 262 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
+npm test                  # 263 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
 npm run lint              # ESLint
 npm run build             # tsc -b (typecheck) + vite build
 bash scripts/check-migrations.sh   # migration-safety scanner (no fake-RLS)

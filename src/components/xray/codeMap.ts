@@ -240,27 +240,28 @@ export const CODE_MAP: Record<string, CodeTarget> = {
     { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },
   ] },
   "ingest-guide": { title: "What to upload", refs: [
-    { file: P("Ingest"), focus: "function UploadGuide", label: "the guide" },
+    { file: P("ingest/FormParts"), focus: "function UploadGuide", label: "the guide" },
   ] },
   "ingest-upload": { title: "Upload form", refs: [
-    { file: P("Ingest"), focus: "async function submit", label: "submit flow" },
+    { file: P("ingest/UploadForm"), focus: "async function submit", label: "submit flow" },
     { file: "supabase/functions/_shared/csv.ts", focus: "export function rowsFromGrid", label: "one reader (upload + webhook)" },
     { file: "src/lib/data/readXlsx.ts", focus: "export async function readXlsxGrid", label: "Excel in the browser" },
     { file: "src/lib/data/useBatches.ts", focus: "export function useUploadBatch", label: "upload call" },
   ] },
   "ingest-batches": { title: "Batches", refs: [
-    { file: P("Ingest"), focus: 'data-tour="ingest-batches"', label: "the table" },
+    { file: P("ingest/BatchList"), focus: 'data-tour="ingest-batches"', label: "the table" },
     { file: "src/lib/data/useBatches.ts", focus: "export function useBatches", label: "the query" },
   ] },
   "batch-detail": { title: "Batch review", refs: [
     { file: "src/components/BatchDetail.tsx", focus: "export function BatchDetail", label: "the review" },
+    { file: "src/components/batch/ApprovePanel.tsx", focus: "export function ApprovePanel", label: "approve or reject" },
     { file: MIG("20260607000002_etl_transform"), focus: "stddev_samp(m) as sd", label: "z-score screen" },
     { file: MIG("20261207000002_review_correctness"), focus: "-- The whole file or nothing.", label: "whole file or nothing" },
     { file: MIG("20261207000002_review_correctness"), focus: "create or replace function public.accept_flagged_account", label: "accept a stopped account" },
     { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },
   ] },
   "connectors-add": { title: "Add a connector", refs: [
-    { file: P("Connectors"), focus: "function CreateConnector", label: "the form" },
+    { file: P("connectors/CreateConnector"), focus: "function CreateConnector", label: "the form" },
     { file: CONN, focus: "create or replace function public.create_connector", label: "create (validated link)" },
     { file: SHEET, focus: "create or replace function private.normalize_sheet_url", label: "Sheets link → CSV" },
     { file: CONN, focus: "create or replace function private.connector_url_ok", label: "allowed hosts only" },
@@ -270,12 +271,12 @@ export const CODE_MAP: Record<string, CodeTarget> = {
     { file: SHEET, focus: "create or replace function public.sync_url_connector", label: "fetch (pg_net)" },
     { file: SHEET, focus: "create or replace function private.parse_csv_rows", label: "CSV parsed in SQL" },
     { file: CONN, focus: "create or replace function private.process_url_fetch", label: "preview / ingest" },
-    { file: P("Connectors"), focus: "function SyncResult", label: "the result panel" },
+    { file: P("connectors/SyncResult"), focus: "function SyncResult", label: "the result panel" },
   ] },
   "connectors-how": { title: "How connectors work", refs: [
     { file: SHEET, focus: "create or replace function private.run_connector_syncs", label: "hourly (pg_cron)" },
     { file: "supabase/functions/connector-webhook/index.ts", focus: "timingSafeEqual(signature", label: "HMAC verify" },
     { file: CONN, focus: "create or replace function public.ingest_connector_rows", label: "deliveries: dedup + recovery" },
-    { file: P("Connectors"), focus: "function HowItWorks", label: "this section" },
+    { file: P("connectors/HowItWorks"), focus: "function HowItWorks", label: "this section" },
   ] },
 }

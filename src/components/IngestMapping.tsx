@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useEffectEvent, useMemo, useState } from "react"
 import { AlertTriangle, Check, Columns3, Eye, EyeOff } from "lucide-react"
 import { SimpleSelect } from "@/components/ui/select"
 import { mapColumns, readFileGrid, isReadableFile, type AmountMode } from "@/lib/data/parseCsv"
@@ -79,22 +79,28 @@ export function IngestMapping({
   const readable = !!file && isReadableFile(file.name)
   const headers = parsed.headers
 
+  // The parent's callbacks and the latest rules, without re-running the effects below.
+  const emit = useEffectEvent((aliases: Record<string, string[]> | null, mode: AmountMode | null) => {
+    onChange(aliases)
+    onAmountMode?.(mode)
+  })
+  const guess = useEffectEvent((found: string[]) => guessMapping(found, rules ?? DEFAULT_RULES))
+
   // Read headers + sample rows when a file is chosen.
   useEffect(() => {
     let active = true
     setExpanded(false)
-    if (!file || !readable) { setParsed({ headers: [], samples: [] }); setMap({}); onChange(null); onAmountMode?.(null); return }
+    if (!file || !readable) { setParsed({ headers: [], samples: [] }); setMap({}); emit(null, null); return }
     readPreview(file).catch(() => ({ headers: [], samples: [] })).then((p) => {
       if (!active) return
       setParsed(p)
-      const guessed = guessMapping(p.headers, rules ?? DEFAULT_RULES)
+      const guessed = guess(p.headers)
       setMap(guessed)
       // Default the amount layout to whatever the guess found (signed amount vs split).
       setAmountMode(guessed.amount && !guessed.debit && !guessed.credit ? "signed" : "split")
     })
     return () => { active = false }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [file])
+  }, [file, readable])
 
   // The company's remembered column names can arrive after the file was
   // picked (company chosen second): fill in only what's still unmatched.
@@ -111,7 +117,7 @@ export function IngestMapping({
 
   // Emit the mapping as header_aliases (+ amount mode) whenever it changes.
   useEffect(() => {
-    if (!readable || headers.length === 0) { onChange(null); onAmountMode?.(null); return }
+    if (!readable || headers.length === 0) { emit(null, null); return }
     const aliases: Record<string, string[]> = {}
     for (const [field, col] of Object.entries(map)) {
       if (!col) continue
@@ -120,9 +126,7 @@ export function IngestMapping({
       if (amountMode === "split" && field === "amount") continue
       aliases[field] = [col]
     }
-    onChange(Object.keys(aliases).length ? aliases : null)
-    onAmountMode?.(amountMode)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    emit(Object.keys(aliases).length ? aliases : null, amountMode)
   }, [map, headers, readable, amountMode])
 
   // Fields shown depend on the amount layout the user picked.
