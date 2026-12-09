@@ -1,0 +1,32 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/*.{mjs,ts}",
+    "supabase/functions/*/index.ts",
+    "supabase/functions/**/*_test.ts",
+    "worker/src/main.ts",
+    "worker/src/*.test.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{mjs,ts}",
+    "supabase/functions/**/*.ts",
+    "worker/src/**/*.ts"
+  ],
+  "ignoreDependencies": [
+    "tailwindcss",
+    "tw-animate-css",
+    "jsr",
+    "postgres",
+    "@std/assert",
+    "@std/csv",
+    "xlsx",
+    "zod"
+  ],
+  "ignoreBinaries": [
+    "supabase"
+  ],
+  "ignore": [
+    "src/lib/database.types.ts"
+  ]
+}

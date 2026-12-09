@@ -19,9 +19,9 @@ import { DOC_TYPES, type TbRow } from "@/lib/data/journal"
 import type { MonthPoint, Slice } from "@/lib/data/aggregate"
 import type { JournalMonth } from "@/lib/data/useJournal"
 import { daysBetween, mLabel, mLong } from "@/lib/data/period"
+import { shortCompanyName } from "@/lib/format"
 
-const short = (n: string) => n.replace(/ s\.r\.o\.$| a\.s\.$/, "")
-const file = (report: string, scope: string, period: string) => `X-Ray ${report} - ${short(scope)} - ${period}`
+const file = (report: string, scope: string, period: string) => `X-Ray ${report} - ${shortCompanyName(scope)} - ${period}`
 const ratio = (a: number, b: number) => (b ? a / b : null)
 const sumBy = <T,>(xs: T[], f: (x: T) => number) => xs.reduce((s, x) => s + f(x), 0)
 const pctText = (v: number | null) => (v === null ? "–" : `${v >= 0 ? "+" : "−"}${Math.abs(v * 100).toFixed(1)} %`)
@@ -223,7 +223,7 @@ export function rentRollSpec(p: { scope: string; asOf: string; rows: RollRow[]; 
     ],
     rows: [
       ...sorted.map((r) => ({
-        property: short(r.property), code: r.code, use: r.use, area: r.area, tenant: r.tenant ?? "Vacant",
+        property: shortCompanyName(r.property), code: r.code, use: r.use, area: r.area, tenant: r.tenant ?? "Vacant",
         rentMonth: r.lease ? r.rentMonth : null, rentM2: r.lease ? r.rentM2 : null, ervMonth: r.ervMonth,
         rev: r.reversionPct === null ? null : r.reversionPct / 100, start: r.start, end: r.end,
         yearsLeft: r.lease ? r.yearsLeft : null, arrears: r.arrears || null, arrearsDays: r.arrearsDays || null,
@@ -245,7 +245,7 @@ export function rentRollSpec(p: { scope: string; asOf: string; rows: RollRow[]; 
     rows: [
       ...[...props.entries()].map(([name, rs]) => {
         const area = sumBy(rs, (r) => r.area)
-        return { name: short(name), units: rs.length, area, occ: ratio(sumBy(rs, (r) => (r.lease ? r.area : 0)), area),
+        return { name: shortCompanyName(name), units: rs.length, area, occ: ratio(sumBy(rs, (r) => (r.lease ? r.area : 0)), area),
           rent: sumBy(rs, (r) => (r.lease ? r.rentMonth * 12 : 0)), erv: sumBy(rs, (r) => r.ervMonth * 12), arrears: sumBy(rs, (r) => r.arrears) }
       }),
       { _kind: "total", name: "Total", units: p.rows.length, area: k.gla, occ: k.occupancyPct / 100, rent: k.passingPa, erv: k.ervPa, arrears: k.arrears },
@@ -285,7 +285,7 @@ export function arApSpec(p: { scope: string; asOf: string; ar: boolean; open: In
       { header: "Amount", key: "amount", format: "eur", width: 14 },
     ],
     rows: [
-      ...items.map((i) => ({ cp: i.counterparty, co: short(p.names.get(i.entity_id) ?? ""), doc: i.doc_no ?? "", issued: i.issued_date, due: i.due_date,
+      ...items.map((i) => ({ cp: i.counterparty, co: shortCompanyName(p.names.get(i.entity_id) ?? ""), doc: i.doc_no ?? "", issued: i.issued_date, due: i.due_date,
         days: overdueDays(i) || null, amount: i.amount })),
       { _kind: "total", cp: "Total", doc: `${items.length} invoices`, amount: total },
     ],
@@ -310,7 +310,7 @@ export function arApSpec(p: { scope: string; asOf: string; ar: boolean; open: In
       { header: "Overdue", key: "overdue", format: "eur", width: 14 }, { header: "Oldest (days)", key: "oldest", format: "int", width: 13 },
     ],
     rows: [
-      ...[...p.parties].sort((a, b) => b.open - a.open).map((c, i) => ({ rank: i + 1, name: c.name, co: short(p.names.get(c.entityId) ?? ""), count: c.count, open: c.open, overdue: c.overdue, oldest: c.oldest })),
+      ...[...p.parties].sort((a, b) => b.open - a.open).map((c, i) => ({ rank: i + 1, name: c.name, co: shortCompanyName(p.names.get(c.entityId) ?? ""), count: c.count, open: c.open, overdue: c.overdue, oldest: c.oldest })),
       { _kind: "total", name: "Total", count: sumBy(p.parties, (c) => c.count), open: sumBy(p.parties, (c) => c.open), overdue: sumBy(p.parties, (c) => c.overdue) },
     ],
   }
@@ -411,7 +411,7 @@ export function forecastSpec(p: { scope: string; fc: Forecast; scenario: string 
       { header: "What happens", key: "kind", width: 14 }, { header: "Month", key: "month", width: 11 }, { header: "Rent per year", key: "rentPa", format: "eur", width: 15 },
       { header: "Market rent per year", key: "ervPa", format: "eur", width: 18 },
     ],
-    rows: fc.events.map((e) => ({ property: short(e.property), unit: e.unit, tenant: e.tenant ?? "—", kind: e.kind === "expiry" ? "Lease ends" : e.kind === "signed" ? "New lease" : "Empty",
+    rows: fc.events.map((e) => ({ property: shortCompanyName(e.property), unit: e.unit, tenant: e.tenant ?? "—", kind: e.kind === "expiry" ? "Lease ends" : e.kind === "signed" ? "New lease" : "Empty",
       month: e.month === "now" ? "now" : mLabel(e.month), rentPa: e.rentPa, ervPa: e.ervPa })),
   }
   return { fileName: file("Forecast", p.scope, `FY ${fc.outlookYear} ${p.scenario}`), title: "Financial forecast", scope: p.scope, period: `Next 12 months · ${p.scenario} scenario`, sheets: [outlook, monthly, events] }

@@ -21,7 +21,8 @@
 --   stable internal keys). Their books — rent roll, AR/AP invoices, a balanced
 --   double-entry journal with document numbers, P&L and cash budgets, and one
 --   live upload at 'awaiting_review' with a real Utilities spike — are generated
---   by private.load_reporting_demo() (migration 38), deterministic, no random().
+--   by private.load_reporting_demo() (20261016000001_journal_documents_mv),
+--   deterministic, no random().
 -- ============================================================================
 
 -- Fixed UUIDs so the data is stable across resets (and referenceable below).
@@ -75,10 +76,10 @@ begin;
   update public.profiles set role = 'admin'       where id = 'd0000000-0000-4000-8000-000000000002';
   update public.profiles set role = 'manager'     where id = 'd0000000-0000-4000-8000-000000000003';
   -- viewer keeps the default 'viewer' role.
-  -- The same flags migration 34 sets on remote (it runs before these rows exist
+  -- The same flags 20261013000001_security_hardening_demo_lockdown sets on remote (it runs before these rows exist
   -- locally): every @demo.local account is the shared, read-only demo.
   update public.profiles set is_demo = true where lower(email) like '%@demo.local';
-  -- Never is_platform_staff: the password is public (migration 43).
+  -- Never is_platform_staff: the password is public (20261019000002_demo_never_staff).
 commit;
 
 -- ----------------------------------------------------------------------------
@@ -115,7 +116,7 @@ insert into public.entity_members (entity_id, user_id, granted_by) values
 -- ----------------------------------------------------------------------------
 -- 4. A per-entity ruleset override for the residential SPV (tighter z-threshold + CZK),
 --    to demonstrate that transform_batch prefers an entity override over the
---    global default seeded in migration 6.
+--    global default seeded in 20260607000001_validation_rulesets.
 -- ----------------------------------------------------------------------------
 insert into public.validation_rulesets (entity_id, version, rules)
 values (
@@ -139,7 +140,8 @@ values (
 
 -- ----------------------------------------------------------------------------
 -- 5. The books. All four demo entities ARE the shared read-only sample sandbox
---    (new registrants get membership to is_sample entities via migration 20).
+--    (is_sample; registrants get a private workspace of their own instead, see
+--    20260626000004_self_serve_provisioning).
 --    load_reporting_demo() generates 24 months of actuals up to the last closed
 --    month + 12 months of plan, for every SPV: chart of accounts, rent roll,
 --    invoices + payments, the journal, budgets, cash budget, and the live
@@ -149,12 +151,12 @@ update public.entities set is_sample = true;
 
 select private.load_reporting_demo();
 
--- The shared spreadsheet-link connector on the office SPV (migration 41).
+-- The shared spreadsheet-link connector on the office SPV (20261016000003_sheet_link_connector).
 select private.ensure_showcase_connector();
 
 -- ----------------------------------------------------------------------------
 -- 8. notify-review endpoint config (LOCAL ONLY) — the local half of the
---    local≠remote Vault guard for migration 17's pg_net trigger.
+--    local≠remote Vault guard for the pg_net trigger in 20260610000007_notify_review.
 --
 --    These are the standard, PUBLIC, fixed local demo values:
 --      * URL  : the internal Kong gateway hostname, reachable from the db
@@ -165,7 +167,7 @@ select private.ensure_showcase_connector();
 --               secret and NOT the remote key — it is identical on every local
 --               Supabase install, hence safe to commit here. The REAL remote
 --               service_role key is set on remote via vault.create_secret and is
---               NEVER committed (migration 17 header).
+--               NEVER committed (see the 20260610000007_notify_review header).
 --
 --    Placed at the END of seed (after transform/detect above): on `db reset`
 --    those calls run BEFORE these secrets exist, so the notify_review trigger

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { createClient } from "@supabase/supabase-js"
+import type { Database } from "@/lib/database.types"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { createInstrumentedFetch } from "@/lib/xray/instrumentedFetch"
 import { useXrayPanel } from "@/components/xray/XrayPanelContext"
 import { useAuth } from "@/lib/auth/useAuth"
 import { demoTokensFor, switchDemoIdentity } from "@/lib/demoSession"
+import { DEMO } from "@/lib/auth/demo"
 
 /**
  * RLS — "same query, three identities". The core demo moment: run the IDENTICAL
@@ -19,18 +21,18 @@ import { demoTokensFor, switchDemoIdentity } from "@/lib/demoSession"
  * as Manager gets an explicit "Switch the app" button below the cards.
  */
 
-// LOCAL + remote demo accounts. The shared password is the public demo
-// password, never a real secret; these accounts are DB-locked to read-only.
+// The demo identities the probe signs in as (sessions come from demo-session;
+// every one of them is read-only in the database).
 
 type Role = "viewer" | "manager" | "admin"
 
 // `useApp`: a demo visitor can also switch the app itself to this identity.
 const IDENTITIES: { role: Role; email: string; label: string; reason: string; useApp?: boolean }[] = [
-  { role: "viewer", email: "viewer@demo.local", label: "Viewer",
+  { role: "viewer", email: DEMO.viewer, label: "Viewer",
     reason: "my_entity_ids() — invited to one company" },
-  { role: "manager", email: "manager@demo.local", label: "Manager", useApp: true,
+  { role: "manager", email: DEMO.manager, label: "Manager", useApp: true,
     reason: "my_entity_ids() — assigned entities only" },
-  { role: "admin", email: "admin@demo.local", label: "Admin", useApp: true,
+  { role: "admin", email: DEMO.admin, label: "Admin", useApp: true,
     reason: "member of all four — a demo admin is never platform staff" },
 ]
 
@@ -43,8 +45,8 @@ interface RunResult {
   error?: string
 }
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL as string
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const URL_ = import.meta.env.VITE_SUPABASE_URL
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 /** Get a session for `email` (from the demo-session function, asked with the
  *  current demo session — no password exists), run THE query under that JWT,
@@ -61,11 +63,11 @@ async function probeAs(email: string): Promise<RunResult> {
   }
   try {
     // The identical query, now under this identity's JWT → RLS decides rows.
-    const probe = createClient(URL_, KEY, { accessToken: async () => token, global: { fetch: fetchX } })
+    const probe = createClient<Database>(URL_, KEY, { accessToken: async () => token, global: { fetch: fetchX } })
     const { data, error } = await probe.from("entities").select("id,name").order("name")
     return error
       ? { count: 0, names: [], error: error.message }
-      : { count: data.length, names: data.map((e) => e.name as string) }
+      : { count: data.length, names: data.map((e) => e.name) }
   } finally {
     // scope=local ends ONLY this probe's session. The demo accounts are shared:
     // a global sign-out would log out every visitor using them (you included).
@@ -187,7 +189,7 @@ export function RlsTab() {
 /** "Run as" only peeks — say so. */
 function SwitchHint({ error }: { error: string | null }) {
   const { isDemo, role, session } = useAuth()
-  const guest = session?.user.email === "demo@demo.local"
+  const guest = session?.user.email === DEMO.guest
   return (
     <div className="border-t border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
       <p>

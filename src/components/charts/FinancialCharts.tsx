@@ -6,7 +6,7 @@ import {
 } from "recharts"
 import type { WfStep } from "@/lib/data/aggregate"
 
-import { INCOME, COST, NOI, CASH, TOTAL, DOWN, UP, RAMP, GRID, AXIS, INK, SURFACE, BUCKET_COLORS, DOC_COLORS } from "./palette"
+import { INCOME, COST, NOI, CASH, TOTAL, DOWN, RAMP, GRID, AXIS, INK, SURFACE, BUCKET_COLORS, DOC_COLORS } from "./palette"
 export { COLORS, BUCKET_COLORS, DOC_COLORS } from "./palette"
 
 // Chart-internal animations are OFF: recharts/nivo animate in JavaScript, every
@@ -167,7 +167,7 @@ export function Waterfall({ steps, height = 300 }: { steps: WfStep[]; height?: n
     run += s.value
     return {
       name: s.name, base: Math.min(start, run), bar: Math.abs(s.value),
-      color: s.value > 0 ? UP : s.value < 0 ? DOWN : TOTAL, val: s.value, total: false,
+      color: s.value > 0 ? INCOME : s.value < 0 ? DOWN : TOTAL, val: s.value, total: false,
       lab: start === 0 && i === 0 ? eurShort(s.value) : signed(s.value),
     }
   })
@@ -186,7 +186,7 @@ export function Waterfall({ steps, height = 300 }: { steps: WfStep[]; height?: n
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[{ label: "Increase", color: UP }, { label: "Decrease", color: DOWN }, { label: "Total / level", color: TOTAL }]} />
+      <SeriesLegend items={[{ label: "Increase", color: INCOME }, { label: "Decrease", color: DOWN }, { label: "Total / level", color: TOTAL }]} />
     </div>
   )
 }
@@ -300,12 +300,12 @@ export function VarianceBars({ data }: { data: { name: string; value: number }[]
           <ReferenceLine x={0} stroke="#2C5C57" />
           <Tooltip content={<DarkTooltip fmt={signed} />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
           <Bar dataKey="value" name="vs budget" radius={4} barSize={16} isAnimationActive={ANIM}>
-            {data.map((d, i) => <Cell key={i} fill={d.value >= 0 ? UP : DOWN} />)}
+            {data.map((d, i) => <Cell key={i} fill={d.value >= 0 ? INCOME : DOWN} />)}
             <LabelList dataKey="value" content={EndLabel} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[{ label: "Better than budget", color: UP }, { label: "Worse than budget", color: DOWN }]} />
+      <SeriesLegend items={[{ label: "Better than budget", color: INCOME }, { label: "Worse than budget", color: DOWN }]} />
     </div>
   )
 }

@@ -15,7 +15,7 @@ export const AUTHOR = {
   cv: "",
 }
 
-export type ContactLink = { label: string; href: string; external: boolean }
+type ContactLink = { label: string; href: string; external: boolean }
 
 /** The contact links that are actually filled in, in display order. */
 export function contactLinks(): ContactLink[] {

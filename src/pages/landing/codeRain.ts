@@ -7,11 +7,12 @@
  * the report it ends up in. Real statements from the migrations. Then it
  * falls back into the rain, and again.
  *
- * Cost, on purpose: one 2D canvas for the rain at 3/4 resolution, ~24 frames
- * a second on a timer (none while the page scrolls, out of the layers off
- * screen; visibility from scroll position, not IntersectionObserver), each frame a translucent fill plus one glyph per falling column;
- * the money/code has its own small canvas, redrawn only in the cells that
- * change. Nothing runs while the hero is off screen or the tab is hidden.
+ * Cost, on purpose: one 2D canvas for the rain at 3/4 resolution, ~30 frames
+ * a second on a timer (paused while the page scrolls), each frame a
+ * translucent fill plus one glyph per falling column; the money/code has its
+ * own small canvas, redrawn only in the cells that change. Nothing runs while
+ * the hero is off screen (judged from the scroll position) or the tab is
+ * hidden.
  * Reduced motion: one still frame with the note.
  */
 import { KEYWORDS, SRC, excerpt } from "./repoSource"
@@ -22,7 +23,7 @@ import loadSql from "../../../supabase/migrations/20261031000001_sheet_link_mont
 
 export type Phase = "build" | "money" | "morph" | "code" | "release" | "rain"
 
-export interface CodeRainOpts {
+interface CodeRainOpts {
   host: HTMLElement // the hero: the rain covers it
   zone: HTMLElement // where the money forms
   fg: HTMLCanvasElement // its own canvas, inside zone

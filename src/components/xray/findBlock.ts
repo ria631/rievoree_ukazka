@@ -5,7 +5,7 @@
  * (`-- -------- name ----`) up to the next section. Returns [first, last] line
  * indexes, or null when the needle isn't in the file.
  */
-export type BlockLang = "sql" | "ts"
+type BlockLang = "sql" | "ts"
 
 const indent = (s: string) => s.length - s.trimStart().length
 const SQL_SECTION = /^\s*--\s*-{4,}/

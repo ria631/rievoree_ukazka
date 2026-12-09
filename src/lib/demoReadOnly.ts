@@ -11,14 +11,14 @@ import { isDemoEmail } from "@/lib/auth/demo"
  */
 const OPEN = "xray:demo-read-only"
 
-export class DemoReadOnlyError extends Error {
+class DemoReadOnlyError extends Error {
   constructor() {
     super("The shared demo is read-only. Create an account to save changes.")
     this.name = "DemoReadOnlyError"
   }
 }
 
-export function openDemoReadOnly() {
+function openDemoReadOnly() {
   window.dispatchEvent(new Event(OPEN))
 }
 

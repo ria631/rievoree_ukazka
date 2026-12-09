@@ -10,7 +10,7 @@ import { useTourControl } from "@/lib/tourBus"
 import { useRouterState } from "@tanstack/react-router"
 import { useAuth } from "@/lib/auth/useAuth"
 import { navGroupOf } from "@/app/nav"
-import { money } from "@/lib/format"
+import { money, shortCompanyName } from "@/lib/format"
 
 /** Shared building blocks of the reporting pages — one look, one vocabulary. */
 
@@ -103,7 +103,7 @@ export function FilterLabel({ label, children }: { label: string; children: Reac
  *  sits in the page header; otherwise a labelled control in a filter row. */
 export function EntitySelect({ value, onChange, names, inHeader }: { value: string; onChange: (v: string) => void; names: Map<string, string>; inHeader?: boolean }) {
   if (names.size < 2) return null
-  const options = [{ value: "all", label: `All companies (${names.size})` }, ...[...names.entries()].map(([id, name]) => ({ value: id, label: name.replace(/ s\.r\.o\.$/, "") }))]
+  const options = [{ value: "all", label: `All companies (${names.size})` }, ...[...names.entries()].map(([id, name]) => ({ value: id, label: shortCompanyName(name) }))]
   if (inHeader) return (
     <SimpleSelect aria-label="Company" value={value} onValueChange={onChange} options={options} size="default"
       className="h-[42px] min-w-[13rem] rounded-md border border-border bg-card px-3.5 font-sans text-sm font-semibold text-foreground hover:border-foreground/40" />

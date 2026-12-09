@@ -22,8 +22,9 @@ const facts = {
   // Every pgTAP file declares its assertion count: select plan(N);
   pgtap: sum(files("supabase/tests", /\.sql$/), /\bplan\(\s*(\d+)\s*\)/g),
   unit: unitTests(),
-  // The two Deno suites CI runs: the worker and the shared file reader.
-  deno: sum([...files("worker/src", /\.test\.ts$/), ...files("supabase/functions/_shared", /_test\.ts$/)], /\bDeno\.test\(/g),
+  // The Deno suites CI runs: the worker, the shared file reader and the demo sign-in.
+  deno: sum([...files("worker/src", /\.test\.ts$/), ...files("supabase/functions/_shared", /_test\.ts$/),
+    ...files("supabase/functions/demo-session", /_test\.ts$/)], /\bDeno\.test\(/g),
   migrations: files("supabase/migrations", /\.sql$/).length,
 }
 

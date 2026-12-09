@@ -18,10 +18,7 @@ import {
   useSetConnectorStatus, useRotateSecret, useSheetSync, webhookUrl, SAMPLE_SHEET_URL,
   type Connector, type ConnectorKind, type SheetSyncResult,
 } from "@/lib/data/useConnectors"
-
-function canManage(role: string | null) {
-  return role === "manager" || role === "admin" || role === "super_admin"
-}
+import { hasRole } from "@/app/nav"
 
 const STATUS_TONE: Record<string, string> = {
   active: "bg-signal text-signal-foreground",
@@ -66,7 +63,7 @@ export function Connectors() {
         <ErrorNote message={connectors.error.message} />
       ) : list.length === 0 ? (
         <EmptyNote title="No connectors yet"
-          hint={canManage(role) ? "Add one above — “Use the sample sheet” gets you a working link in one click." : "Your role doesn't manage connectors."} />
+          hint={hasRole(role, "manager") ? "Add one above — “Use the sample sheet” gets you a working link in one click." : "Your role doesn't manage connectors."} />
       ) : (
         <div className="grid gap-4">
           {list.map((c, i) => (
@@ -95,7 +92,7 @@ export function Connectors() {
       {/* In the demo the one thing to do is Sync now — so the shared sheet comes first. */}
       {isDemo && listSection}
 
-      {!canManage(role) ? (
+      {!hasRole(role, "manager") ? (
         <div className="mt-10 rounded-2xl bg-card px-6 py-6 text-sm leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
           Your role is read-only — connectors are managed by managers and admins.
         </div>

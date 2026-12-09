@@ -11,6 +11,7 @@ import { ExportButton } from "@/components/report/ExportButton"
 import { scopeName } from "@/lib/excel/report"
 import { overviewSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
+import { shortCompanyName } from "@/lib/format"
 
 // The treemap library is used only here: it loads with the card, not with the app.
 const ExpenseTreemap = lazy(() => import("@/components/charts/ExpenseTreemap").then((m) => ({ default: m.ExpenseTreemap })))
@@ -51,12 +52,11 @@ export function Dashboard() {
 
   const margin = revLtm ? noiLtm / revLtm : 0
   const walt = roll12?.k.walt ?? 0
-  const short = (n: string) => n.replace(/ s\.r\.o\.$/, "")
-  const scopeLabel = entityId !== "all" ? short(names.get(entityId) ?? "one company")
-    : names.size === 1 ? short([...names.values()][0]) : names.size === 2 ? "both companies" : `all ${names.size} companies`
+  const scopeLabel = entityId !== "all" ? shortCompanyName(names.get(entityId) ?? "one company")
+    : names.size === 1 ? shortCompanyName([...names.values()][0]) : names.size === 2 ? "both companies" : `all ${names.size} companies`
 
   const trend = useMemo(() => series.map((p) => ({ month: mLabel(p.month), revenue: p.revenue, opex: p.opex, noi: p.noi })), [series])
-  const byBuilding = useMemo(() => noiByEntity(scoped, new Map([...names].map(([k, v]) => [k, v.replace(/ s\.r\.o\.$/, "")])), ltm), [scoped, names, ltm])
+  const byBuilding = useMemo(() => noiByEntity(scoped, new Map([...names].map(([k, v]) => [k, shortCompanyName(v)])), ltm), [scoped, names, ltm])
   const costs = useMemo(() => opexByAccount(scoped, ltm), [scoped, ltm])
 
   return (

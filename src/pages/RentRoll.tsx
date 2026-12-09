@@ -13,6 +13,7 @@ import { scopeName } from "@/lib/excel/report"
 import { rentRollSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
+import { shortCompanyName } from "@/lib/format"
 
 type Status = "all" | "let" | "vacant" | "expiring"
 const COLS = "grid grid-cols-[96px_minmax(150px,1.6fr)_62px_150px_52px_82px_54px_54px_64px_86px] items-center gap-x-2.5 px-5"
@@ -38,7 +39,7 @@ export function RentRoll() {
   const k = useMemo(() => rollKpis(all), [all])
   const expiry = useMemo(() => expiryProfile(all), [all])
   const conc = useMemo(() => tenantConcentration(all, 7), [all])
-  const tenants = conc.filter((t) => !t.name.startsWith("Other")).map((t) => ({ name: t.name.replace(/ s\.r\.o\.$| a\.s\.$/, ""), value: t.share }))
+  const tenants = conc.filter((t) => !t.name.startsWith("Other")).map((t) => ({ name: shortCompanyName(t.name), value: t.share }))
   const topShare = tenants.reduce((s, t) => s + t.value, 0)
   const [closed, setClosed] = useState<Set<string> | null>(null)
 

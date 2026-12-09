@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { createMyEntity, renameMyEntity, deleteMyEntity, type ProvisionMode } from "@/lib/auth/mfa"
 
-export interface MyEntity {
+interface MyEntity {
   id: string
   name: string
 }

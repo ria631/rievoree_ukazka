@@ -3,20 +3,20 @@ import { Check, Sparkles } from "lucide-react"
 import { leaveDemo } from "@/lib/demoSession"
 import { cn } from "@/lib/utils"
 
-/**
- * Shown in the shared read-only demo wherever a real workspace would let you
- * act — manage people, upload documents, connect sources. It explains what
- * that page does in your own workspace and offers the way there (leaving the
- * demo in this browser first, see leaveDemo).
- */
+/** Leave the shared demo in this browser (see leaveDemo), then open a page. */
 export function useLeaveDemo() {
   const navigate = useNavigate()
-  return async (to: "/register" | "/login") => {
+  return async (to: "/" | "/register" | "/login") => {
     await leaveDemo()
     navigate({ to })
   }
 }
 
+/**
+ * Shown in the shared read-only demo wherever a real workspace would let you
+ * act — manage people, upload documents, connect sources. It explains what
+ * that page does in your own workspace and offers the way there.
+ */
 export function OwnWorkspacePrompt({ title, body, points, compact = false }: {
   title: string
   body: string

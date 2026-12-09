@@ -42,7 +42,7 @@ function record(url: URL, method: string, page: string, startedAt: number, statu
 }
 
 /** Map a Supabase API path onto a human-readable target. */
-function classify(url: URL): { kind: XRayEventKind; target: string } {
+export function classify(url: URL): { kind: XRayEventKind; target: string } {
   const path = url.pathname
   const rpc = path.match(/\/rest\/v1\/rpc\/([^/?]+)/)
   if (rpc) return { kind: "rpc", target: rpc[1] }

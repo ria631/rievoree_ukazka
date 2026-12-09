@@ -12,6 +12,7 @@ import { scopeName } from "@/lib/excel/report"
 import { forecastSpec } from "@/lib/excel/specs"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
+import { shortCompanyName } from "@/lib/format"
 
 type Scenario = keyof typeof SCENARIOS | "custom"
 const k = (n: number) => (Math.round(n / 1000) === 0 ? "–" : `${n < 0 ? "(" : ""}${Math.abs(Math.round(n / 1000)).toLocaleString("en-IE")}${n < 0 ? ")" : ""}`)
@@ -162,7 +163,7 @@ export function Forecast() {
                     <div className="min-w-0">
                       <div className="truncate text-sm">{e.tenant ?? `Unit ${e.unit} — vacant`}</div>
                       <div className="truncate font-mono text-[12px] text-muted-foreground">
-                        {e.property.replace(/ s\.r\.o\.$/, "")} · {e.unit} · ERV {eurShort(e.ervPa)} p.a.
+                        {shortCompanyName(e.property)} · {e.unit} · ERV {eurShort(e.ervPa)} p.a.
                       </div>
                     </div>
                     <div className="text-right">

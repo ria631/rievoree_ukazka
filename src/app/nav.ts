@@ -6,7 +6,12 @@ import {
 
 /** The product nav — shared by the sidebar and the page-header crumbs. */
 export type Role = "viewer" | "manager" | "admin" | "super_admin"
-export const RANK: Record<string, number> = { viewer: 0, manager: 1, admin: 2, super_admin: 3 }
+const RANK: Record<string, number> = { viewer: 0, manager: 1, admin: 2, super_admin: 3 }
+
+/** True when `role` is at least `min`; an unknown or missing role counts as a viewer. */
+export function hasRole(role: string | null | undefined, min: Role): boolean {
+  return (RANK[role ?? ""] ?? 0) >= RANK[min]
+}
 
 export interface NavItem {
   to: string

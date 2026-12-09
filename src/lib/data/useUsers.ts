@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { supabase } from "@/lib/supabase"
+import { supabase, fromJson } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 
 export type AppRole = "super_admin" | "admin" | "manager" | "viewer"
@@ -26,7 +26,7 @@ export function useOrgMembers() {
     queryFn: async (): Promise<OrgMember[]> => {
       const { data, error } = await supabase.rpc("list_org_members")
       if (error) throw new Error(error.message)
-      return (data ?? []) as OrgMember[]
+      return fromJson<OrgMember[] | null>(data) ?? []
     },
   })
 }
@@ -48,17 +48,6 @@ export function useIsSuperAdmin() {
 function useInvalidate() {
   const qc = useQueryClient()
   return () => qc.invalidateQueries({ queryKey: ["org_members"] })
-}
-
-export function useAddMember() {
-  const invalidate = useInvalidate()
-  return useMutation({
-    mutationFn: async (v: { entityId: string; email: string }) => {
-      const { error } = await supabase.rpc("add_org_member", { p_entity_id: v.entityId, p_email: v.email })
-      if (error) throw new Error(error.message)
-    },
-    onSuccess: invalidate,
-  })
 }
 
 export function useRemoveMember() {
@@ -94,7 +83,7 @@ export function useSetUserActive() {
   })
 }
 
-export interface InviteUserResult { status: string; user_id: string; email: string }
+interface InviteUserResult { status: string; user_id: string; email: string }
 
 /** Invite a new user by email (sends an invite link — they set their own password). */
 export function useInviteUser() {

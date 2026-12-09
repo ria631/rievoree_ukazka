@@ -113,7 +113,6 @@
 
   --font-sans: "Saira", "Saira Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Saira Condensed", "Saira Condensed Fallback", ui-sans-serif, sans-serif;
-  --font-stencil: "Big Shoulders Stencil Display", "Big Shoulders Stencil Display Fallback", sans-serif;
   --font-poster: "Big Shoulders Display", "Big Shoulders Display Fallback", sans-serif;
   --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -158,23 +157,6 @@
   .shadow-soft {
     box-shadow: 0 12px 40px -18px oklch(0 0 0 / 0.8);
   }
-  /* Legacy decor stubs — neutralised for the bold-dark direction (kept so older
-     references don't break; no gradient mesh / organic blobs in editorial). */
-  .bg-mesh { background-image: none; }
-  .blob { border-radius: 0.5rem; }
-
-  /* Emerald accent glow for display accent words. */
-  .glow-accent {
-    text-shadow: 0 0 28px oklch(0.72 0.12 158 / 0.45);
-  }
-  /* Display headline: square condensed, tight, uppercase editorial banner. */
-  .display {
-    font-family: var(--font-display);
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 0.92;
-  }
-  .stencil { font-family: var(--font-stencil); font-weight: 800; }
   /* Solid heavy poster face (Big Shoulders Display) — fintech-poster taglines. */
   .poster { font-family: var(--font-poster); font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; }
 

@@ -27,12 +27,13 @@
 import { createClient } from "jsr:@supabase/supabase-js@2"
 
 // Self-contained on purpose (no ../_shared import): the file can be pasted into
-// the dashboard's function editor as is.
+// the dashboard's function editor as is. The helpers are exported for
+// index_test.ts.
 // Browsers may call this only from the site itself (and from localhost while
 // developing); DEMO_ALLOWED_ORIGINS adds more, comma-separated.
 const SITE = "https://rievoree-ukazka.vercel.app"
 const EXTRA_ORIGINS = (Deno.env.get("DEMO_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean)
-function corsFor(req: Request): Record<string, string> {
+export function corsFor(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? ""
   const allowed = origin === SITE || EXTRA_ORIGINS.includes(origin)
     || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
@@ -60,7 +61,7 @@ const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 /** The caller's address. Cloudflare sets cf-connecting-ip itself, so a client
  *  can't choose it; the forwarded-for chain is only a fallback, and the gate's
  *  ceiling for all addresses together limits what a forged one can do. */
-function clientAddress(req: Request): { ip: string; source: "cf" | "forwarded" | "none" } {
+export function clientAddress(req: Request): { ip: string; source: "cf" | "forwarded" | "none" } {
   const cf = (req.headers.get("cf-connecting-ip") ?? "").trim()
   if (cf) return { ip: cf, source: "cf" }
   const forwarded = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean)
@@ -69,7 +70,7 @@ function clientAddress(req: Request): { ip: string; source: "cf" | "forwarded" |
 }
 
 /** The address hashed with a server secret — enough to rate-limit, useless to anyone else. */
-async function addressHash(ip: string): Promise<string> {
+export async function addressHash(ip: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${SERVICE_ROLE_KEY}`))
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("")
 }

@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint    # ESLint (hooks rules, TS recommended)
+      - run: npm run knip    # no unused files, exports or dependencies
       - run: npm test        # vitest: reporting maths, file reading, the X-ray code map
       - run: node scripts/site-facts.mjs --check   # test and migration counts on the landing page and in the README
       - run: npm run build   # tsc -b && vite build
@@ -44,6 +45,10 @@ jobs:
         env:
           DENO_NO_PACKAGE_JSON: "1"
         run: deno test --node-modules-dir=none supabase/functions/_shared/
+      - name: Test the demo sign-in helpers
+        env:
+          DENO_NO_PACKAGE_JSON: "1"
+        run: deno test --node-modules-dir=none --allow-env supabase/functions/demo-session/
 
   migration-safety:
     name: Migration-safety scanner
@@ -71,3 +76,7 @@ jobs:
         run: supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
       - name: Run pgTAP suite
         run: supabase test db
+      - name: Database types match the migrations
+        run: |
+          supabase gen types typescript --local --schema public | sed '1{/^$/d}' > src/lib/database.types.ts
+          git diff --exit-code src/lib/database.types.ts

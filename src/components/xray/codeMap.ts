@@ -234,7 +234,7 @@ export const CODE_MAP: Record<string, CodeTarget> = {
 
   // ---- Upload / review ----------------------------------------------------
   "role-switch": { title: "Demo role switch", refs: [
-    { file: "src/app/AppLayout.tsx", focus: "function TopRoleSwitch", label: "the switch" },
+    { file: "src/app/AppLayout.tsx", focus: "function RoleSwitch", label: "the switch" },
     { file: "src/lib/demoSession.ts", focus: "export async function demoTokensFor", label: "ask for another identity" },
     { file: "supabase/functions/demo-session/index.ts", focus: "Deno.serve(", label: "the session (edge function)" },
     { file: MIG("20261207000001_demo_write_lock"), focus: "create or replace function private.block_demo_row_writes", label: "demo write block" },

@@ -6,7 +6,7 @@ import { downloadObject } from "./storage.ts";
 // postgres@3 uses `export =`, so the row-client type is reached via the value.
 type Sql = ReturnType<typeof postgres>;
 
-export interface QueueJob {
+interface QueueJob {
   id: string; // bigint → string in postgres.js
   batch_id: string;
   job_type: string;
@@ -21,8 +21,8 @@ interface BatchRow {
   period: string;
 }
 
-// Stable, container-recognisable worker identity for the X-ray "who holds this
-// job" view. Priority: explicit WORKER_ID (pin a human name across recreates) →
+// Stable, container-recognisable worker identity, shown as the job's holder in
+// the X-ray pipeline view. Priority: explicit WORKER_ID (pin a human name across recreates) →
 // HOSTNAME (Docker sets it to the container id; stable across in-place restarts)
 // + pid (distinguishes the process instance, so a stale lock from a dead process
 // is visibly different from the live one).

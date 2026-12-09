@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
 import { useCoarsePointer } from "@/lib/useMedia"
 import { Link } from "@tanstack/react-router"
-import { useExploreDemo } from "@/app/AppShell"
+import { openDemoGate } from "@/lib/demoSession"
 import { AUTHOR, EVIDENCE, TOP_TESTS, contactLinks, repoUrl } from "@/lib/author"
 import { usePageMeta } from "@/lib/pageMeta"
 import { FILES, SRC, hl } from "./landing/repoSource"
@@ -13,6 +13,7 @@ import { Desk, SkeletonList } from "./landing/Desk"
 import FACTS from "@/lib/siteFacts.json"
 import { watchInView } from "./landing/viewport"
 import "./landing/landing.css"
+import { DEMO } from "@/lib/auth/demo"
 
 /**
  * The landing — a portfolio first, a product second. It says up front what the
@@ -29,7 +30,6 @@ import "./landing/landing.css"
  */
 export function Landing() {
   const touch = useCoarsePointer()
-  const { busy, explore } = useExploreDemo()
   const bar = useRef<HTMLElement>(null)
   const hero = useRef<HTMLElement>(null)
   const close = useRef<HTMLElement>(null)
@@ -69,7 +69,7 @@ export function Landing() {
   )
 
   const demoBtn = (cls: string, label = "Open the live demo") => (
-    <button className={`btn ${cls}`} onClick={() => void explore()} disabled={busy}>{busy ? "Opening…" : label}</button>
+    <button className={`btn ${cls}`} onClick={openDemoGate}>{label}</button>
   )
   const contacts = contactLinks()
 
@@ -192,8 +192,8 @@ export function Landing() {
 const ENTS = ["Danube Office Park", "Riverside Retail Park", "Lindenhof Residences", "Westgate Logistics Hub"]
 const ROLES = {
   admin: { who: "admin@demo.local", see: [0, 1, 2, 3], line: 3, note: "The admin passes the first test, is_admin(), so every company comes back." },
-  manager: { who: "manager@demo.local", see: [0, 1], line: 4, note: "A manager isn't an admin, so only the companies on their membership list come back." },
-  viewer: { who: "viewer@demo.local", see: [0], line: 4, note: "This viewer was invited to one company. The other three never leave the database." },
+  manager: { who: DEMO.manager, see: [0, 1], line: 4, note: "A manager isn't an admin, so only the companies on their membership list come back." },
+  viewer: { who: DEMO.viewer, see: [0], line: 4, note: "This viewer was invited to one company. The other three never leave the database." },
 } as const
 type RoleKey = keyof typeof ROLES
 

@@ -10,11 +10,10 @@ import { supabase } from "@/lib/supabase"
  * sign-in form can't open them.
  */
 
-const URL_ = import.meta.env.VITE_SUPABASE_URL as string
-const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+const URL_ = import.meta.env.VITE_SUPABASE_URL
+const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 const ENDPOINT = `${URL_}/functions/v1/demo-session`
 
-export const DEMO_GUEST = "demo@demo.local"
 const REMEMBER = "xray-demo-email"
 const LEFT = "xray-demo-left"
 

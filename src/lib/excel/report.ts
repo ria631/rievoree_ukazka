@@ -20,6 +20,8 @@
  * nothing until then. Each report page describes its sheets (ReportSpec, built
  * in specs.ts); this file turns that description into the workbook.
  */
+import type { DataBarRuleType, PaperSize } from "exceljs"
+import { downloadBlob } from "@/lib/download"
 
 export type ColFormat = "eur" | "pct" | "int" | "num1" | "text" | "date"
 
@@ -146,7 +148,7 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     const ws = wb.addWorksheet(safeSheetName(sh.name), {
       views: [{ state: "frozen", ySplit: hdr, xSplit: wide ? 1 : 0, showGridLines: false }],
       // Very wide sheets (12 months + totals) print on A3 so the figures stay legible.
-      pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: (n > 12 ? 8 : 9) as never,
+      pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: (n > 12 ? 8 : 9) as PaperSize, // 8 = A3, 9 = A4
         margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 } },
       properties: { defaultRowHeight: 19, tabColor: { argb: kpis.length ? C.lime : C.ink } },
       headerFooter: { oddFooter: `&L&8&K5B6B65X-Ray · ${spec.scope.replace(/&/g, "&&")} · sample data&R&8&K5B6B65Page &P of &N` },
@@ -275,10 +277,11 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
       const lineRows = sh.rows.map((r, i) => ((r._kind ?? "line") === "line" ? hdr + 1 + i : 0)).filter(Boolean)
       if (!lineRows.length) continue
       const ref = `${colLetter(ci)}${Math.min(...lineRows)}:${colLetter(ci)}${Math.max(...lineRows)}`
-      ws.addConditionalFormatting({
-        ref,
-        rules: [{ type: "dataBar", priority: 1, gradient: false, cfvo: [{ type: "num", value: 0 }, { type: "max" }], color: { argb: C.bar } } as never],
-      })
+      // exceljs writes a data bar's colour but its types leave the field out.
+      const bar: DataBarRuleType & { color: { argb: string } } = {
+        type: "dataBar", priority: 1, gradient: false, cfvo: [{ type: "num", value: 0 }, { type: "max" }], color: { argb: C.bar },
+      }
+      ws.addConditionalFormatting({ ref, rules: [bar] })
     }
 
     if (sh.filter && sh.rows.length) ws.autoFilter = { from: { row: hdr, column: 1 }, to: { row: lastLine, column: n } }
@@ -294,14 +297,7 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
 
   const buf = await wb.xlsx.writeBuffer()
   const blob = new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `${safeFileName(spec.fileName)}.xlsx`
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+  downloadBlob(blob, `${safeFileName(spec.fileName)}.xlsx`)
 }
 
 /** "All companies (4)" or the chosen company's name — the same words the page shows. */

@@ -22,6 +22,8 @@ import {
   useSetMemberRole, useSetUserActive, useInviteUser, useResetPassword, useResetMfa,
   type OrgMember, type AppRole,
 } from "@/lib/data/useUsers"
+import { hasRole } from "@/app/nav"
+import { shortCompanyName } from "@/lib/format"
 
 const ALL_ROLES: { value: AppRole; label: string }[] = [
   { value: "viewer", label: "Viewer" },
@@ -30,10 +32,6 @@ const ALL_ROLES: { value: AppRole; label: string }[] = [
   { value: "super_admin", label: "Super admin" },
 ]
 const ADMIN_ROLES = ALL_ROLES.filter((r) => r.value === "viewer" || r.value === "manager")
-
-function isAdminRole(role: string | null) {
-  return role === "admin" || role === "super_admin"
-}
 
 /**
  * In the shared demo there is no team to manage: no list is fetched and the
@@ -67,7 +65,7 @@ function UserAdmin() {
   const superQ = useIsSuperAdmin()
   const isSuper = superQ.data === true
 
-  if (!isAdminRole(role)) {
+  if (!hasRole(role, "admin")) {
     return (
       <div className="relative">
         <PageHead />
@@ -258,7 +256,7 @@ function MemberRow({ member: m, isSuper }: { member: OrgMember; isSuper: boolean
           )}
         </TableCell>
         <TableCell className="max-w-[18rem] whitespace-normal font-mono text-[12.5px] leading-snug text-muted-foreground">
-          {m.entities.length ? m.entities.map((e) => e.name.replace(/ s\.r\.o\.$/, "")).join(", ") : "—"}
+          {m.entities.length ? m.entities.map((e) => shortCompanyName(e.name)).join(", ") : "—"}
         </TableCell>
         <TableCell>
           {m.mfa_verified

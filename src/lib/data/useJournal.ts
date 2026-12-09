@@ -95,14 +95,15 @@ export function useDocumentLines(doc: JournalDoc | null) {
     queryKey: ["journal-lines", user?.id ?? "anon", doc?.entity_id, doc?.doc_no],
     enabled: Boolean(user && doc),
     queryFn: async (): Promise<JournalLine[]> => {
+      if (!doc) return []
       let q = supabase.from("journal_entries")
         .select("id, txn_date, description, debit, credit, flow, accounts(code, name)")
-        .eq("entity_id", doc!.entity_id)
+        .eq("entity_id", doc.entity_id)
       // Upload batches carry no document number — their lines are the batch.
-      q = doc!.doc_type === "UP" ? q.eq("batch_id", doc!.batch_id).is("doc_no", null) : q.eq("doc_no", doc!.doc_no)
+      q = doc.doc_type === "UP" && doc.batch_id ? q.eq("batch_id", doc.batch_id).is("doc_no", null) : q.eq("doc_no", doc.doc_no)
       const { data, error } = await q.order("id").limit(200)
       if (error) throw error
-      return (data ?? []).map((l) => ({ ...l, debit: Number(l.debit), credit: Number(l.credit) })) as unknown as JournalLine[]
+      return (data ?? []).map((l) => ({ ...l, debit: Number(l.debit), credit: Number(l.credit) }))
     },
   })
 }

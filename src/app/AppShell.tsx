@@ -100,14 +100,9 @@ function PaperLayout({ path }: { path: string }) {
   )
 }
 
-/** Open the demo gate (an email, then the guest demo session — see DemoGate). */
-export function useExploreDemo() {
-  return { busy: false, explore: openDemoGate }
-}
-
+/** Opens the demo gate (an email, then the guest demo session — see DemoGate). */
 function ExploreDemoButton({ className, label }: { className?: string; label: string }) {
-  const { busy, explore } = useExploreDemo()
-  return <button onClick={() => void explore()} disabled={busy} className={className}>{busy ? "Opening…" : label}</button>
+  return <button onClick={openDemoGate} className={className}>{label}</button>
 }
 
 // Friendly 404 for a signed-in user who hits an unknown route.

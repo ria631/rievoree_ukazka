@@ -13,6 +13,7 @@ import { CODE_MAP } from "@/components/xray/codeMap"
 import { STEPS, QUICK_STEPS, CHAPTERS, type Chapter } from "@/components/tour/steps"
 import { AskFeedback } from "@/components/tour/slots"
 import { switchDemoIdentity } from "@/lib/demoSession"
+import { DEMO } from "@/lib/auth/demo"
 
 /**
  * Guided tour. It drives the real app: for
@@ -31,7 +32,7 @@ import { switchDemoIdentity } from "@/lib/demoSession"
  * content once per step.
  */
 const SEEN_KEY = "xray-tour-choice"
-const MANAGER = "manager@demo.local"
+const MANAGER = DEMO.manager
 // Space kept clear at the top: the sticky menu bar (and its page tabs).
 const headerH = () => {
   const r = document.querySelector("[data-shell-top]")?.getBoundingClientRect()

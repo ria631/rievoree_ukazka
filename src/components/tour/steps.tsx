@@ -19,7 +19,7 @@ export const CHAPTERS: Chapter[] = [
   "X-ray", "Upload data", "Connectors", "Your turn",
 ]
 
-export interface TourAction {
+interface TourAction {
   /** data-tour id the cursor moves onto. */
   to: string
   /** What the agent says it's doing, shown live in the card. */
@@ -38,7 +38,7 @@ export interface TourAction {
   wait?: number
 }
 
-export interface Step {
+interface Step {
   id: string
   chapter: Chapter
   route?: string

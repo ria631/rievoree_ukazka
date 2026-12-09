@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { supabase } from "@/lib/supabase"
+import { supabase, asJson, fromJson } from "@/lib/supabase"
 import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 
@@ -114,7 +114,7 @@ export function useUploadBatch() {
         for (let attempt = 0; attempt < 2; attempt++) {
           const { error } = await supabase.rpc("process_uploaded_rows", {
             p_batch_id: result.batch_id,
-            p_rows: args.rows,
+            p_rows: asJson(args.rows),
           })
           failure = error ? error.message : null
           if (!failure) break
@@ -163,10 +163,11 @@ export function useLoadPreview(batchId: string | null, enabled: boolean) {
   return useQuery({
     queryKey: ["batch_load_preview", batchId ?? "none"],
     enabled: Boolean(batchId) && enabled,
-    queryFn: async (): Promise<LoadPreview> => {
+    queryFn: async (): Promise<LoadPreview | null> => {
+      if (!batchId) return null
       const { data, error } = await supabase.rpc("batch_load_preview", { p_batch_id: batchId })
       if (error) throw new Error(error.message)
-      return data as LoadPreview
+      return fromJson<LoadPreview>(data)
     },
   })
 }
@@ -255,6 +256,7 @@ export function useBatchRows(batchId: string | null) {
     queryKey: ["batch_rows", batchId ?? "none"],
     enabled: Boolean(batchId),
     queryFn: async (): Promise<StagingRowView[]> => {
+      if (!batchId) return []
       const { data, error } = await supabase
         .from("journal_staging")
         .select("id,row_num,account_code,txn_date,description,debit,credit,currency,validation_errors,is_anomaly,anomaly_reason,z_score,reviewed_by,raw")
@@ -274,7 +276,7 @@ export function useReprocessBatch() {
     mutationFn: async (v: { batchId: string; rows: unknown[] }) => {
       await assertNotDemo()
       const { error } = await supabase.rpc("process_uploaded_rows", {
-        p_batch_id: v.batchId, p_rows: v.rows,
+        p_batch_id: v.batchId, p_rows: asJson(v.rows),
       })
       if (error) throw new Error(error.message)
     },

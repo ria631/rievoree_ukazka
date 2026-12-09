@@ -13,9 +13,10 @@ import { journalSpec } from "@/lib/excel/specs"
 import { SimpleSelect } from "@/components/ui/select"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
+import { shortCompanyName } from "@/lib/format"
 
 /** "Danube Office Park s.r.o." → "Danube Office" (a compact column label). */
-const short = (n?: string) => (n ?? "—").replace(/ s\.r\.o\.$/, "").replace(/ (Park|Hub|Residences)$/, "")
+const short = (n?: string) => (n ? shortCompanyName(n) : "—").replace(/ (Park|Hub|Residences)$/, "")
 
 /**
  * Journal overview — the book itself. Every posting traced to its document
@@ -213,7 +214,7 @@ function DocLines({ doc, names, span }: { doc: JournalDoc; names: Map<string, st
       <td />
       <td colSpan={span} className="px-2 py-3">
         <p className="mb-2 font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">
-          {docLabel(doc.doc_type)} · {(names.get(doc.entity_id) ?? "").replace(/ s\.r\.o\.$/, "")}
+          {docLabel(doc.doc_type)} · {shortCompanyName(names.get(doc.entity_id) ?? "")}
         </p>
         {isLoading ? <p className="font-mono text-xs text-muted-foreground">loading lines…</p> : (
           <table className="w-full text-[13.5px]">

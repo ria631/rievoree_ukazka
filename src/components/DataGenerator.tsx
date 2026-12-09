@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
 import { Dice5, Download } from "lucide-react"
+import { downloadBlob } from "@/lib/download"
 
 /**
  * Client-side demo-data generator. Produces a realistic month of a building's
@@ -53,13 +54,7 @@ export function DataGenerator({ compact = false }: { compact?: boolean } = {}) {
   const preview = useMemo(() => gen.csv.split("\n").slice(0, 5).join("\n"), [gen])
 
   function download() {
-    const blob = new Blob([gen.csv], { type: "text/csv;charset=utf-8" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = "my-demo-books.csv"
-    a.click()
-    URL.revokeObjectURL(url)
+    downloadBlob(new Blob([gen.csv], { type: "text/csv;charset=utf-8" }), "my-demo-books.csv")
   }
 
   return (

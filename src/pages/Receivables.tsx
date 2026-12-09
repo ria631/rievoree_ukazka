@@ -12,9 +12,9 @@ import { arApSpec } from "@/lib/excel/specs"
 import { byCounterparty as allParties } from "@/lib/data/receivables"
 import { LoadingNote, ErrorNote, EmptyNote } from "@/components/StateNote"
 import { useTourControl } from "@/lib/tourBus"
+import { shortCompanyName } from "@/lib/format"
 
 type Kind = "ar" | "ap"
-const short = (n: string) => n.replace(/ s\.r\.o\.$| a\.s\.$/, "")
 
 /**
  * Receivables & payables — who owes us (tenants) and whom we owe (suppliers),
@@ -35,7 +35,7 @@ export function Receivables() {
   const scopedRows = useMemo(() => (rows ?? []).filter((r) => include(r.entity_id)), [rows, include])
 
   const k = useMemo(() => (asOf && last ? arApKpis(open, hist, asOf, last) : null), [open, hist, asOf, last])
-  const aging = useMemo(() => (asOf ? agingBy(open, (i) => short(names.get(i.entity_id) ?? "—"), asOf) : []), [open, names, asOf])
+  const aging = useMemo(() => (asOf ? agingBy(open, (i) => shortCompanyName(names.get(i.entity_id) ?? "—"), asOf) : []), [open, names, asOf])
   const agingData = useMemo(() => aging.map((r) => ({ name: r.name, ...Object.fromEntries(BUCKETS.map((b, i) => [b, r.buckets[i]])) })), [aging])
   const settle = useMemo(() => (last ? settlementSeries(hist, last).map((s) => ({ ...s, month: mLabel(s.month) })) : []), [hist, last])
   const parties = useMemo(() => (asOf ? byCounterparty(open, asOf).slice(0, 8) : []), [open, asOf])
@@ -97,7 +97,7 @@ export function Receivables() {
                   <div key={c.entityId + c.name} className="grid grid-cols-[1fr_auto] items-center gap-3 px-5 py-2.5">
                     <div className="min-w-0">
                       <div className="truncate text-sm">{c.name}</div>
-                      <div className="truncate font-mono text-[12px] text-muted-foreground">{short(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
+                      <div className="truncate font-mono text-[12px] text-muted-foreground">{shortCompanyName(names.get(c.entityId) ?? "")} · {c.count} invoice{c.count > 1 ? "s" : ""}</div>
                     </div>
                     <div className="text-right">
                       <div className="font-mono text-sm tabular-nums">{eur.format(c.open)}</div>

@@ -15,7 +15,7 @@ import { DEFAULT_RULES, type RulesetRules } from "@/lib/data/useRuleset"
  * CSV and Excel are read the same way (src/lib/data/parseCsv.ts).
  */
 
-export const MAP_FIELDS: { key: string; label: string; required?: boolean; hint?: string }[] = [
+const MAP_FIELDS: { key: string; label: string; required?: boolean; hint?: string }[] = [
   { key: "account_code", label: "Account code", required: true, hint: "e.g. 311000, 4000" },
   { key: "txn_date", label: "Date", required: true, hint: "the posting / transaction date" },
   { key: "debit", label: "Debit", hint: "debit-side amount" },

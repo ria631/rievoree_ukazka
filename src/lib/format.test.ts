@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { money, pct, signedPct } from "./format"
+import { money, pct, shortCompanyName, signedPct } from "./format"
 
 describe("number formats", () => {
   it("signed percentages round before picking the sign", () => {
@@ -19,5 +19,14 @@ describe("number formats", () => {
 
   it("plain percentages never show -0", () => {
     expect(pct(-0.04)).toBe("0.0%")
+  })
+})
+
+describe("shortCompanyName", () => {
+  it("drops the legal form, nothing else", () => {
+    expect(shortCompanyName("Danube Office Park s.r.o.")).toBe("Danube Office Park")
+    expect(shortCompanyName("Tatra Retail a.s.")).toBe("Tatra Retail")
+    expect(shortCompanyName("Westgate Logistics Hub")).toBe("Westgate Logistics Hub")
+    expect(shortCompanyName("s.r.o. Holdings")).toBe("s.r.o. Holdings")
   })
 })

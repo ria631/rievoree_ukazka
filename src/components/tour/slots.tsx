@@ -35,7 +35,7 @@ export function AskFeedback({ step, question }: { step: string; question: string
     setAnswer(h); setProblem(null)
     if (!withNote && h === false) return // let them add a word first
     setBusy(true)
-    const { data, error } = await supabase.rpc("send_tour_feedback", { p_helpful: h, p_note: note.trim() || null, p_step: step })
+    const { data, error } = await supabase.rpc("send_tour_feedback", { p_helpful: h, p_note: note.trim(), p_step: step })
     setBusy(false)
     if (error || data !== "ok") { setProblem(data === "too_long" ? "Please keep the note under 2,000 characters." : TRY_AGAIN); return }
     setSent(true)

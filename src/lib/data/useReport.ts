@@ -5,7 +5,7 @@ import { fetchAll } from "./fetchAll"
 
 /**
  * A row of public.report_account_monthly — the tenant-filtered view over the
- * private MV (migrations 11/12): one row per entity × month × account with the
+ * private MV (20260610000002_report_account_monthly): one row per entity × month × account with the
  * month's debits, credits and net. RLS returns only the caller's entities, so
  * the SAME query yields different rows per role (viewer 1 SPV, manager 2,
  * admin 4) — the panel's RLS demo, on real pages.

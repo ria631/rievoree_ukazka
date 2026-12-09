@@ -29,13 +29,11 @@ import { IngestMapping } from "@/components/IngestMapping"
 import { BatchDetail } from "@/components/BatchDetail"
 import { ClassifyAccounts } from "@/components/ClassifyAccounts"
 import { ChartEditor } from "@/components/ChartEditor"
-
-function canManage(role: string | null) {
-  return role === "manager" || role === "admin" || role === "super_admin"
-}
+import { hasRole } from "@/app/nav"
+import { downloadBlob } from "@/lib/download"
 
 // Status → badge tone, across the cold palette (teal = done, periwinkle = in
-// review, destructive = failed, muted = in-flight). Logic/semantics unchanged.
+// review, destructive = failed, muted = in-flight).
 function statusTone(status: string): string {
   if (status === "loaded") return "bg-signal text-signal-foreground"
   if (status === "awaiting_review") return "bg-cold/15 text-cold ring-1 ring-cold/30"
@@ -193,7 +191,7 @@ export function Ingest() {
       {/* Upload — only managers/admins may submit (submit_batch enforces it too).
           In the shared demo the form stays (the guided tour walks through it)
           and ends in a preview; the database would refuse the write anyway. */}
-      {!canManage(role) ? (
+      {!hasRole(role, "manager") ? (
         <div className="rounded-2xl bg-card px-6 py-6 font-mono text-xs leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
           Your role is read-only — uploading and approving batches is for managers
           and admins. The server enforces this regardless of the UI.
@@ -214,7 +212,7 @@ export function Ingest() {
               />
               <MonthPicker value={period} onChange={setPeriod} />
             </div>
-            {/* The company's auto-approval switch, right where files go in (also under Advanced settings). */}
+            {/* The company's auto-approval switch, right where files go in (its only place). */}
             {entityId && eff.data && (
               <AutoApproveSwitch
                 on={!!eff.data.rules.auto_approve}
@@ -307,7 +305,7 @@ export function Ingest() {
           <EmptyNote
             title="No uploads yet"
             hint={
-              canManage(role)
+              hasRole(role, "manager")
                 ? "Your first upload will appear here."
                 : "Your role doesn't manage ingest batches (RLS hides them)."
             }
@@ -340,7 +338,7 @@ export function Ingest() {
                       {isStalled(b) ? "Upload didn't finish" : summarizeStats(b.stats)}
                     </TableCell>
                     <TableCell className="text-right">
-                      {b.status === "awaiting_review" && canManage(role) && (
+                      {b.status === "awaiting_review" && hasRole(role, "manager") && (
                         <Button
                           size="xs"
                           className="font-mono text-[12px] max-sm:h-10 max-sm:px-3"
@@ -349,7 +347,7 @@ export function Ingest() {
                           Review
                         </Button>
                       )}
-                      {isStalled(b) && canManage(role) && (
+                      {isStalled(b) && hasRole(role, "manager") && (
                         <Button
                           size="xs"
                           variant="outline"
@@ -382,7 +380,7 @@ export function Ingest() {
             fileName={selected.file_name}
             period={selected.period}
             status={selected.status}
-            canApprove={canManage(role)}
+            canApprove={hasRole(role, "manager")}
             approving={approve.isPending}
             onApprove={guard((replaces: string | null) => approve.mutate({ batchId: selected.id, replaces }))}
             onReject={guard(() => reject.mutate(selected.id, { onSuccess: () => setSelectedId(null) }))}
@@ -393,13 +391,13 @@ export function Ingest() {
       </section>
 
       {/* Advanced: how strict the checks are + the chart of accounts — folded away. */}
-      {canManage(role) && !entityId && (
+      {hasRole(role, "manager") && !entityId && (
         <p className="mt-12 rounded-2xl bg-card/50 px-5 py-4 text-sm text-muted-foreground ring-1 ring-border">
-          <b className="text-foreground">Advanced settings</b> — automatic approval, how strict the checks are and the
-          company's accounts — appear here once you pick a company in step 1.
+          <b className="text-foreground">Advanced settings</b> — how strict the checks are and the company's accounts —
+          appear here once you pick a company in step 1, together with the automatic-approval switch.
         </p>
       )}
-      {canManage(role) && entityId && (
+      {hasRole(role, "manager") && entityId && (
         <details className="group mt-12 rounded-2xl bg-card/50 ring-1 ring-border open:bg-card/70">
           <summary className="cursor-pointer select-none list-none px-5 py-4 text-sm font-semibold text-foreground">
             <span className="mr-2 inline-block transition group-open:rotate-90">›</span>
@@ -407,7 +405,7 @@ export function Ingest() {
             <span className="ml-2 font-normal text-muted-foreground">— how strict the checks are, and the chart of accounts</span>
           </summary>
           <div className="px-5 pb-5">
-            <IngestRules entityId={entityId} entityName={names.get(entityId)} />
+            <IngestRules key={entityId} entityId={entityId} entityName={names.get(entityId)} />
             <ChartEditor entityId={entityId} entityName={names.get(entityId)} />
           </div>
         </details>
@@ -434,13 +432,7 @@ const GUIDE_COLS: { col: string; desc: string }[] = [
 /** "What to upload" — a plain explanation of the expected file + a template. */
 /** The sample file — one click, no reading needed. */
 function downloadTemplate() {
-  const blob = new Blob([TEMPLATE_CSV], { type: "text/csv;charset=utf-8" })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement("a")
-  a.href = url
-  a.download = "sample-upload.csv"
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadBlob(new Blob([TEMPLATE_CSV], { type: "text/csv;charset=utf-8" }), "sample-upload.csv")
 }
 
 /** "What should the file look like?" — folded; the columns and an example. */

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { supabase } from "@/lib/supabase"
+import { supabase, asJson } from "@/lib/supabase"
 import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 import { skAccountType } from "./skChart"
@@ -49,6 +49,7 @@ export function useEntityAccounts(entityId: string | undefined) {
     queryKey: ["accounts", entityId ?? "none", user?.id ?? "anon"],
     enabled: Boolean(entityId && user),
     queryFn: async (): Promise<Account[]> => {
+      if (!entityId) return []
       const { data, error } = await supabase
         .from("accounts")
         .select("code,name,type")
@@ -66,9 +67,10 @@ export function useUpsertAccounts(entityId: string | undefined) {
   return useMutation({
     mutationFn: async (accounts: Account[]) => {
       await assertNotDemo()
+      if (!entityId) throw new Error("Choose a company first.")
       const { error } = await supabase.rpc("upsert_accounts", {
         p_entity_id: entityId,
-        p_accounts: accounts,
+        p_accounts: asJson(accounts),
       })
       if (error) throw new Error(error.message)
     },

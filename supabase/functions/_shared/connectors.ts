@@ -3,71 +3,25 @@
 //
 //   * Payload → typed staging rows (the shape ingest_connector_rows expects),
 //     read by _shared/csv.ts like an upload, with formula cells defused.
-//   * HMAC-SHA256 + constant-time compare (webhook signature).
-//
-// Dependency-free (Web Crypto only) so it runs in the Deno edge runtime.
+//   * CORS for the webhook and the admin API; the crypto it re-exports from
+//     crypto.ts (webhook signature).
 // ============================================================================
 import { parseAmount, parseCsvRows, parseDate, type ParsedRow } from "./csv.ts"
+import { type HeaderMap, json as jsonWith, log, UUID_RE } from "./http.ts"
 
-export const CORS = {
+export const CORS: HeaderMap = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
+  "Access-Control-Allow-HeaderMap":
     "authorization, x-client-info, apikey, content-type, x-signature, x-delivery-id",
   "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 }
 
-export function json(status: number, body: unknown, extraHeaders?: HeadersInit): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json", ...(extraHeaders ?? {}) },
-  })
+export function json(status: number, body: unknown, extraHeaders?: HeaderMap): Response {
+  return jsonWith(status, body, { ...CORS, ...extraHeaders })
 }
 
-export function log(component: string, level: "info" | "warn" | "error", msg: string, extra?: unknown) {
-  console.log(JSON.stringify({
-    ts: new Date().toISOString(), level, component, msg,
-    ...(extra ? { extra } : {}),
-  }))
-}
-
-export const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-// ---- Crypto ----------------------------------------------------------------
-
-const enc = new TextEncoder()
-
-async function hmacKey(secret: string): Promise<CryptoKey> {
-  return await crypto.subtle.importKey(
-    "raw", enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
-  )
-}
-
-/** Lowercase hex HMAC-SHA256 of `message` under `secret`. */
-export async function hmacHex(secret: string, message: string): Promise<string> {
-  const key = await hmacKey(secret)
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message))
-  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("")
-}
-
-/** Constant-time string compare (avoids leaking length/content via timing). */
-export function timingSafeEqual(a: string, b: string): boolean {
-  const ab = enc.encode(a)
-  const bb = enc.encode(b)
-  // Always compare a fixed number of bytes; fold the length difference in.
-  let diff = ab.length ^ bb.length
-  const n = Math.max(ab.length, bb.length)
-  for (let i = 0; i < n; i++) {
-    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0)
-  }
-  return diff === 0
-}
-
-export async function sha256Hex(text: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", enc.encode(text))
-  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("")
-}
+export { log, UUID_RE }
+export { hmacHex, sha256Hex, timingSafeEqual } from "./crypto.ts"
 
 // ---- Payload → typed rows --------------------------------------------------
 

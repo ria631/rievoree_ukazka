@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { supabase } from "@/lib/supabase"
+import { supabase, asJson, fromJson } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 
 /** gdrive is retired (old rows only); new connectors are url or webhook. */
@@ -58,10 +58,10 @@ export function useCreateConnector() {
   return useMutation({
     mutationFn: async (v: { entityId: string; kind: ConnectorKind; name: string; config?: Record<string, unknown> }) => {
       const { data, error } = await supabase.rpc("create_connector", {
-        p_entity_id: v.entityId, p_kind: v.kind, p_name: v.name, p_config: v.config ?? {},
+        p_entity_id: v.entityId, p_kind: v.kind, p_name: v.name, p_config: asJson(v.config ?? {}),
       })
       if (error) throw new Error(error.message)
-      return data as CreateConnectorResult
+      return fromJson<CreateConnectorResult>(data)
     },
     onSuccess: invalidate,
   })

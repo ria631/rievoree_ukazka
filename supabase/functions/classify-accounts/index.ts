@@ -12,20 +12,9 @@
 // (config default), so only signed-in callers reach it.
 // ============================================================================
 
+import { CORS, json } from "../_shared/http.ts"
+
 type AccountType = "asset" | "liability" | "equity" | "revenue" | "expense"
-
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json" },
-  })
-}
 
 /** Slovak rámcová účtová osnova → statement type, by class (1st digit) + group. */
 function skAccountType(code: string): AccountType {

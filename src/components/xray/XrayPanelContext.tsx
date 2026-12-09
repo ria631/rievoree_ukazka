@@ -11,7 +11,7 @@ export type XrayTab = "calls" | "pipeline" | "rls" | "sql" | "code" | "arch"
 
 /** What the full-screen code view shows: this page's file, one element's code
  *  (several related files as tabs, each focused on its block), or one file. */
-export type CodeOpen =
+type CodeOpen =
   | { kind: "page" }
   | { kind: "target"; target: CodeTarget }
   | { kind: "file"; file: string }
