@@ -7,7 +7,7 @@ const STACK = ["React 19", "TypeScript", "Vite", "Tailwind v4", "TanStack", "rec
 
 const LAYERS = [
   ["Browser", "React 19 reaches Postgres through one instrumented fetch — the seam the X-ray panel taps."],
-  ["Edge / Deno", "Validated ingest and review notifications run as Deno edge functions."],
+  ["Edge / Deno", "Validated ingest, the demo sign-in and the review notice (a log line and a timeline event) run as Deno edge functions."],
   ["Postgres", "Row-level security, trigger chains, scheduled refresh and HTTP callbacks live in the database."],
   ["Docker worker", "A containerised Deno service drains the ingest queue with atomic, skip-locked claims — in the local stack (docker compose); the hosted demo reads CSV and Excel in the browser."],
 ]

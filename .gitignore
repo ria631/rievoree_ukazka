@@ -12,20 +12,7 @@ dist/
 .DS_Store
 *.local
 
-# test artifacts (browser screenshots, playwright output)
+# local screenshots and browser-tool output (never committed)
+/screenshots/
 .playwright-mcp/
-xray-*.png
-landing-*.png
-concept-*.png
-scan-*.png
-hero-*.png
-page-*.png
-shell-*.png
-dark-*.png
-dark2-*.png
-
-# design reference images (local only, never committed)
 .design-refs/
-paper-*.png
-rip-*.png
-inner-*.png

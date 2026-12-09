@@ -1,17 +1,12 @@
 // ============================================================================
 // Edge function: notify-review
 //
-// The outbound end of the pg_net round-trip. Invoked by the database (NOT a
-// browser): when detect_anomalies stamps a batch as review-ready, the
-// private.notify_review() trigger POSTs here via pg_net. This is the honest
-// "DB reached out to a service" demonstration — and the visible proof, on the
-// X-ray timeline, that the round-trip actually executed.
-//
-// Today it is a STUB: it structured-logs "batch X awaiting review, N anomalies"
-// (where a real Slack/email/webhook integration will later go) and emits a
-// pipeline_events `review_notified` row so the X-ray panel shows the delivery
-// (mirrors the cron's mv_refreshed). The trigger already emitted
-// review_notify_requested; together they read request → delivered.
+// Review notice: logs "batch X awaiting review, N anomalies" and emits the
+// pipeline_events row `review_notified`. Called by the database, never a
+// browser: when detect_anomalies stamps a batch as review-ready, the
+// private.notify_review() trigger POSTs here through pg_net. The trigger has
+// already emitted review_notify_requested, so the X-ray timeline reads
+// request → delivered (as refresh_enqueued → mv_refreshed does).
 //
 // Auth: verify_jwt is on (see config.toml), exactly like ingest-submit. The
 // platform rejects anything without a valid project JWT before this code runs;
@@ -101,9 +96,7 @@ Deno.serve(async (req) => {
   }
   const flagged = typeof flaggedRaw === "number" ? flaggedRaw : 0
 
-  // STUB: this is where a real Slack/email/webhook send goes. For now the
-  // structured log line IS the notification — "batch X awaiting review, N
-  // anomalies" — greppable in `supabase functions logs` / MCP get_logs.
+  // The notice itself: one structured log line, readable in the function logs.
   log("info", `batch ${batchId} awaiting review, ${flagged} anomalies`, {
     batchId, entityId, period, status,
     flaggedAccounts: flagged, rowsTotal, rowsInvalid,

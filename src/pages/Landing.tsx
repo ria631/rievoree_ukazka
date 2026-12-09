@@ -495,7 +495,6 @@ function Skills() {
           </ul>
         </div>
       </div>
-      <p className="fine">Writing the tests found and fixed four real bugs in the reporting maths. Built with Claude Code as a pair programmer.</p>
     </section>
   )
 }

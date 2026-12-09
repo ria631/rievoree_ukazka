@@ -95,7 +95,6 @@
 .lp .sec-head p{margin-top:14px;font-size:var(--fs-lede);color:var(--dim)}
 .lp .tech{font-size:var(--fs-small);color:var(--dim)}
 .lp .plain{font-size:var(--fs-body);color:var(--text)}
-.lp .fine{margin-top:16px;font-size:var(--fs-small);color:var(--dim)}
 
 /* 2 · same query, different rows */
 .lp .rls{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:start}

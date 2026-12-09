@@ -56,8 +56,10 @@ Secrets they read:
 supabase secrets set APP_BASE_URL="https://rievoree-ukazka.vercel.app"   # invite / reset links
 ```
 
-Review e-mails: `notify-review` is called by a trigger through `pg_net`; its
-endpoint lives in Vault, never in a migration:
+Review notice (`notify-review`): when a batch arrives for review, a trigger
+calls it through `pg_net`; it logs the batch and emits `review_notified` on
+the X-ray timeline. It sends no email. Its endpoint lives in Vault, never in a
+migration:
 
 ```sql
 select vault.create_secret('https://<project-ref>.supabase.co/functions/v1/notify-review', 'edge_notify_review_url');
@@ -81,7 +83,7 @@ select vault.create_secret('<service_role JWT>', 'edge_service_role_key');
     SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID="..." SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET="..." \
     SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID="..." SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET="..."
   ```
-- **SMTP** for invite / reset e-mails (Dashboard → Authentication → Emails →
+- **SMTP** for invite / reset emails (Dashboard → Authentication → Emails →
   SMTP Settings). The built-in mailer reaches only a few addresses.
 
 ## 4. Connectors
@@ -122,8 +124,8 @@ select jobname, schedule, active from cron.job order by jobname;
 
 ## 5. The shared demo
 
-- **The only way in is the e-mail gate.** "Open the demo" asks for an e-mail
-  and calls the `demo-session` edge function, which records the e-mail in
+- **The only way in is the email gate.** "Open the demo" asks for an email
+  and calls the `demo-session` edge function, which records the email in
   `public.leads` (source `demo`), rate-limits per hashed address
   (`public.demo_session_gate`: 8 entries / 120 role switches per 10 min) and
   mints a session for the demo identity with the service role — no password.
@@ -140,13 +142,13 @@ select jobname, schedule, active from cron.job order by jobname;
     Edge Functions → demo-session → Logs it should read `cf`. If it reads
     `none`, every visitor shares one bucket: the per-address limit then acts
     like the global one;
-  - anon can no longer write anything. The tour's e-mail box and feedback go
+  - anon can no longer write anything. The tour's email box and feedback go
     through `public.request_contact` (one lead per address a day, 30 an hour in
     total) and `public.send_tour_feedback` (200 an hour), signed-in sessions only;
   - a sandbox account can own up to 3 companies, names up to 80 characters;
-  - the demo accounts' e-mail can't be changed (trigger `demo_email_lock`).
+  - the demo accounts' email can't be changed (trigger `demo_email_lock`).
 - **A demo session that ends by itself** (its refresh token revoked elsewhere)
-  reopens once with the e-mail the visitor gave, unless they pressed "Leave demo".
+  reopens once with the email the visitor gave, unless they pressed "Leave demo".
 - **Switching an existing project over** (order matters — the live site keeps
   working at every step):
   1. `supabase db push` (adds the gate),
@@ -157,7 +159,7 @@ select jobname, schedule, active from cron.job order by jobname;
   ```sql
   select email, source, created_at from public.leads order by created_at desc;
   ```
-  The landing promises the e-mail is used only to follow up about the project
+  The landing promises the email is used only to follow up about the project
   and deleted on request: `delete from public.leads where lower(email) = lower('<address>');`
 - Demo identities (`*@demo.local`) are read-only in the database
   (`profiles.is_demo`); `reset_demo_state()` runs hourly. Locally, `seed.sql`
@@ -203,10 +205,14 @@ SUPABASE_URL='https://<project-ref>.supabase.co' SUPABASE_ANON_KEY='<anon key>' 
 
 Then by hand:
 
-- `/` loads, the page tears open; **Explore the demo** lands on the dashboard.
+- `/` loads with the dark hero; **Open the live demo** asks for an email (it is
+  stored in `public.leads`, so use an address of your own) and lands on the
+  Overview.
 - Press **X** → **RLS** → *Run as* Viewer / Manager / Admin returns 1 / 2 / 4.
-- As `admin@demo.local` → **Users** lists only `*@demo.local` accounts.
-- As `manager@demo.local` → **Connectors** → **Sync now** shows the sheet preview.
+- Switch to **Admin** → **Users** shows the "lives in your own workspace" card
+  and no member list (the demo never fetches it).
+- Switch to **Manager** → **Connectors** → **Sync now** shows the sheet preview;
+  **Upload data** → **Approve** opens the read-only notice.
 - Webhook connector (from a registered account):
   ```bash
   URL='https://<project-ref>.supabase.co/functions/v1/connector-webhook?id=<connector-id>'
@@ -231,7 +237,7 @@ Things only the project owner can check, all read-only:
    select jobname, schedule, active from cron.job order by jobname;
    -- connector-auto-sync, housekeeping, refresh-report-mv, reset-demo-state
    ```
-4. **Vault secrets** for the review e-mail exist (names only, never the values):
+4. **Vault secrets** for the review notice exist (names only, never the values):
    ```sql
    select name from vault.secrets
    where name in ('edge_notify_review_url', 'edge_service_role_key');
@@ -256,7 +262,23 @@ Things only the project owner can check, all read-only:
    where e.is_sample order by e.name, b.period;
    ```
 
-## 9. Dependency audit
+## 9. Security audit
+
+`supabase/audit/security_audit.sql` is read-only. Run it in the SQL Editor
+after a migration that touches grants, policies or functions. It returns one
+table of findings (`severity · check · object · detail`):
+
+- HIGH is a real way to read or change data you shouldn't, so fix it.
+- MEDIUM may be intended; the detail says why it is listed.
+- INFO is the inventory: every policy, SECURITY DEFINER function, realtime
+  table and cron job.
+
+It covers tables without RLS, what `anon` may touch, policies open to everyone,
+SECURITY DEFINER functions without a pinned `search_path`, roles that bypass
+RLS, secret-looking columns, public buckets, and any real account's data
+inside the demo companies. HIGH must be empty.
+
+## 10. Dependency audit
 
 `npm audit --omit=dev` must report no critical or high finding. Accepted for now
 (moderate, all inside `exceljs`, which only writes the Excel exports in the

@@ -7,26 +7,28 @@ machinery**: every page carries an X-ray panel that shows the live API calls,
 RLS policies, SQL and security layers doing the work.
 
 **Live demo:** https://rievoree-ukazka.vercel.app — click **Open the live demo**
-(read-only: just your e-mail, no password), then press **X** (or the lime X-RAY pill) on any page.
+(read-only: just an email, no password), then press **X** (or the lime X-RAY pill) on any page.
 
 Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
 
-![The landing: the page tears open on the repo's own source](docs/img/landing.jpg)
+![The landing: the code falling behind the hero is this repo's own source, read at build time](docs/img/landing.jpg)
 
 | The books of a four-building property group | X-ray → RLS: the same query as three people |
 |---|---|
-| ![Dashboard](docs/img/dashboard.jpg) | ![X-ray RLS tab: 1 / 2 / 4 companies](docs/img/xray-rls.jpg) |
+| ![Overview page](docs/img/dashboard.jpg) | ![X-ray RLS tab: 1 / 2 / 4 companies](docs/img/xray-rls.jpg) |
 
 ### Five minutes, if you're reviewing
-1. **Open the live demo** → Dashboard. Every figure is a query result, RLS-scoped.
+1. **Open the live demo** → Overview. Every figure is a query result, RLS-scoped.
 2. Press **X** → **RLS** → *Run as* Viewer / Manager / Admin: Postgres returns
    1 / 2 / 4 companies for the identical `select` (real sign-ins, isolated session).
 3. **Calls** — every request the page made, timed at one fetch seam
    ([`instrumentedFetch.ts`](src/lib/xray/instrumentedFetch.ts)).
-4. **X-ray code** (sidebar) → click any chart: an editor opens on the exact lines
+4. **X-ray code** (top bar) → click any chart: an editor opens on the exact lines
    that draw it, the component and the SQL/maths behind it.
-5. Switch to **Manager** in the sidebar → **Ingest**: a batch held by the z-score
-   screen, and why ([`detect_anomalies`](supabase/tests/detect_anomalies_test.sql)).
+5. Switch to **Manager** in the top bar → **Upload data**: a batch held by the
+   z-score screen, and why ([`detect_anomalies`](supabase/tests/detect_anomalies_test.sql)).
+   **Approve** there opens a read-only notice instead of sending anything, and
+   the database would refuse the write anyway: every demo identity is read-only.
 6. Skim [`supabase/migrations/`](supabase/migrations) and
    [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
    plus 248 vitest tests (reporting maths, file reading, the X-ray code map) and
@@ -38,7 +40,7 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
 flowchart LR
   B["Browser<br/>React 19 · TanStack<br/>one instrumented fetch"] --> A["Supabase Auth<br/>JWT · TOTP · OAuth"]
   B --> R["PostgREST / RPC"]
-  B --> E["Edge functions (Deno)<br/>ingest-submit · admin-users<br/>connector-webhook · notify-review"]
+  B --> E["Edge functions (Deno)<br/>ingest-submit · admin-users · demo-session<br/>classify-accounts · connector-webhook · notify-review"]
   R --> P[("Postgres<br/>RLS on every table<br/>triggers · materialized views")]
   E --> P
   P -- "pg_cron: refresh reports,<br/>re-read linked sheets" --> P
@@ -47,8 +49,10 @@ flowchart LR
   B -. "Realtime: pipeline_events" .- P
 ```
 
-The hosted demo parses CSV in the browser and validates, screens and loads in
-Postgres; the Docker worker (dotted) is the XLSX path in the local stack.
+The hosted app reads CSV and Excel in the browser and validates, screens and
+loads in Postgres; the Docker worker (dotted) drains the same queue in the local
+stack. `demo-session` opens the shared read-only demo for an email address;
+`classify-accounts` sorts a new chart of accounts into report lines.
 
 ---
 
@@ -63,8 +67,8 @@ reports out — and you can watch every layer run:
   row counts side by side.
 - **Real ETL pipeline.** Upload a CSV → validate per-entity rules → z-score
   anomaly screen → manual approval → idempotent delete-and-reload → the report
-  materialized view refreshes (trigger chain + `pg_cron`), with `pg_net` calling
-  an edge function on the way.
+  materialized view refreshes (trigger chain + `pg_cron`). When a batch arrives
+  for review, `pg_net` calls an edge function that logs a review notice.
 - **Auth & user management.** Four roles, TOTP 2FA, email invites, password
   reset, deactivation, OAuth — with frozen privileged columns (defense in depth).
 - **Connectors.** A spreadsheet link (a Google Sheet shared "anyone with the
@@ -94,10 +98,10 @@ the **Calls** and **Pipeline** tabs are live.
 | `src/lib/xray/` | X-ray instrumentation: every Supabase request is timed at the fetch layer |
 | `supabase/migrations/` | Versioned SQL — schema, RLS policies, RPCs, grant hardening |
 | `supabase/tests/` | pgTAP: ETL transform, z-score, load, tenant isolation, demo lockdown and privacy |
-| `supabase/functions/` | Deno edge functions (ingest-submit, notify-review, connectors, admin-users) |
-| `worker/` | Deno ETL worker — used locally for XLSX; the hosted path parses CSV in-browser |
-| `docs/` | [`OPERATIONS.md`](docs/OPERATIONS.md) (deploy, the shared demo, smoke tests), README images |
-| `design/` | HTML mockups of the brand: landing, app shell, the mark |
+| `supabase/functions/` | Deno edge functions (ingest-submit, notify-review, connector-webhook, admin-users, demo-session, classify-accounts) |
+| `worker/` | Deno ETL worker for the local stack; the hosted path reads CSV and Excel in the browser |
+| `docs/` | [`OPERATIONS.md`](docs/OPERATIONS.md) (deploy, the shared demo, smoke tests, security audit), README images |
+| `design/` | HTML mockups the UI was built from: `app-shell.html` (the app), `landing-paper-3d.html` (the earlier paper landing), `brand/brand.html` (the mark and favicon) |
 
 ## Security model
 
@@ -107,9 +111,11 @@ the **Calls** and **Pipeline** tabs are live.
   `profiles.is_platform_staff`; a self-registered admin is scoped to their own
   entities. (This closed a privilege-escalation found in review — see
   migration `20261013000001`.)
-- **Demo accounts are DB-locked read-only** (`profiles.is_demo`): they can't
-  change role/password/2FA, provision, or manage connectors/members, and an
-  hourly `reset_demo_state()` keeps the showcase clean. Their password is
+- **Demo accounts are read-only at the table level** (`profiles.is_demo`):
+  every write a demo identity makes to shared data is refused by a trigger,
+  whichever function issues it (migration `20261207000001`, test
+  `demo_write_lock_test.sql`), and an hourly `reset_demo_state()` puts the
+  showcase back. Their password is
   public, so a demo identity only ever lists other demo identities — never a
   real account that joined a sample company (migration `20261121000001`, test
   `demo_members_privacy_test.sql`).
@@ -123,10 +129,9 @@ the **Calls** and **Pipeline** tabs are live.
 
 ## How it was built
 
-Designed and built by Mariia Chernenko between June and November 2026, with
-**Claude Code as a pair programmer** — most commits carry its `Co-Authored-By`
-trailer, and that's deliberate rather than hidden. The working method, visible
-in the history:
+Designed and built by Mariia Chernenko between June and December 2026, with
+Claude Code as a pair programmer (its `Co-Authored-By` trailer is on most
+commits). The working method, visible in the history:
 
 - **Database first, tests with it.** Security-relevant changes ship with a
   pgTAP test that fails without them (the demo-privacy test fails on the
@@ -161,7 +166,8 @@ npm run dev
 
 All demo users share the password **`demo123456`** (local seed, `super@` /
 `admin@` / `manager@` / `viewer@` / `demo@demo.local`). The shared accounts are
-read-only — register a real account to try uploads and role switching.
+read-only — register a real account to try uploads and role switching. A clean
+slate: `supabase db reset` (migrations, seed, 24 months of history).
 
 ## Tests
 
