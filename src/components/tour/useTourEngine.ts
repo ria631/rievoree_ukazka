@@ -8,8 +8,24 @@ import { requestMobileMenu, tourControl } from "@/lib/tourBus"
 import { useXrayPanel } from "@/components/xray/XrayPanelContext"
 import { QUICK_STEPS, STEPS } from "./steps"
 import {
-  ACTION_HOLD, CLICK_BEAT, CURSOR_MS, headerH, inFixed, MENU_TARGETS, PHONE_MENU_VW, pick, RAIL_W, RAIL_X,
-  railMode, READ_BEFORE_ACT, scrollIntoFree, scrollSettled, sel, sleep, STEP_WATCHDOG, waitFor,
+  ACTION_HOLD,
+  CLICK_BEAT,
+  CURSOR_MS,
+  headerH,
+  inFixed,
+  MENU_TARGETS,
+  PHONE_MENU_VW,
+  pick,
+  RAIL_W,
+  RAIL_X,
+  railMode,
+  READ_BEFORE_ACT,
+  scrollIntoFree,
+  scrollSettled,
+  sel,
+  sleep,
+  STEP_WATCHDOG,
+  waitFor,
 } from "./dom"
 import { freshStage, useSpotlight } from "./useSpotlight"
 import type { Cursor } from "./Overlay"
@@ -56,11 +72,15 @@ export function useTourEngine() {
   const runId = useRef(0)
   const dir = useRef(1) // travel direction, for skipping an optional step
   const live$ = useRef({ path, email, role, isDemo, running })
-  useEffect(() => { live$.current = { path, email, role, isDemo, running } })
+  useEffect(() => {
+    live$.current = { path, email, role, isDemo, running }
+  })
   const spotlight = useSpotlight(running)
   const { stage, cardRef } = spotlight
   const cursorOn = useRef(false)
-  useEffect(() => { cursorOn.current = cursor.on })
+  useEffect(() => {
+    cursorOn.current = cursor.on
+  })
 
   // While touring: the page slides right to make room for the rail (CSS on
   // html.tour-rail), gets room below it (so the last element of a page can
@@ -68,7 +88,8 @@ export function useTourEngine() {
   // drag the page away from the element being explained).
   useEffect(() => {
     if (!running) return
-    const html = document.documentElement, body = document.body
+    const html = document.documentElement,
+      body = document.body
     const prev = [html.style.overflowAnchor, body.style.paddingBottom]
     const apply = () => {
       const on = railMode()
@@ -85,19 +106,27 @@ export function useTourEngine() {
     return () => {
       window.removeEventListener("resize", apply)
       html.classList.remove("tour-rail", "tour-sheet")
-      html.style.overflowAnchor = prev[0]; body.style.paddingBottom = prev[1]
+      html.style.overflowAnchor = prev[0]
+      body.style.paddingBottom = prev[1]
     }
   }, [running])
 
   async function moveCursorTo(el: Element) {
     const r = el.getBoundingClientRect()
-    const vw = window.innerWidth, vh = window.innerHeight
+    const vw = window.innerWidth,
+      vh = window.innerHeight
     const x = Math.min(vw - 30, Math.max(10, r.left + Math.min(r.width / 2, 160)))
     const y = Math.min(vh - 30, Math.max(70, r.top + Math.min(r.height / 2, 40)))
     if (!cursorOn.current) {
       // Reach out from the card.
       const c = cardRef.current?.getBoundingClientRect()
-      setCursor((p) => ({ ...p, x: c ? c.right - 40 : vw / 2, y: c ? c.top + 40 : vh / 2, on: true, instant: true }))
+      setCursor((p) => ({
+        ...p,
+        x: c ? c.right - 40 : vw / 2,
+        y: c ? c.top + 40 : vh / 2,
+        on: true,
+        instant: true,
+      }))
       await sleep(80)
     }
     setCursor((p) => ({ ...p, x, y, instant: false }))
@@ -124,14 +153,18 @@ export function useTourEngine() {
     // is found (then glides over); if that element is gone (another page) the
     // dim fades out rather than framing an empty spot. The card fades out.
     st.wantDim = !!s.target
-    setPhase("entering"); setCaption(null)
+    setPhase("entering")
+    setCaption(null)
     setCursor((p) => ({ ...p, on: false }))
     // Watchdog: whatever happens (a missing element, a slow network), the step
     // releases the tour — Next and Auto keep working.
     const guard = window.setTimeout(() => {
       if (runId.current !== id) return
       runId.current++
-      setReadyStep(at); setPhase("idle"); setCaption(null); setCursor((p) => ({ ...p, on: false }))
+      setReadyStep(at)
+      setPhase("idle")
+      setCaption(null)
+      setCursor((p) => ({ ...p, on: false }))
     }, STEP_WATCHDOG)
     ;(async () => {
       closeCode()
@@ -145,10 +178,14 @@ export function useTourEngine() {
         setCaption(null)
       }
       if (!alive()) return
-      if (s.route && live$.current.path !== s.route) { navigate({ to: s.route }); await sleep(300) }
+      if (s.route && live$.current.path !== s.route) {
+        navigate({ to: s.route })
+        await sleep(300)
+      }
       if (!alive()) return
-      if (s.xray === "keep") { /* leave the panel as is */ }
-      else if (s.xray) openTo(s.xray)
+      if (s.xray === "keep") {
+        /* leave the panel as is */
+      } else if (s.xray) openTo(s.xray)
       else setOpen(false)
       requestMobileMenu(!!s.target && MENU_TARGETS.has(s.target) && window.innerWidth < PHONE_MENU_VW)
 
@@ -159,7 +196,11 @@ export function useTourEngine() {
           // Its subject isn't here (e.g. no batch is waiting for review): skip on.
           if (s.optional) {
             const n = at + dir.current
-            if (n >= 0 && n < steps.length) { window.clearTimeout(guard); setI(n); return }
+            if (n >= 0 && n < steps.length) {
+              window.clearTimeout(guard)
+              setI(n)
+              return
+            }
             st.wantDim = false
           } else st.sel = sel(s.target) // still loading: it lights up the moment it appears
         } else {
@@ -207,7 +248,10 @@ export function useTourEngine() {
             const r = el.getBoundingClientRect()
             // Off screen — or grown past the fold by what the action opened.
             const grown = r.bottom > window.innerHeight - 10 && r.top > headerH() + 40
-            if (r.bottom < headerH() + 40 || r.top > window.innerHeight - 80 || grown) { scrollIntoFree(el); await scrollSettled(alive) }
+            if (r.bottom < headerH() + 40 || r.top > window.innerHeight - 80 || grown) {
+              scrollIntoFree(el)
+              await scrollSettled(alive)
+            }
           }
         }
         await sleep(450)
@@ -225,28 +269,63 @@ export function useTourEngine() {
     return runStep(i)
   }, [running, i, replay, steps])
 
-  function go(n: number) { const to = Math.max(0, Math.min(steps.length - 1, n)); dir.current = to >= i ? 1 : -1; setI(to) }
+  function go(n: number) {
+    const to = Math.max(0, Math.min(steps.length - 1, n))
+    dir.current = to >= i ? 1 : -1
+    setI(to)
+  }
   function end() {
     runId.current++
     tourControl("entity", "all") // leave the reports as the visitor found them
-    setRunning(false); setOpen(false); setReadyStep(-1)
+    setRunning(false)
+    setOpen(false)
+    setReadyStep(-1)
     requestMobileMenu(false)
-    setCursor((p) => ({ ...p, on: false })); setAuto(false)
+    setCursor((p) => ({ ...p, on: false }))
+    setAuto(false)
     stage.current = freshStage()
   }
-  function next() { if (last) end(); else go(i + 1) }
-  function back() { if (i > 0) go(i - 1) }
+  function next() {
+    if (last) end()
+    else go(i + 1)
+  }
+  function back() {
+    if (i > 0) go(i - 1)
+  }
   function start(t: Track) {
-    setInspecting(false); setTrack(t)
+    setInspecting(false)
+    setTrack(t)
     stage.current = freshStage()
     dir.current = 1
-    setI(0); setReadyStep(-1); setReplay((r) => r + 1); setRunning(true)
+    setI(0)
+    setReadyStep(-1)
+    setReplay((r) => r + 1)
+    setRunning(true)
   }
   /** Play the current step's actions again. */
-  function again() { setReplay((r) => r + 1) }
+  function again() {
+    setReplay((r) => r + 1)
+  }
 
   return {
-    running, steps, i, replay, phase, readyStep, rail, caption, cursor, last, auto, spotlight,
-    go, next, back, start, end, again, setAuto,
+    running,
+    steps,
+    i,
+    replay,
+    phase,
+    readyStep,
+    rail,
+    caption,
+    cursor,
+    last,
+    auto,
+    spotlight,
+    go,
+    next,
+    back,
+    start,
+    end,
+    again,
+    setAuto,
   }
 }

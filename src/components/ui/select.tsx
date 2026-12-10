@@ -34,11 +34,11 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "flex w-fit items-center justify-between gap-2 whitespace-nowrap rounded-lg border border-border bg-card font-mono outline-none transition",
+        "flex w-fit items-center justify-between gap-2 rounded-lg border border-border bg-card font-mono whitespace-nowrap transition outline-none",
         "data-[placeholder]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
-        "focus-visible:ring-2 focus-visible:ring-accent/50 hover:border-accent/60",
+        "hover:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/50",
         "disabled:cursor-not-allowed disabled:opacity-50",
-        "data-[size=sm]:px-3 data-[size=sm]:py-1.5 data-[size=sm]:text-xs data-[size=sm]:uppercase data-[size=sm]:tracking-wider max-sm:min-h-10",
+        "data-[size=sm]:px-3 data-[size=sm]:py-1.5 data-[size=sm]:text-xs data-[size=sm]:tracking-wider data-[size=sm]:uppercase max-sm:min-h-10",
         "data-[size=default]:px-3 data-[size=default]:py-2 data-[size=default]:text-sm",
         className,
       )}
@@ -63,10 +63,9 @@ function SelectContent({
       <SelectPrimitive.Content
         data-slot="select-content"
         className={cn(
-          "relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border border-border bg-card text-foreground shadow-soft",
-          "data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          position === "popper" &&
-            "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
+          "shadow-soft relative z-50 max-h-(--radix-select-content-available-height) min-w-[8rem] origin-(--radix-select-content-transform-origin) overflow-hidden rounded-lg border border-border bg-card text-foreground",
+          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
+          position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
           className,
         )}
         position={position}
@@ -88,16 +87,12 @@ function SelectContent({
   )
 }
 
-function SelectItem({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.Item>) {
+function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-md py-1.5 pr-8 pl-2 font-mono text-xs outline-none",
+        "relative flex w-full cursor-pointer items-center gap-2 rounded-md py-1.5 pr-8 pl-2 font-mono text-xs outline-none select-none",
         "focus:bg-accent/15 focus:text-foreground data-[state=checked]:text-accent",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className,

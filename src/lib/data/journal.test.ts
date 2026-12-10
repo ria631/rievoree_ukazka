@@ -4,12 +4,25 @@ import type { JournalMonth } from "./useJournal"
 import type { ReportRow } from "./useReport"
 
 const month = (period: string, doc_type: string, docs: number): JournalMonth => ({
-  entity_id: "e1", period, doc_type, docs, lines: docs * 2, debit: 0, credit: 0, unbalanced: 0,
+  entity_id: "e1",
+  period,
+  doc_type,
+  docs,
+  lines: docs * 2,
+  debit: 0,
+  credit: 0,
+  unbalanced: 0,
 })
 
 const row = (period: string, code: string, debit: number, credit: number): ReportRow => ({
-  entity_id: "e1", period, account_code: code, account_name: `Account ${code}`, account_type: "expense",
-  debit, credit, net: debit - credit,
+  entity_id: "e1",
+  period,
+  account_code: code,
+  account_name: `Account ${code}`,
+  account_type: "expense",
+  debit,
+  credit,
+  net: debit - credit,
 })
 
 describe("volumeByMonth", () => {
@@ -26,7 +39,11 @@ describe("volumeByMonth", () => {
 
   it("adds up the companies of one month and skips months outside the range", () => {
     const out = volumeByMonth(
-      [month("2026-09-01", "PI", 3), { ...month("2026-09-01", "PI", 5), entity_id: "e2" }, month("2026-01-01", "PI", 99)],
+      [
+        month("2026-09-01", "PI", 3),
+        { ...month("2026-09-01", "PI", 5), entity_id: "e2" },
+        month("2026-01-01", "PI", 99),
+      ],
       ["2026-09"],
     )
     expect(out).toEqual([{ month: "2026-09", PI: 8 }])

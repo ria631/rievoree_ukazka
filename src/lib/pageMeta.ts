@@ -28,6 +28,8 @@ export function usePageTitle(title: string | null) {
     if (title === null) return
     const before = document.title
     document.title = title
-    return () => { document.title = before }
+    return () => {
+      document.title = before
+    }
   }, [title])
 }

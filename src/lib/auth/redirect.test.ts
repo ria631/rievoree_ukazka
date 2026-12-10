@@ -7,7 +7,16 @@ describe("safeRedirect", () => {
     expect(safeRedirect("/ingest")).toBe("/ingest")
   })
   it("refuses anything that could leave the site", () => {
-    for (const v of ["@evil.example/x", "//evil.example", "/\\evil.example", "/@evil.example", "https://evil.example", "evil", "/\tpl", ""]) {
+    for (const v of [
+      "@evil.example/x",
+      "//evil.example",
+      "/\\evil.example",
+      "/@evil.example",
+      "https://evil.example",
+      "evil",
+      "/\tpl",
+      "",
+    ]) {
       expect(safeRedirect(v)).toBe("/dashboard")
     }
   })

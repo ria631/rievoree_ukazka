@@ -6,7 +6,15 @@ import type { Step } from "./steps"
  * the mouse is on the card. The countdown waits while the step is still acting
  * (or the code view is open) and calls `onDone` when it runs out.
  */
-export function useAutoPlay({ step, stepIndex, auto, armed, idle, hovering, onDone }: {
+export function useAutoPlay({
+  step,
+  stepIndex,
+  auto,
+  armed,
+  idle,
+  hovering,
+  onDone,
+}: {
   step: Step
   stepIndex: number
   auto: boolean
@@ -24,7 +32,9 @@ export function useAutoPlay({ step, stepIndex, auto, armed, idle, hovering, onDo
   const paused = counting && hovering
 
   const [remaining, setRemaining] = useState(0)
-  useEffect(() => { setRemaining(total) }, [stepIndex, total, auto])
+  useEffect(() => {
+    setRemaining(total)
+  }, [stepIndex, total, auto])
   useEffect(() => {
     if (!counting || paused) return
     const t = setInterval(() => setRemaining((r) => r - 250), 250)

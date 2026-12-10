@@ -11,7 +11,8 @@ function table(n: number, withCount = true) {
     const rows = Array.from({ length: Math.max(0, Math.min(to, n - 1) - from + 1) }, (_, i) => from + i)
     const delay = 30 - Math.min(from / 100, 25)
     return new Promise<{ data: number[]; error: null; count: number | null }>((ok) =>
-      setTimeout(() => ok({ data: rows, error: null, count: withCount && count ? n : null }), delay))
+      setTimeout(() => ok({ data: rows, error: null, count: withCount && count ? n : null }), delay),
+    )
   }
   return { page, calls }
 }

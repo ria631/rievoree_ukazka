@@ -11,7 +11,9 @@ export const queryClient = new QueryClient({
 type UserQuery = (uid: string) => void
 
 /** One of a page's queries, for `prefetchFor`. */
-export function warm<T, K extends readonly unknown[]>(make: (uid: string) => FetchQueryOptions<T, Error, T, K>): UserQuery {
+export function warm<T, K extends readonly unknown[]>(
+  make: (uid: string) => FetchQueryOptions<T, Error, T, K>,
+): UserQuery {
   return (uid) => void queryClient.prefetchQuery(make(uid))
 }
 

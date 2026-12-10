@@ -20,4 +20,11 @@ export const COLORS = { income: INCOME, cost: COST, noi: NOI, cash: CASH, total:
 /** Aging risk scale — not due → 90+ days past due. */
 export const BUCKET_COLORS = ["#7FE3B6", "#E8C55A", "#EE9A52", "#F06A5D", "#C04A6E"]
 /** Journal document types. */
-export const DOC_COLORS: Record<string, string> = { SI: INCOME, PI: COST, BS: CASH, GJ: NOI, OB: TOTAL, UP: "#86A9A1" }
+export const DOC_COLORS: Record<string, string> = {
+  SI: INCOME,
+  PI: COST,
+  BS: CASH,
+  GJ: NOI,
+  OB: TOTAL,
+  UP: "#86A9A1",
+}

@@ -17,7 +17,10 @@ import { useXrayPanel } from "@/components/xray/XrayPanelContext"
  */
 
 /** Consecutive cuts from one file read as one block, labelled with the file. */
-function blocksOf(entry: SqlEntry, files: Map<string, string>): { file: string; from: string; code: string }[] {
+function blocksOf(
+  entry: SqlEntry,
+  files: Map<string, string>,
+): { file: string; from: string; code: string }[] {
   const out: { file: string; from: string; code: string }[] = []
   for (const c of entry.cuts) {
     const raw = files.get(c.file)
@@ -33,19 +36,20 @@ export function SqlTab() {
   const events = useXRayEvents()
   const { openCode } = useXrayPanel()
   const path = useRouterState({ select: (s) => s.location.pathname })
-  const seen = useMemo(
-    () => new Set(events.map((e) => e.target)),
-    [events],
-  )
+  const seen = useMemo(() => new Set(events.map((e) => e.target)), [events])
   // This page's definitions first; the rest of the app's below, folded.
   const here = ENTRIES.filter((e) => e.pages.includes("*") || e.pages.includes(path))
   const elsewhere = ENTRIES.filter((e) => !here.includes(e))
   const sources = useQuery({
     queryKey: ["xray-sql-sources"],
-    queryFn: async () => new Map(await Promise.all(
-      [...new Set(ENTRIES.flatMap((e) => e.cuts.map((c) => c.file)))]
-        .map(async (f) => [f, (await SOURCES[f]()).default] as const),
-    )),
+    queryFn: async () =>
+      new Map(
+        await Promise.all(
+          [...new Set(ENTRIES.flatMap((e) => e.cuts.map((c) => c.file)))].map(
+            async (f) => [f, (await SOURCES[f]()).default] as const,
+          ),
+        ),
+      ),
     staleTime: Infinity,
   })
   const files = sources.data ?? new Map<string, string>()
@@ -53,24 +57,43 @@ export function SqlTab() {
   return (
     <div className="flex h-full flex-col overflow-y-auto">
       <p className="border-b border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
-        Reference SQL — the definitions behind these calls, cut from the
-        migration files.{" "}
-        <span className="text-foreground">Not a live query or EXPLAIN.</span> The
-        “seen” tag is the only live signal (from this session's CALLS).
+        Reference SQL — the definitions behind these calls, cut from the migration files.{" "}
+        <span className="text-foreground">Not a live query or EXPLAIN.</span> The “seen” tag is the only live
+        signal (from this session's CALLS).
       </p>
 
       <div className="space-y-4 px-4 py-3">
-        <h4 className="font-mono text-[11.5px] uppercase tracking-widest text-accent">Behind this page</h4>
-        {sources.isError && <p className="font-mono text-xs text-destructive">Couldn't load the migration files — reload the page.</p>}
-        {here.map((entry) => <SqlCard key={entry.target} entry={entry} files={files} seen={seen.has(entry.target)} onOpen={openCode} />)}
+        <h4 className="font-mono text-[11.5px] tracking-widest text-accent uppercase">Behind this page</h4>
+        {sources.isError && (
+          <p className="font-mono text-xs text-destructive">
+            Couldn't load the migration files — reload the page.
+          </p>
+        )}
+        {here.map((entry) => (
+          <SqlCard
+            key={entry.target}
+            entry={entry}
+            files={files}
+            seen={seen.has(entry.target)}
+            onOpen={openCode}
+          />
+        ))}
       </div>
       {elsewhere.length > 0 && (
         <details className="border-t border-border px-4 py-3">
-          <summary className="cursor-pointer font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground hover:text-foreground">
+          <summary className="cursor-pointer font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase hover:text-foreground">
             Elsewhere in the app ({elsewhere.length})
           </summary>
           <div className="mt-3 space-y-4">
-            {elsewhere.map((entry) => <SqlCard key={entry.target} entry={entry} files={files} seen={seen.has(entry.target)} onOpen={openCode} />)}
+            {elsewhere.map((entry) => (
+              <SqlCard
+                key={entry.target}
+                entry={entry}
+                files={files}
+                seen={seen.has(entry.target)}
+                onOpen={openCode}
+              />
+            ))}
           </div>
         </details>
       )}
@@ -78,7 +101,12 @@ export function SqlTab() {
   )
 }
 
-function SqlCard({ entry, files, seen, onOpen }: {
+function SqlCard({
+  entry,
+  files,
+  seen,
+  onOpen,
+}: {
   entry: SqlEntry
   files: Map<string, string>
   seen: boolean
@@ -90,7 +118,7 @@ function SqlCard({ entry, files, seen, onOpen }: {
       <div className="mb-1 flex items-center justify-between gap-2">
         <span className="font-mono text-xs text-foreground">{entry.title}</span>
         {seen && (
-          <span className="flex shrink-0 items-center gap-1 font-mono text-[10.5px] uppercase tracking-wider text-accent">
+          <span className="flex shrink-0 items-center gap-1 font-mono text-[10.5px] tracking-wider text-accent uppercase">
             <span aria-hidden className="size-1.5 rounded-full bg-accent" />
             seen
           </span>
@@ -100,14 +128,29 @@ function SqlCard({ entry, files, seen, onOpen }: {
         {blocks.map((b) => {
           const name = b.file.split("/").pop()!
           return (
-            <CodeBlock key={b.file} code={b.code || "…"} lang="sql" file={name}
-              onExpand={() => onOpen({ kind: "target", target: { title: entry.title, refs: blocks.map((x) => ({ file: x.file, focus: x.from, label: x.file.split("/").pop()! })) } })} />
+            <CodeBlock
+              key={b.file}
+              code={b.code || "…"}
+              lang="sql"
+              file={name}
+              onExpand={() =>
+                onOpen({
+                  kind: "target",
+                  target: {
+                    title: entry.title,
+                    refs: blocks.map((x) => ({
+                      file: x.file,
+                      focus: x.from,
+                      label: x.file.split("/").pop()!,
+                    })),
+                  },
+                })
+              }
+            />
           )
         })}
       </div>
-      <p className="mt-1 font-mono text-[11.5px] leading-snug text-muted-foreground">
-        {entry.note}
-      </p>
+      <p className="mt-1 font-mono text-[11.5px] leading-snug text-muted-foreground">{entry.note}</p>
     </section>
   )
 }

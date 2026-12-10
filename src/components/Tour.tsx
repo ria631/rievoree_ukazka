@@ -39,7 +39,9 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
   const chapters = CHAPTERS.filter((c) => steps.some((s) => s.chapter === c))
   const live = useLiveFigures(running, step, i, tour.replay)
   const autoPlay = useAutoPlay({
-    step, stepIndex: i, auto: tour.auto,
+    step,
+    stepIndex: i,
+    auto: tour.auto,
     armed: running && tour.auto && !tour.last,
     idle: tour.phase === "idle" && ready && !code,
     hovering,
@@ -49,22 +51,53 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
   // First visit: offer the choice (guided vs self). Remembered per browser.
   useEffect(() => {
     if (!autoOffer) return
-    try { if (localStorage.getItem(SEEN_KEY) !== "1") setChoice("pending") } catch { /* private mode */ }
+    try {
+      if (localStorage.getItem(SEEN_KEY) !== "1") setChoice("pending")
+    } catch {
+      /* private mode */
+    }
   }, [autoOffer])
-  function remember() { try { localStorage.setItem(SEEN_KEY, "1") } catch { /* ignore */ } }
-  function start(t: Track) { remember(); setChoice("made"); tour.start(t) }
-  function chooseSelf() { remember(); setChoice("made") }
+  function remember() {
+    try {
+      localStorage.setItem(SEEN_KEY, "1")
+    } catch {
+      /* ignore */
+    }
+  }
+  function start(t: Track) {
+    remember()
+    setChoice("made")
+    tour.start(t)
+  }
+  function chooseSelf() {
+    remember()
+    setChoice("made")
+  }
 
   // The menu's "Tour" button asks over the bus; offer the routes again.
-  useTourStartRequest(() => { if (!running) setChoice("pending") })
+  useTourStartRequest(() => {
+    if (!running) setChoice("pending")
+  })
 
   // Keyboard during the tour: arrows step, Esc ends.
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const t = e.target as HTMLElement | null
-    if (t?.closest("input, textarea, select, [contenteditable='true'], [role='listbox'], [role='menu'], [role='slider']")) return
-    if (e.key === "Escape") { e.preventDefault(); tour.end() }
-    else if (e.key === "ArrowRight") { e.preventDefault(); tour.next() }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); tour.back() }
+    if (
+      t?.closest(
+        "input, textarea, select, [contenteditable='true'], [role='listbox'], [role='menu'], [role='slider']",
+      )
+    )
+      return
+    if (e.key === "Escape") {
+      e.preventDefault()
+      tour.end()
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault()
+      tour.next()
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault()
+      tour.back()
+    }
   })
   useEffect(() => {
     if (!running) return
@@ -80,13 +113,29 @@ export function Tour({ autoOffer }: { autoOffer?: boolean }) {
       <TourCursor cursor={tour.cursor} visible={running} />
       {running && (
         <TourCard
-          cardRef={tour.spotlight.cardRef} steps={steps} chapters={chapters} stepIndex={i} shown={shown}
-          replay={tour.replay} phase={tour.phase} ready={ready} rail={tour.rail} caption={tour.caption} live={live}
-          last={tour.last} auto={tour.auto} autoPlay={autoPlay}
+          cardRef={tour.spotlight.cardRef}
+          steps={steps}
+          chapters={chapters}
+          stepIndex={i}
+          shown={shown}
+          replay={tour.replay}
+          phase={tour.phase}
+          ready={ready}
+          rail={tour.rail}
+          caption={tour.caption}
+          live={live}
+          last={tour.last}
+          auto={tour.auto}
+          autoPlay={autoPlay}
           codeTarget={shown.code ? CODE_MAP[shown.code] : null}
-          onHover={setHovering} onToggleAuto={() => tour.setAuto((a) => !a)}
+          onHover={setHovering}
+          onToggleAuto={() => tour.setAuto((a) => !a)}
           onShowCode={(target) => openCode({ kind: "target", target })}
-          go={tour.go} next={tour.next} back={tour.back} end={tour.end} again={tour.again}
+          go={tour.go}
+          next={tour.next}
+          back={tour.back}
+          end={tour.end}
+          again={tour.again}
         />
       )}
     </>

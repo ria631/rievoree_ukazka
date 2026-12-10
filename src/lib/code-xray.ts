@@ -5,23 +5,22 @@
  */
 export type XrayLang = "tsx" | "typescript" | "css" | "sql"
 
-let hlPromise: Promise<{ codeToHtml: (c: string, o: { lang: string; theme: string }) => string }> | null = null
+let hlPromise: Promise<{ codeToHtml: (c: string, o: { lang: string; theme: string }) => string }> | null =
+  null
 function getHighlighter() {
   if (!hlPromise) {
-    hlPromise = Promise.all([
-      import("shiki/core"),
-      import("shiki/engine/oniguruma"),
-    ]).then(([core, oniguruma]) =>
-      core.createHighlighterCore({
-        themes: [import("shiki/themes/dark-plus.mjs")],
-        langs: [
-          import("shiki/langs/tsx.mjs"),
-          import("shiki/langs/typescript.mjs"),
-          import("shiki/langs/css.mjs"),
-          import("shiki/langs/sql.mjs"),
-        ],
-        engine: oniguruma.createOnigurumaEngine(import("shiki/wasm")),
-      }),
+    hlPromise = Promise.all([import("shiki/core"), import("shiki/engine/oniguruma")]).then(
+      ([core, oniguruma]) =>
+        core.createHighlighterCore({
+          themes: [import("shiki/themes/dark-plus.mjs")],
+          langs: [
+            import("shiki/langs/tsx.mjs"),
+            import("shiki/langs/typescript.mjs"),
+            import("shiki/langs/css.mjs"),
+            import("shiki/langs/sql.mjs"),
+          ],
+          engine: oniguruma.createOnigurumaEngine(import("shiki/wasm")),
+        }),
     )
   }
   return hlPromise
@@ -45,7 +44,9 @@ function getWorker(): Worker | null {
       if (e.data.html != null) p.resolve(e.data.html)
       else p.reject(new Error(e.data.error ?? "highlight failed"))
     }
-    worker.onerror = () => { worker = null } // fall back to the main thread from now on
+    worker.onerror = () => {
+      worker = null
+    } // fall back to the main thread from now on
   } catch {
     worker = null
   }
@@ -55,7 +56,8 @@ function getWorker(): Worker | null {
 /** Warm the worker (WASM + grammars compile) in the background, so the first
  *  "show me the code" is instant. */
 export function prewarmHighlighter() {
-  for (const lang of ["tsx", "typescript", "sql"] as const) void highlightCode("const a = 1", lang).catch(() => {})
+  for (const lang of ["tsx", "typescript", "sql"] as const)
+    void highlightCode("const a = 1", lang).catch(() => {})
 }
 
 /** Highlight code to VS Code Dark+ HTML. Returns Shiki's escaped <pre> markup. */

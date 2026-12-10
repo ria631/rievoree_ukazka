@@ -11,9 +11,7 @@ import type { XRayEventKind } from "./types"
  */
 export function createInstrumentedFetch(): typeof fetch {
   return async (input, init) => {
-    const url = new URL(
-      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
-    )
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
     const startedAt = performance.now()
     const page = location.pathname // where it was asked from, even if the user navigates meanwhile
     try {

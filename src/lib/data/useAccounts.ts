@@ -38,7 +38,9 @@ export async function classifyAccountsRemote(codes: string[]): Promise<Record<st
     const { data, error } = await supabase.functions.invoke("classify-accounts", { body: { codes } })
     const mapping = (data as { mapping?: Record<string, AccountType> } | null)?.mapping
     if (!error && mapping) return mapping
-  } catch { /* fall back to local mapping below */ }
+  } catch {
+    /* fall back to local mapping below */
+  }
   return Object.fromEntries(codes.map((c) => [c, skAccountType(c)]))
 }
 

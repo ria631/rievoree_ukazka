@@ -24,12 +24,25 @@ interface Layer {
 }
 
 const LAYERS: Layer[] = [
-  { id: "browser", title: "Browser — React + instrumented fetch", detail: "this app; the seam taps every call" },
+  {
+    id: "browser",
+    title: "Browser — React + instrumented fetch",
+    detail: "this app; the seam taps every call",
+  },
   { id: "auth", title: "Auth — GoTrue (JWT)", detail: "sign-in / session; issues the JWT RLS reads" },
-  { id: "edge", title: "Edge Functions — Deno", detail: "ingest-submit · connectors · admin-users · notify-review" },
+  {
+    id: "edge",
+    title: "Edge Functions — Deno",
+    detail: "ingest-submit · connectors · admin-users · notify-review",
+  },
   { id: "api", title: "Data API — PostgREST", detail: "REST + RPC over the SQL schema" },
   { id: "rls", title: "Postgres — RLS policies", detail: "every row filtered by auth.uid()", indent: true },
-  { id: "triggers", title: "Postgres — trigger chains", detail: "journal write → enqueue refresh", indent: true },
+  {
+    id: "triggers",
+    title: "Postgres — trigger chains",
+    detail: "journal write → enqueue refresh",
+    indent: true,
+  },
   { id: "pgcron", title: "Postgres — pg_cron", detail: "scheduled MV refresh + housekeeping", indent: true },
   { id: "pgnet", title: "Postgres — pg_net", detail: "DB → edge fn (notify-review)", indent: true },
   { id: "storage", title: "Storage — object store", detail: "uploaded CSV/XLSX" },
@@ -52,14 +65,9 @@ export function ArchTab() {
       api: db ? "active" : "idle",
       rls: db ? "active" : "idle", // RLS runs on every Data API query
       triggers:
-        stages.has("refresh_enqueued") || stages.has("loaded") || stages.has("approved")
-          ? "active"
-          : "idle",
+        stages.has("refresh_enqueued") || stages.has("loaded") || stages.has("approved") ? "active" : "idle",
       pgcron: stages.has("mv_refreshed") ? "active" : "idle",
-      pgnet:
-        stages.has("review_notified") || stages.has("review_notify_requested")
-          ? "active"
-          : "idle",
+      pgnet: stages.has("review_notified") || stages.has("review_notify_requested") ? "active" : "idle",
       storage: kinds.has("storage") ? "active" : "idle",
       // The worker has no client-observable signal — never fake it.
       worker: "unobservable",
@@ -71,9 +79,8 @@ export function ArchTab() {
     <div className="flex h-full flex-col overflow-y-auto">
       <p className="border-b border-border px-4 py-3 font-mono text-[12.5px] leading-relaxed text-muted-foreground">
         Where it runs. Highlighted = exercised this session, derived from real{" "}
-        <span className="text-foreground">CALLS</span> +{" "}
-        <span className="text-foreground">PIPELINE</span> signals. Server-internal
-        layers the browser can't observe are marked, never faked.
+        <span className="text-foreground">CALLS</span> + <span className="text-foreground">PIPELINE</span>{" "}
+        signals. Server-internal layers the browser can't observe are marked, never faked.
       </p>
 
       <div className="space-y-1.5 px-4 py-3">
@@ -96,8 +103,8 @@ function ArchRow({ layer, activity }: { layer: Layer; activity: Activity }) {
         "flex items-start gap-3 border px-3 py-2",
         layer.indent && "ml-5",
         active && "border-accent",
-        !active && !unobservable && "border-border border-dashed opacity-60",
-        unobservable && "border-border border-dashed opacity-40",
+        !active && !unobservable && "border-dashed border-border opacity-60",
+        unobservable && "border-dashed border-border opacity-40",
       )}
     >
       <span
@@ -112,13 +119,11 @@ function ArchRow({ layer, activity }: { layer: Layer; activity: Activity }) {
           <span className={cn("font-mono text-xs", active ? "text-accent" : "text-foreground")}>
             {layer.title}
           </span>
-          <span className="shrink-0 font-mono text-[10.5px] uppercase tracking-wider text-muted-foreground">
+          <span className="shrink-0 font-mono text-[10.5px] tracking-wider text-muted-foreground uppercase">
             {unobservable ? "server-side" : active ? "active" : "idle"}
           </span>
         </div>
-        <p className="mt-0.5 font-mono text-[11.5px] leading-snug text-muted-foreground">
-          {layer.detail}
-        </p>
+        <p className="mt-0.5 font-mono text-[11.5px] leading-snug text-muted-foreground">{layer.detail}</p>
       </div>
     </div>
   )
@@ -127,10 +132,9 @@ function ArchRow({ layer, activity }: { layer: Layer; activity: Activity }) {
 function Legend() {
   return (
     <p className="mt-auto border-t border-border px-4 py-3 font-mono text-[11.5px] leading-snug text-muted-foreground">
-      <span className="text-accent">●</span> active this session ·{" "}
-      <span className="opacity-60">▢ idle</span> · server-side = no
-      client-observable signal (e.g. the ETL worker, which runs in the local
-      Docker stack — this hosted demo reads CSV and Excel in the browser).
+      <span className="text-accent">●</span> active this session · <span className="opacity-60">▢ idle</span>{" "}
+      · server-side = no client-observable signal (e.g. the ETL worker, which runs in the local Docker stack —
+      this hosted demo reads CSV and Excel in the browser).
     </p>
   )
 }

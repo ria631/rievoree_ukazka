@@ -24,8 +24,22 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /demo\.setup\.ts/ },
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }, dependencies: ["setup"] },
-    { name: "iphone", use: { ...devices["iPhone 13"], browserName: mobileBrowser }, dependencies: ["setup"], testMatch: /(smoke|tour)\.spec\.ts/ },
-    { name: "ipad", use: { ...devices["iPad (gen 7)"], browserName: mobileBrowser }, dependencies: ["setup"], testMatch: /(smoke|tour)\.spec\.ts/ },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
+      dependencies: ["setup"],
+    },
+    {
+      name: "iphone",
+      use: { ...devices["iPhone 13"], browserName: mobileBrowser },
+      dependencies: ["setup"],
+      testMatch: /(smoke|tour)\.spec\.ts/,
+    },
+    {
+      name: "ipad",
+      use: { ...devices["iPad (gen 7)"], browserName: mobileBrowser },
+      dependencies: ["setup"],
+      testMatch: /(smoke|tour)\.spec\.ts/,
+    },
   ],
 })

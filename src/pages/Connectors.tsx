@@ -30,27 +30,46 @@ export function Connectors() {
 
   const listSection = (
     <section className={isDemo ? "mt-2" : "mt-12"}>
-      <h2 className="mb-1 font-display text-2xl font-extrabold uppercase text-foreground">
+      <h2 className="mb-1 font-display text-2xl font-extrabold text-foreground uppercase">
         {isDemo ? "Try it: the shared spreadsheet" : "Your connectors"}{" "}
         <span className="align-middle font-mono text-xs font-normal tracking-widest text-accent">· live</span>
       </h2>
       <p className="mb-4 text-sm text-muted-foreground">
-        {isDemo
-          ? <>Press <b className="text-foreground">Sync now</b>. The database downloads the sheet, reads every row and shows what it found.</>
-          : <>Each connector is re-read every hour. <b className="text-foreground">Sync now</b> reads it straight away.</>}
+        {isDemo ? (
+          <>
+            Press <b className="text-foreground">Sync now</b>. The database downloads the sheet, reads every
+            row and shows what it found.
+          </>
+        ) : (
+          <>
+            Each connector is re-read every hour. <b className="text-foreground">Sync now</b> reads it
+            straight away.
+          </>
+        )}
       </p>
       {connectors.isLoading ? (
         <LoadingNote label="loading connectors…" />
       ) : connectors.error ? (
         <ErrorNote message={connectors.error.message} />
       ) : list.length === 0 ? (
-        <EmptyNote title="No connectors yet"
-          hint={hasRole(role, "manager") ? "Add one above — “Use the sample sheet” gets you a working link in one click." : "Your role doesn't manage connectors."} />
+        <EmptyNote
+          title="No connectors yet"
+          hint={
+            hasRole(role, "manager")
+              ? "Add one above — “Use the sample sheet” gets you a working link in one click."
+              : "Your role doesn't manage connectors."
+          }
+        />
       ) : (
         <div className="grid gap-4">
           {list.map((c, i) => (
-            <ConnectorCard key={c.id} connector={c} entityName={names.get(c.entity_id)}
-              readOnly={isDemo} showcase={i === 0 && isShowcase(c)} />
+            <ConnectorCard
+              key={c.id}
+              connector={c}
+              entityName={names.get(c.entity_id)}
+              readOnly={isDemo}
+              showcase={i === 0 && isShowcase(c)}
+            />
           ))}
         </div>
       )}
@@ -59,28 +78,65 @@ export function Connectors() {
 
   return (
     <div className="relative">
-      <PageIntro title="Connectors"
-        guide={isDemo ? [
-          ["try", <>Press <b>Sync now</b> on the shared spreadsheet below — the database fetches it and checks every row, live.</>],
-          ["see", <>Adding your own sheet needs your own account — real data never goes into the shared demo.</>],
-        ] : [
-          ["see", <><b>What a connector is</b> — a saved link to a spreadsheet (Google Sheets, or any link to a .csv file). It replaces the monthly upload.</>],
-          ["try", <><b>Try it in three clicks:</b> in the form below press <b>Use the sample sheet</b>, pick a company and <b>Save</b>, then press <b>Sync now</b> on the new connector. Its rows appear on the <b>Upload data</b> page.</>],
-        ]}>
-        Instead of uploading a file every month, give the app a link to your spreadsheet. Every hour it opens the
-        link by itself and brings in the new rows — checked the same way as an upload.
+      <PageIntro
+        title="Connectors"
+        guide={
+          isDemo
+            ? [
+                [
+                  "try",
+                  <>
+                    Press <b>Sync now</b> on the shared spreadsheet below — the database fetches it and checks
+                    every row, live.
+                  </>,
+                ],
+                [
+                  "see",
+                  <>
+                    Adding your own sheet needs your own account — real data never goes into the shared demo.
+                  </>,
+                ],
+              ]
+            : [
+                [
+                  "see",
+                  <>
+                    <b>What a connector is</b> — a saved link to a spreadsheet (Google Sheets, or any link to
+                    a .csv file). It replaces the monthly upload.
+                  </>,
+                ],
+                [
+                  "try",
+                  <>
+                    <b>Try it in three clicks:</b> in the form below press <b>Use the sample sheet</b>, pick a
+                    company and <b>Save</b>, then press <b>Sync now</b> on the new connector. Its rows appear
+                    on the <b>Upload data</b> page.
+                  </>,
+                ],
+              ]
+        }
+      >
+        Instead of uploading a file every month, give the app a link to your spreadsheet. Every hour it opens
+        the link by itself and brings in the new rows — checked the same way as an upload.
       </PageIntro>
 
       {/* In the demo the one thing to do is Sync now — so the shared sheet comes first. */}
       {isDemo && listSection}
 
       {!hasRole(role, "manager") ? (
-        <div className="mt-10 rounded-2xl bg-card px-6 py-6 text-sm leading-relaxed text-muted-foreground shadow-soft ring-1 ring-border">
+        <div className="shadow-soft mt-10 rounded-2xl bg-card px-6 py-6 text-sm leading-relaxed text-muted-foreground ring-1 ring-border">
           Your role is read-only — connectors are managed by managers and admins.
         </div>
       ) : (
         <div className={isDemo ? "mt-12" : undefined}>
-          {isDemo && <h2 className="mb-3 font-display text-2xl font-extrabold uppercase text-foreground">Add your own <span className="align-middle font-mono text-xs font-normal tracking-widest text-muted-foreground">· needs an account</span></h2>}
+          {isDemo && (
+            <h2 className="mb-3 font-display text-2xl font-extrabold text-foreground uppercase">
+              Add your own{" "}
+              <span className="align-middle font-mono text-xs font-normal tracking-widest text-muted-foreground">
+                · needs an account
+              </span>
+            </h2>
+          )}
           <CreateConnector entities={entities ?? []} readOnly={isDemo} />
         </div>
       )}

@@ -19,7 +19,12 @@ import { duplicateMessage, readUpload } from "./readUpload"
  * are classified first, then the upload continues (useUploadBatch). The shared
  * demo stops after reading and shows what would be sent.
  */
-export function UploadForm({ entities, entityId, onEntity, isDemo }: {
+export function UploadForm({
+  entities,
+  entityId,
+  onEntity,
+  isDemo,
+}: {
   entities: { id: string; name: string }[]
   entityId: string
   onEntity: (id: string) => void
@@ -45,7 +50,15 @@ export function UploadForm({ entities, entityId, onEntity, isDemo }: {
     if (!file) return
     upload.mutate(
       { entityId, period: `${p}-01`, file, rows },
-      { onSuccess: (data) => { if ((data as { status?: string })?.status === "created") { setFile(null); setMapping(null); setAmountMode(null) } } },
+      {
+        onSuccess: (data) => {
+          if ((data as { status?: string })?.status === "created") {
+            setFile(null)
+            setMapping(null)
+            setAmountMode(null)
+          }
+        },
+      },
     )
     setPending(null)
   }
@@ -69,22 +82,35 @@ export function UploadForm({ entities, entityId, onEntity, isDemo }: {
           header_aliases: aliases,
           amount_mode: amountMode ?? eff.data.rules.amount_mode,
         })
-      } catch { return }
+      } catch {
+        return
+      }
     }
 
     const read = await readUpload(file, rules, aliases, amountMode ?? rules.amount_mode, period)
-    if ("error" in read) { setMapError(read.error); return }
+    if ("error" in read) {
+      setMapError(read.error)
+      return
+    }
     const { rows, period: filePeriod } = read
     if (filePeriod !== period) setPeriod(filePeriod) // reflect the file's own month in the selector
 
     // Any account codes not yet in the chart? Classify them first, then upload.
     const have = new Set((accounts.data ?? []).map((a) => a.code))
-    const unknown = [...new Set(rows.map((r) => r.account_code).filter((c): c is string => !!c && !have.has(c)))]
+    const unknown = [
+      ...new Set(rows.map((r) => r.account_code).filter((c): c is string => !!c && !have.has(c))),
+    ]
 
     // The demo stops here: the file was read in the browser, nothing is sent.
-    if (isDemo) { setDemoPreview({ rows, period: filePeriod, unknown: unknown.length }); return }
+    if (isDemo) {
+      setDemoPreview({ rows, period: filePeriod, unknown: unknown.length })
+      return
+    }
 
-    if (unknown.length) { setPending({ rows, codes: unknown, period: filePeriod }); return }
+    if (unknown.length) {
+      setPending({ rows, codes: unknown, period: filePeriod })
+      return
+    }
 
     doUpload(rows, filePeriod)
   }
@@ -93,14 +119,20 @@ export function UploadForm({ entities, entityId, onEntity, isDemo }: {
     if (!pending) return
     try {
       await upsertAccounts.mutateAsync(newAccounts)
-    } catch { return } // error surfaced via upsertAccounts.isError below
+    } catch {
+      return
+    } // error surfaced via upsertAccounts.isError below
     doUpload(pending.rows, pending.period)
   }
 
   const busy = upload.isPending || saveRules.isPending
   return (
     <>
-      <form onSubmit={submit} data-tour="ingest-upload" className="rounded-2xl bg-card p-5 shadow-soft ring-1 ring-border sm:p-7">
+      <form
+        onSubmit={submit}
+        data-tour="ingest-upload"
+        className="shadow-soft rounded-2xl bg-card p-5 ring-1 ring-border sm:p-7"
+      >
         <ol className="grid gap-7">
           <Step n={1} title="Pick the company and the month" done={!!entityId && !!period}>
             <div className="grid gap-3 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -121,43 +153,71 @@ export function UploadForm({ entities, entityId, onEntity, isDemo }: {
                 on={!!eff.data.rules.auto_approve}
                 busy={saveAuto.isPending}
                 error={saveAuto.isError ? (saveAuto.error as Error).message : null}
-                onToggle={guard((next: boolean) => { if (eff.data) saveAuto.mutate({ ...eff.data.rules, auto_approve: next }) })}
+                onToggle={guard((next: boolean) => {
+                  if (eff.data) saveAuto.mutate({ ...eff.data.rules, auto_approve: next })
+                })}
               />
             )}
           </Step>
 
           <Step n={2} title="Choose your file" done={!!file}>
-            <FilePicker file={file} accept=".csv,.tsv,.txt,.xlsx,text/csv" onPick={setFile}
-              hint="CSV or Excel (.xlsx) — the first sheet is read" />
+            <FilePicker
+              file={file}
+              accept=".csv,.tsv,.txt,.xlsx,text/csv"
+              onPick={setFile}
+              hint="CSV or Excel (.xlsx) — the first sheet is read"
+            />
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
               <SampleFileButton />
               <UploadGuide />
             </div>
             {/* Column check (CSV): one line when every column is recognised; the full mapping only when needed. */}
-            <IngestMapping file={file} rules={eff.data?.rules} onChange={setMapping} onAmountMode={setAmountMode} />
+            <IngestMapping
+              file={file}
+              rules={eff.data?.rules}
+              onChange={setMapping}
+              onAmountMode={setAmountMode}
+            />
           </Step>
 
           <Step n={3} title="Upload and check" done={upload.data?.status === "created"}>
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Button type="submit" size="lg" className="h-12 px-7 text-[15px] font-semibold"
-                disabled={!(!!entityId && !!period && !!file) || busy}>
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 px-7 text-[15px] font-semibold"
+                disabled={!(!!entityId && !!period && !!file) || busy}
+              >
                 <UploadCloud className="size-5" />
                 {busy ? "Uploading…" : "Upload"}
               </Button>
               <p className="text-sm text-muted-foreground">
-                {!entityId ? "First choose a company in step 1."
-                  : !period ? "Choose the month in step 1."
-                  : !file ? "Choose a file in step 2."
-                  : eff.data?.rules.auto_approve
-                    ? "Every row is checked. Clean files go straight into the reports; anything unusual waits for you below."
-                    : "Every row is checked. Anything unusual waits for your approval below."}
+                {!entityId
+                  ? "First choose a company in step 1."
+                  : !period
+                    ? "Choose the month in step 1."
+                    : !file
+                      ? "Choose a file in step 2."
+                      : eff.data?.rules.auto_approve
+                        ? "Every row is checked. Clean files go straight into the reports; anything unusual waits for you below."
+                        : "Every row is checked. Anything unusual waits for your approval below."}
               </p>
             </div>
-            {mapError && <p role="alert" className="mt-3 text-sm text-destructive">{mapError}</p>}
-            {saveRules.isError && (
-              <p role="alert" className="mt-3 text-sm text-destructive">Could not save the column choice: {(saveRules.error as Error).message}</p>
+            {mapError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {mapError}
+              </p>
             )}
-            {upload.error && <p role="alert" className="mt-3 text-sm text-destructive">{upload.error.message}</p>}
+            {saveRules.isError && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                Could not save the column choice: {(saveRules.error as Error).message}
+              </p>
+            )}
+            {upload.error && (
+              <p role="alert" className="mt-3 text-sm text-destructive">
+                {upload.error.message}
+              </p>
+            )}
             {demoPreview && <DemoPreview data={demoPreview} />}
             {upload.data && (
               <p className="mt-3 text-sm font-semibold text-accent">

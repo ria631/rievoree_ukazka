@@ -11,7 +11,11 @@ export function DemoPreview({ data }: { data: DemoPreviewData }) {
   const debit = data.rows.reduce((n, r) => n + (r.debit ?? 0), 0)
   const credit = data.rows.reduce((n, r) => n + (r.credit ?? 0), 0)
   const balanced = Math.abs(debit - credit) < 0.005
-  const month = new Date(`${data.period}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })
+  const month = new Date(`${data.period}-01T00:00:00Z`).toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  })
   const rowWord = data.rows.length === 1 ? "row" : "rows"
   return (
     <div role="status" className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.06] p-4 sm:p-5">
@@ -19,15 +23,27 @@ export function DemoPreview({ data }: { data: DemoPreviewData }) {
         Read in your browser: {data.rows.length} {rowWord} for {month}. Nothing was sent.
       </p>
       <ul className="mt-2 grid gap-1 text-sm text-muted-foreground">
-        <li>Debits {eur.format(debit)} · credits {eur.format(credit)} · {balanced ? "balanced" : "not balanced, so it would wait for review"}</li>
+        <li>
+          Debits {eur.format(debit)} · credits {eur.format(credit)} ·{" "}
+          {balanced ? "balanced" : "not balanced, so it would wait for review"}
+        </li>
         {data.unknown > 0 && (
-          <li>{data.unknown} account {data.unknown === 1 ? "code is" : "codes are"} new to this company and would be added to its chart first.</li>
+          <li>
+            {data.unknown} account {data.unknown === 1 ? "code is" : "codes are"} new to this company and
+            would be added to its chart first.
+          </li>
         )}
       </ul>
       <div className="mt-3 overflow-x-auto rounded-lg bg-card ring-1 ring-border">
         <table className="w-full min-w-[520px] text-left text-[13px]">
-          <thead className="bg-secondary/50 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground">
-            <tr><th className="px-3 py-2">Account</th><th className="px-3 py-2">Date</th><th className="px-3 py-2">Description</th><th className="px-3 py-2 text-right">Debit</th><th className="px-3 py-2 text-right">Credit</th></tr>
+          <thead className="bg-secondary/50 font-mono text-[11.5px] tracking-wider text-muted-foreground uppercase">
+            <tr>
+              <th className="px-3 py-2">Account</th>
+              <th className="px-3 py-2">Date</th>
+              <th className="px-3 py-2">Description</th>
+              <th className="px-3 py-2 text-right">Debit</th>
+              <th className="px-3 py-2 text-right">Credit</th>
+            </tr>
           </thead>
           <tbody>
             {data.rows.slice(0, 5).map((r) => (
@@ -42,10 +58,17 @@ export function DemoPreview({ data }: { data: DemoPreviewData }) {
           </tbody>
         </table>
       </div>
-      {data.rows.length > 5 && <p className="mt-1.5 text-xs text-muted-foreground">First 5 of {data.rows.length} rows.</p>}
+      {data.rows.length > 5 && (
+        <p className="mt-1.5 text-xs text-muted-foreground">First 5 of {data.rows.length} rows.</p>
+      )}
       <p className="mt-3 text-sm text-muted-foreground">
-        In your own workspace this file would now be checked row by row and either load or wait for your approval.{" "}
-        <button type="button" onClick={() => void leaveTo("/register")} className="font-semibold text-accent underline-offset-4 hover:underline">
+        In your own workspace this file would now be checked row by row and either load or wait for your
+        approval.{" "}
+        <button
+          type="button"
+          onClick={() => void leaveTo("/register")}
+          className="font-semibold text-accent underline-offset-4 hover:underline"
+        >
           Create account
         </button>
       </p>

@@ -29,10 +29,16 @@ export function contactLinks(): ContactLink[] {
 
 /** What the project demonstrates: a plain sentence first, the technique under
  *  it, and the code that backs it. */
-export const EVIDENCE: { area: string; plain: string; tech: string; where: { label: string; path: string }[] }[] = [
+export const EVIDENCE: {
+  area: string
+  plain: string
+  tech: string
+  where: { label: string; path: string }[]
+}[] = [
   {
     area: "Data security",
-    plain: "Each company's numbers reach only the people invited to it — and the database enforces that, not the website.",
+    plain:
+      "Each company's numbers reach only the people invited to it — and the database enforces that, not the website.",
     tech: "Row-level security on every table, column grants and triggers underneath; a privilege escalation found in review, fixed and pinned by a test.",
     where: [
       { label: "isolation test", path: "supabase/tests/security_isolation_test.sql" },
@@ -41,7 +47,8 @@ export const EVIDENCE: { area: string; plain: string; tech: string; where: { lab
   },
   {
     area: "Data quality",
-    plain: "Messy spreadsheets go in; every row is checked, and anything far outside its history waits for a person.",
+    plain:
+      "Messy spreadsheets go in; every row is checked, and anything far outside its history waits for a person.",
     tech: "Validation rules per company, a z-score screen against 12 months of history, manual approval, idempotent delete-and-reload.",
     where: [
       { label: "anomaly test", path: "supabase/tests/detect_anomalies_test.sql" },
@@ -50,10 +57,14 @@ export const EVIDENCE: { area: string; plain: string; tech: string; where: { lab
   },
   {
     area: "Automation in Postgres",
-    plain: "Reports refresh themselves and linked sheets are re-read every hour — no one exports or copies anything.",
+    plain:
+      "Reports refresh themselves and linked sheets are re-read every hour — no one exports or copies anything.",
     tech: "Trigger chains, a refresh queue drained by pg_cron, pg_net fetching sheets, FOR UPDATE SKIP LOCKED queue claims.",
     where: [
-      { label: "cron refresh", path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql" },
+      {
+        label: "cron refresh",
+        path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql",
+      },
       { label: "queue claim", path: "worker/src/db.ts" },
     ],
   },

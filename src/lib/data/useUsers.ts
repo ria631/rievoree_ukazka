@@ -54,7 +54,10 @@ export function useRemoveMember() {
   const invalidate = useInvalidate()
   return useMutation({
     mutationFn: async (v: { entityId: string; userId: string }) => {
-      const { error } = await supabase.rpc("remove_org_member", { p_entity_id: v.entityId, p_user_id: v.userId })
+      const { error } = await supabase.rpc("remove_org_member", {
+        p_entity_id: v.entityId,
+        p_user_id: v.userId,
+      })
       if (error) throw new Error(error.message)
     },
     onSuccess: invalidate,
@@ -76,22 +79,40 @@ export function useSetUserActive() {
   const invalidate = useInvalidate()
   return useMutation({
     mutationFn: async (v: { userId: string; active: boolean }) => {
-      const { error } = await supabase.rpc("admin_set_user_active", { p_user_id: v.userId, p_active: v.active })
+      const { error } = await supabase.rpc("admin_set_user_active", {
+        p_user_id: v.userId,
+        p_active: v.active,
+      })
       if (error) throw new Error(error.message)
     },
     onSuccess: invalidate,
   })
 }
 
-interface InviteUserResult { status: string; user_id: string; email: string }
+interface InviteUserResult {
+  status: string
+  user_id: string
+  email: string
+}
 
 /** Invite a new user by email (sends an invite link — they set their own password). */
 export function useInviteUser() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: async (v: { email: string; fullName?: string; role?: AppRole; entityId?: string }): Promise<InviteUserResult> => {
+    mutationFn: async (v: {
+      email: string
+      fullName?: string
+      role?: AppRole
+      entityId?: string
+    }): Promise<InviteUserResult> => {
       const { data, error } = await supabase.functions.invoke("admin-users", {
-        body: { action: "invite_user", email: v.email, full_name: v.fullName, role: v.role, entity_id: v.entityId },
+        body: {
+          action: "invite_user",
+          email: v.email,
+          full_name: v.fullName,
+          role: v.role,
+          entity_id: v.entityId,
+        },
       })
       if (error) throw new Error(await fnError(error))
       return data as InviteUserResult
@@ -132,7 +153,9 @@ async function fnError(error: unknown): Promise<string> {
     try {
       const body = await ctx.json()
       if (body?.error) return String(body.error)
-    } catch { /* not JSON */ }
+    } catch {
+      /* not JSON */
+    }
   }
   return error instanceof Error ? error.message : "request failed"
 }

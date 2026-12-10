@@ -5,14 +5,32 @@ import { cn } from "@/lib/utils"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { PASSWORD_MIN } from "@/lib/auth/redirect"
-import { setMyRole, listTotpFactors, getVerifiedFactorId, unenrollTotp, type SwitchableRole } from "@/lib/auth/mfa"
+import {
+  setMyRole,
+  listTotpFactors,
+  getVerifiedFactorId,
+  unenrollTotp,
+  type SwitchableRole,
+} from "@/lib/auth/mfa"
 import { TwoFactorEnroll } from "@/components/auth/TwoFactorEnroll"
 import { EntityManager } from "@/components/EntityManager"
 
 const ROLES: { value: SwitchableRole; label: string; blurb: string }[] = [
-  { value: "viewer", label: "Viewer", blurb: "Read-only. Sees finished reports, but no ingest machinery or approvals." },
-  { value: "manager", label: "Manager", blurb: "Uploads batches and approves them — the full ingest → review → load flow." },
-  { value: "admin", label: "Admin", blurb: "Manager rights plus managing the chart of accounts — scoped to your own entities." },
+  {
+    value: "viewer",
+    label: "Viewer",
+    blurb: "Read-only. Sees finished reports, but no ingest machinery or approvals.",
+  },
+  {
+    value: "manager",
+    label: "Manager",
+    blurb: "Uploads batches and approves them — the full ingest → review → load flow.",
+  },
+  {
+    value: "admin",
+    label: "Admin",
+    blurb: "Manager rights plus managing the chart of accounts — scoped to your own entities.",
+  },
 ]
 
 export function Account() {
@@ -28,11 +46,16 @@ export function Account() {
 
   async function pick(next: SwitchableRole) {
     if (next === role || busy) return
-    setBusy(next); setError(null); setSaved(false)
+    setBusy(next)
+    setError(null)
+    setSaved(false)
     const { error } = await setMyRole(next)
     await refreshRole()
     setBusy(null)
-    if (error) { setError(error); return }
+    if (error) {
+      setError(error)
+      return
+    }
     setSaved(true)
   }
 
@@ -43,11 +66,11 @@ export function Account() {
         viewers only read reports, managers run the ingest and approval pipeline.
       </PageIntro>
 
-      <section className="max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
+      <section className="shadow-soft max-w-2xl rounded-xl bg-card p-6 ring-1 ring-border md:p-7">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4 text-accent" />
-          <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your role</h2>
-          <span className="ml-auto rounded-full bg-secondary px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest text-foreground ring-1 ring-border">
+          <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Your role</h2>
+          <span className="ml-auto rounded-full bg-secondary px-3 py-1 font-mono text-[11.5px] tracking-widest text-foreground uppercase ring-1 ring-border">
             {role ?? "—"}
           </span>
         </div>
@@ -67,16 +90,22 @@ export function Account() {
                     : "border-border hover:border-accent/60 hover:bg-foreground/[0.03]",
                 )}
               >
-                <span className={cn(
-                  "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
-                  active ? "border-accent bg-accent text-accent-foreground" : "border-border text-transparent",
-                )}>
+                <span
+                  className={cn(
+                    "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
+                    active
+                      ? "border-accent bg-accent text-accent-foreground"
+                      : "border-border text-transparent",
+                  )}
+                >
                   <Check className="size-3" strokeWidth={3} />
                 </span>
                 <span className="min-w-0">
-                  <span className="flex items-center gap-2 font-mono text-sm font-semibold uppercase tracking-wider">
+                  <span className="flex items-center gap-2 font-mono text-sm font-semibold tracking-wider uppercase">
                     {r.label}
-                    {busy === r.value && <span className="font-normal text-muted-foreground">· switching…</span>}
+                    {busy === r.value && (
+                      <span className="font-normal text-muted-foreground">· switching…</span>
+                    )}
                   </span>
                   <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{r.blurb}</span>
                 </span>
@@ -85,9 +114,15 @@ export function Account() {
           })}
         </div>
 
-        {error && <p role="alert" className="mt-4 font-mono text-xs text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mt-4 font-mono text-xs text-destructive">
+            {error}
+          </p>
+        )}
         {saved && !error && (
-          <p className="mt-4 font-mono text-xs text-accent">Role updated — try the Upload data page and the reports.</p>
+          <p className="mt-4 font-mono text-xs text-accent">
+            Role updated — try the Upload data page and the reports.
+          </p>
         )}
       </section>
 
@@ -108,21 +143,25 @@ function DemoAccountNotice({ role }: { role: string | null }) {
       <PageIntro title="Account">
         You're signed in to a <span className="text-foreground">shared demo account</span>
         {role ? <> ({role})</> : null}. It's read-only so everyone exploring sees the same clean state:
-        password, two-factor and workspaces are off here, and the database enforces that too. To see the
-        other views, use the role switch in the header (in the ☰ menu on a phone).
+        password, two-factor and workspaces are off here, and the database enforces that too. To see the other
+        views, use the role switch in the header (in the ☰ menu on a phone).
       </PageIntro>
 
-      <section className="max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
+      <section className="shadow-soft max-w-2xl rounded-xl bg-card p-6 ring-1 ring-border md:p-7">
         <div className="flex items-center gap-2">
           <ShieldCheck className="size-4 text-accent" />
-          <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Want the full account?</h2>
+          <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+            Want the full account?
+          </h2>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          Create your own account to get a private workspace: switch roles to see who may approve,
-          turn on two-factor sign-in with an authenticator app, change your password and manage your own companies.
+          Create your own account to get a private workspace: switch roles to see who may approve, turn on
+          two-factor sign-in with an authenticator app, change your password and manage your own companies.
         </p>
-        <a href="/register"
-          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
+        <a
+          href="/register"
+          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110"
+        >
           Create account
         </a>
       </section>
@@ -142,10 +181,13 @@ function TwoFactor() {
     const factors = await listTotpFactors()
     setStatus(factors.some((f) => f.status === "verified") ? "on" : "off")
   }
-  useEffect(() => { void refresh() }, [])
+  useEffect(() => {
+    void refresh()
+  }, [])
 
   async function disable() {
-    setBusy(true); setError(null)
+    setBusy(true)
+    setError(null)
     try {
       const id = await getVerifiedFactorId()
       if (id) await unenrollTotp(id)
@@ -153,46 +195,66 @@ function TwoFactor() {
       setEnrolling(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : "could not disable 2FA")
-    } finally { setBusy(false) }
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
-    <section className="mt-8 max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
+    <section className="shadow-soft mt-8 max-w-2xl rounded-xl bg-card p-6 ring-1 ring-border md:p-7">
       <div className="flex items-center gap-2">
         <Smartphone className="size-4 text-accent" />
-        <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Two-factor authentication</h2>
-        <span className={cn(
-          "ml-auto rounded-full px-3 py-1 font-mono text-[11.5px] uppercase tracking-widest ring-1",
-          status === "on" ? "bg-signal/15 text-signal ring-signal/30" : "bg-secondary text-muted-foreground ring-border",
-        )}>
+        <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+          Two-factor authentication
+        </h2>
+        <span
+          className={cn(
+            "ml-auto rounded-full px-3 py-1 font-mono text-[11.5px] tracking-widest uppercase ring-1",
+            status === "on"
+              ? "bg-signal/15 text-signal ring-signal/30"
+              : "bg-secondary text-muted-foreground ring-border",
+          )}
+        >
           {status === "loading" ? "…" : status === "on" ? "On" : "Off"}
         </span>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Protect your account with an authenticator app (TOTP). You enable it here yourself —
-        for security, nobody can turn it on for you; an admin can only reset it.
+        Protect your account with an authenticator app (TOTP). You enable it here yourself — for security,
+        nobody can turn it on for you; an admin can only reset it.
       </p>
 
       {enrolling ? (
         <div className="mt-5">
           <TwoFactorEnroll
-            onVerified={() => { setEnrolling(false); void refresh() }}
+            onVerified={() => {
+              setEnrolling(false)
+              void refresh()
+            }}
             onSkip={() => setEnrolling(false)}
           />
         </div>
       ) : status === "on" ? (
-        <button onClick={disable} disabled={busy}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-md border border-destructive/40 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-destructive transition hover:bg-destructive/10 disabled:opacity-50">
+        <button
+          onClick={disable}
+          disabled={busy}
+          className="mt-5 inline-flex items-center gap-1.5 rounded-md border border-destructive/40 px-5 py-2.5 font-mono text-xs font-bold tracking-widest text-destructive uppercase transition hover:bg-destructive/10 disabled:opacity-50"
+        >
           {busy ? "Disabling…" : "Disable 2FA"}
         </button>
       ) : status === "off" ? (
-        <button onClick={() => setEnrolling(true)}
-          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
+        <button
+          onClick={() => setEnrolling(true)}
+          className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110"
+        >
           <ShieldCheck className="size-4" /> Enable 2FA
         </button>
       ) : null}
 
-      {error && <p role="alert" className="mt-3 font-mono text-xs text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 font-mono text-xs text-destructive">
+          {error}
+        </p>
+      )}
     </section>
   )
 }
@@ -210,40 +272,77 @@ function ChangePassword() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    setError(null); setSaved(false)
-    if (password.length < PASSWORD_MIN) { setError(`Password must be at least ${PASSWORD_MIN} characters.`); return }
-    if (password !== confirm) { setError("Passwords don't match."); return }
+    setError(null)
+    setSaved(false)
+    if (password.length < PASSWORD_MIN) {
+      setError(`Password must be at least ${PASSWORD_MIN} characters.`)
+      return
+    }
+    if (password !== confirm) {
+      setError("Passwords don't match.")
+      return
+    }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    if (error) { setError(error.message); return }
-    setPassword(""); setConfirm(""); setSaved(true)
+    if (error) {
+      setError(error.message)
+      return
+    }
+    setPassword("")
+    setConfirm("")
+    setSaved(true)
   }
 
   return (
-    <section className="mt-8 max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
+    <section className="shadow-soft mt-8 max-w-2xl rounded-xl bg-card p-6 ring-1 ring-border md:p-7">
       <div className="flex items-center gap-2">
         <KeyRound className="size-4 text-accent" />
-        <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Change password</h2>
+        <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Change password</h2>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
         Set a new password for your account. You stay signed in.
       </p>
       <form onSubmit={submit} className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New password</span>
-          <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={`min ${PASSWORD_MIN} characters`} className={pwInputClass} />
+          <span className="font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase">
+            New password
+          </span>
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={`min ${PASSWORD_MIN} characters`}
+            className={pwInputClass}
+          />
         </label>
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Confirm</span>
-          <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="repeat" className={pwInputClass} />
+          <span className="font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase">
+            Confirm
+          </span>
+          <input
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder="repeat"
+            className={pwInputClass}
+          />
         </label>
-        <button type="submit" disabled={busy || !password}
-          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110 disabled:opacity-50">
+        <button
+          type="submit"
+          disabled={busy || !password}
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110 disabled:opacity-50"
+        >
           {busy ? "Saving…" : "Update"}
         </button>
       </form>
-      {error && <p role="alert" className="mt-3 font-mono text-xs text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-3 font-mono text-xs text-destructive">
+          {error}
+        </p>
+      )}
       {saved && <p className="mt-3 font-mono text-xs text-accent">✓ Password updated.</p>}
     </section>
   )

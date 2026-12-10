@@ -16,14 +16,16 @@ describe("explainAnomaly", () => {
   })
 
   it("does not invent a multiple when the sign flips", () => {
-    expect(explainAnomaly("month net -500 is -4.2σ vs 6-mo mean 1200 ± 400").plain)
-      .toBe("-€500 this month — the opposite way to the usual €1,200")
+    expect(explainAnomaly("month net -500 is -4.2σ vs 6-mo mean 1200 ± 400").plain).toBe(
+      "-€500 this month — the opposite way to the usual €1,200",
+    )
   })
 
   it("speaks of credit-side accounts (revenue) without minus signs", () => {
     // rent: net -41200 vs a usual -159560 → 26%
-    expect(explainAnomaly("month net -41200 is 306.1σ vs 5-mo mean -159560 ± 386").plain)
-      .toBe("€41,200 this month — only 26% of the usual €159,560")
+    expect(explainAnomaly("month net -41200 is 306.1σ vs 5-mo mean -159560 ± 386").plain).toBe(
+      "€41,200 this month — only 26% of the usual €159,560",
+    )
   })
 
   it("passes unknown text through and has a fallback", () => {

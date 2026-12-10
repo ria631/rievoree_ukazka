@@ -9,12 +9,19 @@ import { join } from "node:path"
 
 const root = new URL("..", import.meta.url).pathname
 const read = (p) => readFileSync(join(root, p), "utf8")
-const files = (dir, re) => readdirSync(join(root, dir)).filter((f) => re.test(f)).map((f) => `${dir}/${f}`)
-const sum = (paths, re) => paths.reduce((n, p) => n + [...read(p).matchAll(re)].reduce((k, m) => k + (m[1] ? Number(m[1]) : 1), 0), 0)
+const files = (dir, re) =>
+  readdirSync(join(root, dir))
+    .filter((f) => re.test(f))
+    .map((f) => `${dir}/${f}`)
+const sum = (paths, re) =>
+  paths.reduce((n, p) => n + [...read(p).matchAll(re)].reduce((k, m) => k + (m[1] ? Number(m[1]) : 1), 0), 0)
 
 function unitTests() {
   const out = join(mkdtempSync(join(tmpdir(), "site-facts-")), "vitest.json")
-  execFileSync("npx", ["vitest", "run", "--reporter=json", `--outputFile=${out}`], { cwd: root, stdio: "ignore" })
+  execFileSync("npx", ["vitest", "run", "--reporter=json", `--outputFile=${out}`], {
+    cwd: root,
+    stdio: "ignore",
+  })
   return JSON.parse(readFileSync(out, "utf8")).numTotalTests
 }
 
@@ -23,8 +30,14 @@ const facts = {
   pgtap: sum(files("supabase/tests", /\.sql$/), /\bplan\(\s*(\d+)\s*\)/g),
   unit: unitTests(),
   // The Deno suites CI runs: the worker, the shared file reader and the demo sign-in.
-  deno: sum([...files("worker/src", /\.test\.ts$/), ...files("supabase/functions/_shared", /_test\.ts$/),
-    ...files("supabase/functions/demo-session", /_test\.ts$/)], /\bDeno\.test\(/g),
+  deno: sum(
+    [
+      ...files("worker/src", /\.test\.ts$/),
+      ...files("supabase/functions/_shared", /_test\.ts$/),
+      ...files("supabase/functions/demo-session", /_test\.ts$/),
+    ],
+    /\bDeno\.test\(/g,
+  ),
   migrations: files("supabase/migrations", /\.sql$/).length,
 }
 
@@ -52,11 +65,14 @@ const quoted = [
 for (const [re, key] of quoted) {
   const found = [...readme.matchAll(re)]
   if (!found.length) problems.push(`README.md no longer says "${re.source}"`)
-  for (const m of found) if (Number(m[1]) !== facts[key]) problems.push(`README.md says "${m[0]}", the repo has ${facts[key]}`)
+  for (const m of found)
+    if (Number(m[1]) !== facts[key]) problems.push(`README.md says "${m[0]}", the repo has ${facts[key]}`)
 }
 
 if (problems.length) {
   console.error(problems.join("\n"))
   process.exit(1)
 }
-console.log(`✓ site facts: ${facts.pgtap} pgTAP, ${facts.unit} unit, ${facts.deno} Deno, ${facts.migrations} migrations`)
+console.log(
+  `✓ site facts: ${facts.pgtap} pgTAP, ${facts.unit} unit, ${facts.deno} Deno, ${facts.migrations} migrations`,
+)

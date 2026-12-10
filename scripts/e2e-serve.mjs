@@ -16,9 +16,19 @@ const vercel = JSON.parse(readFileSync(join(import.meta.dirname, "..", "vercel.j
 const supabase = new URL(process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54321")
 
 const TYPES = {
-  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".wasm": "application/wasm",
-  ".txt": "text/plain", ".csv": "text/csv", ".ico": "image/x-icon", ".webmanifest": "application/manifest+json",
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".woff2": "font/woff2",
+  ".wasm": "application/wasm",
+  ".txt": "text/plain",
+  ".csv": "text/csv",
+  ".ico": "image/x-icon",
+  ".webmanifest": "application/manifest+json",
 }
 
 function localCsp(value) {
@@ -33,7 +43,8 @@ function headersFor(path) {
   const out = {}
   for (const r of rules) {
     if (!r.re.test(path)) continue
-    for (const { key, value } of r.headers) out[key] = key === "Content-Security-Policy" ? localCsp(value) : value
+    for (const { key, value } of r.headers)
+      out[key] = key === "Content-Security-Policy" ? localCsp(value) : value
   }
   return out
 }
@@ -53,15 +64,26 @@ function brotli(file) {
 createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url ?? "/", "http://x").pathname)
   let file = normalize(join(DIST, path))
-  if (!file.startsWith(DIST)) { res.writeHead(400).end(); return }
+  if (!file.startsWith(DIST)) {
+    res.writeHead(400).end()
+    return
+  }
   const isFile = existsSync(file) && statSync(file).isFile()
   if (!isFile) {
-    if (path.startsWith("/assets/")) { res.writeHead(404, headersFor(path)).end("not found"); return }
+    if (path.startsWith("/assets/")) {
+      res.writeHead(404, headersFor(path)).end("not found")
+      return
+    }
     file = join(DIST, "index.html")
   }
   const type = TYPES[extname(file)] ?? "application/octet-stream"
   if (COMPRESSIBLE.test(type) && /\bbr\b/.test(req.headers["accept-encoding"] ?? "")) {
-    res.writeHead(200, { ...headersFor(path), "Content-Type": type, "Content-Encoding": "br", Vary: "Accept-Encoding" })
+    res.writeHead(200, {
+      ...headersFor(path),
+      "Content-Type": type,
+      "Content-Encoding": "br",
+      Vary: "Accept-Encoding",
+    })
     res.end(brotli(file))
     return
   }

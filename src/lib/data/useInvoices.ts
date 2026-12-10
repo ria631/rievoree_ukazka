@@ -21,18 +21,23 @@ export interface Invoice {
 }
 
 /** Open items only — what is still owed, by tenants or to suppliers. */
-export const openItemsQuery = (uid: string) => queryOptions({
-  queryKey: ["invoices-open", uid],
-  queryFn: () =>
-    fetchAll<Invoice>((from, to, count) =>
-      supabase
-        .from("invoices")
-        .select("id, entity_id, kind, counterparty, doc_no, issued_date, due_date, amount, status, paid_date, lease_id, category", { count })
-        .eq("status", "open")
-        .order("due_date").order("id")
-        .range(from, to),
-    ).then((rows) => rows.map((r) => ({ ...r, amount: Number(r.amount) }))),
-})
+export const openItemsQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["invoices-open", uid],
+    queryFn: () =>
+      fetchAll<Invoice>((from, to, count) =>
+        supabase
+          .from("invoices")
+          .select(
+            "id, entity_id, kind, counterparty, doc_no, issued_date, due_date, amount, status, paid_date, lease_id, category",
+            { count },
+          )
+          .eq("status", "open")
+          .order("due_date")
+          .order("id")
+          .range(from, to),
+      ).then((rows) => rows.map((r) => ({ ...r, amount: Number(r.amount) }))),
+  })
 
 export function useOpenItems() {
   const { user } = useAuth()
@@ -52,19 +57,29 @@ export interface InvoiceMonth {
   avg_days_to_pay: number | null
 }
 
-export const invoiceMonthlyQuery = (uid: string) => queryOptions({
-  queryKey: ["invoice-monthly", uid],
-  queryFn: () =>
-    fetchAll<InvoiceMonth>((from, to, count) =>
-      supabase
-        .from("report_invoice_monthly")
-        .select("entity_id, kind, period, invoices, invoiced, settled, settled_on_time, avg_days_to_pay", { count })
-        .order("period").order("entity_id").order("kind")
-        .range(from, to),
-    ).then((rows) => rows.map((r) => ({
-      ...r, invoiced: Number(r.invoiced), settled: Number(r.settled), settled_on_time: Number(r.settled_on_time),
-    }))),
-})
+export const invoiceMonthlyQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["invoice-monthly", uid],
+    queryFn: () =>
+      fetchAll<InvoiceMonth>((from, to, count) =>
+        supabase
+          .from("report_invoice_monthly")
+          .select("entity_id, kind, period, invoices, invoiced, settled, settled_on_time, avg_days_to_pay", {
+            count,
+          })
+          .order("period")
+          .order("entity_id")
+          .order("kind")
+          .range(from, to),
+      ).then((rows) =>
+        rows.map((r) => ({
+          ...r,
+          invoiced: Number(r.invoiced),
+          settled: Number(r.settled),
+          settled_on_time: Number(r.settled_on_time),
+        })),
+      ),
+  })
 
 export function useInvoiceMonthly() {
   const { user } = useAuth()

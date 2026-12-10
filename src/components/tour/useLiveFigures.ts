@@ -18,9 +18,15 @@ export function useLiveFigures(running: boolean, step: Step, stepIndex: number, 
       const root = document.querySelector(from)
       if (!root) return
       const els = [...(root.matches("[data-live]") ? [root] : []), ...root.querySelectorAll("[data-live]")]
-      const items = els.map((e) => (e as HTMLElement).dataset.live ?? "").filter(Boolean).slice(0, 6)
+      const items = els
+        .map((e) => (e as HTMLElement).dataset.live ?? "")
+        .filter(Boolean)
+        .slice(0, 6)
       const key = items.join("|")
-      if (key !== last) { last = key; setLive(items) } // re-render only when a figure changed
+      if (key !== last) {
+        last = key
+        setLive(items)
+      } // re-render only when a figure changed
     }
     read()
     const t = setInterval(read, 700)

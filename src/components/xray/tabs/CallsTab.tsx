@@ -12,13 +12,7 @@ import type { XRayEvent, XRayEventKind } from "@/lib/xray/types"
  * the seam (instrumentedFetch), newest first. A latency sparkline, a kind
  * filter, and rows that open to the detail the seam records.
  */
-const KINDS: readonly XRayEventKind[] = [
-  "rest",
-  "rpc",
-  "auth",
-  "storage",
-  "functions",
-]
+const KINDS: readonly XRayEventKind[] = ["rest", "rpc", "auth", "storage", "functions"]
 
 function ok(status: number) {
   return status >= 200 && status < 300
@@ -52,7 +46,11 @@ export function CallsTab() {
 
       {/* Which page, then which kind — active chip uses the one accent, rest are hairline. */}
       <div className="flex flex-wrap gap-2 border-b border-border px-4 py-2">
-        <FilterChip label={`this page ${here.length}`} active={!everyPage} onClick={() => setEveryPage(false)} />
+        <FilterChip
+          label={`this page ${here.length}`}
+          active={!everyPage}
+          onClick={() => setEveryPage(false)}
+        />
         <FilterChip label={`all pages ${all.length}`} active={everyPage} onClick={() => setEveryPage(true)} />
       </div>
       <div className="flex flex-wrap gap-2 border-b border-border px-4 py-2">
@@ -64,20 +62,15 @@ export function CallsTab() {
         {KINDS.map((k) => {
           const n = events.filter((e) => e.kind === k).length
           if (n === 0) return null
-          return (
-            <FilterChip
-              key={k}
-              label={`${k} ${n}`}
-              active={filter === k}
-              onClick={() => setFilter(k)}
-            />
-          )
+          return <FilterChip key={k} label={`${k} ${n}`} active={filter === k} onClick={() => setFilter(k)} />
         })}
       </div>
 
       <div className="flex-1 space-y-1 overflow-y-auto px-4 py-2 font-mono text-xs">
         {shown.length === 0 && (
-          <p className="py-1 text-muted-foreground">No calls from this page yet — “all pages” shows the rest of this visit.</p>
+          <p className="py-1 text-muted-foreground">
+            No calls from this page yet — “all pages” shows the rest of this visit.
+          </p>
         )}
         {shown
           .slice()
@@ -87,9 +80,7 @@ export function CallsTab() {
               key={e.id}
               event={e}
               open={expanded === e.id}
-              onToggle={() =>
-                setExpanded((cur) => (cur === e.id ? null : e.id))
-              }
+              onToggle={() => setExpanded((cur) => (cur === e.id ? null : e.id))}
             />
           ))}
       </div>
@@ -111,20 +102,12 @@ export function CallsTab() {
   )
 }
 
-function FilterChip({
-  label,
-  active,
-  onClick,
-}: {
-  label: string
-  active: boolean
-  onClick: () => void
-}) {
+function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "border px-2 py-0.5 font-mono text-[11.5px] uppercase tracking-wider transition-colors",
+        "border px-2 py-0.5 font-mono text-[11.5px] tracking-wider uppercase transition-colors",
         active
           ? "border-accent bg-accent text-accent-foreground"
           : "border-border text-muted-foreground hover:text-foreground",
@@ -135,15 +118,7 @@ function FilterChip({
   )
 }
 
-function CallRow({
-  event: e,
-  open,
-  onToggle,
-}: {
-  event: XRayEvent
-  open: boolean
-  onToggle: () => void
-}) {
+function CallRow({ event: e, open, onToggle }: { event: XRayEvent; open: boolean; onToggle: () => void }) {
   return (
     <div className="border-b border-border">
       <button
@@ -184,7 +159,7 @@ function CallRow({
 function Detail({ term, value }: { term: string; value: string }) {
   return (
     <>
-      <dt className="uppercase tracking-wider">{term}</dt>
+      <dt className="tracking-wider uppercase">{term}</dt>
       <dd className="break-all text-foreground">{value}</dd>
     </>
   )
@@ -202,16 +177,13 @@ function Sparkline({ events }: { events: XRayEvent[] }) {
         {recent.map((e) => (
           <span
             key={e.id}
-            className={cn(
-              "min-w-px flex-1",
-              ok(e.status) ? "bg-accent/70" : "bg-destructive/70",
-            )}
+            className={cn("min-w-px flex-1", ok(e.status) ? "bg-accent/70" : "bg-destructive/70")}
             style={{ height: `${Math.max(4, (e.durationMs / max) * 100)}%` }}
             title={`${e.target} · ${e.durationMs}ms`}
           />
         ))}
       </div>
-      <span className="shrink-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground tabular-nums">
+      <span className="shrink-0 font-mono text-[11.5px] tracking-wider text-muted-foreground uppercase tabular-nums">
         peak {slowest}ms
       </span>
     </div>

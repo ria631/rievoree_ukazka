@@ -6,20 +6,54 @@ import { buildRentRoll, expiryProfile, occupancySeries, rollKpis, tenantConcentr
 const AS_OF = "2026-09-30"
 
 function unit(id: string, area: number, ervM2: number, entity = "e1"): Unit {
-  return { id, entity_id: entity, property_id: "p1", code: id.toUpperCase(), floor: null, use: "office", area_m2: area, erv_m2: ervM2 }
+  return {
+    id,
+    entity_id: entity,
+    property_id: "p1",
+    code: id.toUpperCase(),
+    floor: null,
+    use: "office",
+    area_m2: area,
+    erv_m2: ervM2,
+  }
 }
 
 function lease(id: string, unitId: string, tenant: string, start: string, end: string, rent: number): Lease {
   return {
-    id, entity_id: "e1", unit_id: unitId, tenant, start_date: start, end_date: end, rent_month: rent,
-    service_charge_month: 0, parking_month: 0, indexation_pct: 0, deposit: 0,
+    id,
+    entity_id: "e1",
+    unit_id: unitId,
+    tenant,
+    start_date: start,
+    end_date: end,
+    rent_month: rent,
+    service_charge_month: 0,
+    parking_month: 0,
+    indexation_pct: 0,
+    deposit: 0,
   }
 }
 
-function arInvoice(id: string, leaseId: string | null, due: string, amount: number, kind: "ar" | "ap" = "ar"): Invoice {
+function arInvoice(
+  id: string,
+  leaseId: string | null,
+  due: string,
+  amount: number,
+  kind: "ar" | "ap" = "ar",
+): Invoice {
   return {
-    id, entity_id: "e1", kind, counterparty: "x", doc_no: null, issued_date: "2026-01-01", due_date: due, amount,
-    status: "open", paid_date: null, lease_id: leaseId, category: null,
+    id,
+    entity_id: "e1",
+    kind,
+    counterparty: "x",
+    doc_no: null,
+    issued_date: "2026-01-01",
+    due_date: due,
+    amount,
+    status: "open",
+    paid_date: null,
+    lease_id: leaseId,
+    category: null,
   }
 }
 
@@ -29,7 +63,18 @@ function arInvoice(id: string, leaseId: string | null, due: string, amount: numb
 //   u3 100 m² vacant: Gamma's lease ended mid-month on 2026-09-15, ERV 10/m² → 1 000
 //   u4 100 m² vacant: Delta's lease is signed but only starts 2026-10-01, ERV 10/m² → 1 000
 const DATA: RentRollData = {
-  properties: [{ id: "p1", entity_id: "e1", name: "Office One", segment: "office", city: "Bratislava", address: null, valuation: 0, valuation_date: null }],
+  properties: [
+    {
+      id: "p1",
+      entity_id: "e1",
+      name: "Office One",
+      segment: "office",
+      city: "Bratislava",
+      address: null,
+      valuation: 0,
+      valuation_date: null,
+    },
+  ],
   units: [unit("u1", 200, 12), unit("u2", 100, 9), unit("u3", 100, 10), unit("u4", 100, 10)],
   leases: [
     lease("L1", "u1", "Alpha", "2024-01-01", "2030-09-30", 2000),
@@ -40,11 +85,11 @@ const DATA: RentRollData = {
 }
 
 const OPEN_AR: Invoice[] = [
-  arInvoice("i1", "L2", "2026-08-31", 1000),      // 30 days overdue
-  arInvoice("i2", "L2", "2026-07-31", 1000),      // 61 days overdue
-  arInvoice("i3", "L2", "2026-09-30", 1000),      // due today → not arrears
+  arInvoice("i1", "L2", "2026-08-31", 1000), // 30 days overdue
+  arInvoice("i2", "L2", "2026-07-31", 1000), // 61 days overdue
+  arInvoice("i3", "L2", "2026-09-30", 1000), // due today → not arrears
   arInvoice("i4", "L1", "2026-06-30", 500, "ap"), // payable → ignored
-  arInvoice("i5", null, "2026-06-30", 700),       // not tied to a lease → ignored
+  arInvoice("i5", null, "2026-06-30", 700), // not tied to a lease → ignored
 ]
 
 const ROLL = buildRentRoll(DATA, OPEN_AR, AS_OF)
@@ -53,12 +98,25 @@ const byId = (id: string) => ROLL.find((r) => r.unitId === id)!
 describe("buildRentRoll", () => {
   it("treats a lease that ended mid-period and a not-yet-started lease as vacant", () => {
     expect(ROLL.map((r) => r.tenant)).toEqual(["Alpha", "Beta", null, null])
-    expect(byId("u3")).toMatchObject({ lease: null, rentMonth: 0, rentM2: 0, reversionPct: null, yearsLeft: 0, expiring12: false })
+    expect(byId("u3")).toMatchObject({
+      lease: null,
+      rentMonth: 0,
+      rentM2: 0,
+      reversionPct: null,
+      yearsLeft: 0,
+      expiring12: false,
+    })
   })
 
   it("derives rent/m², reversion and term left per unit", () => {
-    expect(byId("u1")).toMatchObject({ rentM2: 10, ervMonth: 2400, yearsLeft: 4, expiring12: false, property: "Office One" })
-    expect(byId("u1").reversionPct).toBeCloseTo(20, 10)  // 2 400 / 2 000 − 1
+    expect(byId("u1")).toMatchObject({
+      rentM2: 10,
+      ervMonth: 2400,
+      yearsLeft: 4,
+      expiring12: false,
+      property: "Office One",
+    })
+    expect(byId("u1").reversionPct).toBeCloseTo(20, 10) // 2 400 / 2 000 − 1
     expect(byId("u2").reversionPct).toBeCloseTo(-10, 10) // 900 / 1 000 − 1 (over-rented)
     expect(byId("u2").yearsLeft).toBeCloseTo(182 / 365.25, 10)
     expect(byId("u2").expiring12).toBe(true)
@@ -80,11 +138,11 @@ describe("rollKpis", () => {
   })
 
   it("annualises passing rent and ERV, and splits out vacant ERV", () => {
-    expect(k.passingPa).toBe(36000)                 // (2 000 + 1 000) × 12
-    expect(k.ervPa).toBe(63600)                     // (2 400 + 900 + 1 000 + 1 000) × 12
-    expect(k.vacantErvPa).toBe(24000)               // (1 000 + 1 000) × 12
-    expect(k.reversionPct).toBeCloseTo(10, 10)      // let ERV 3 300 / passing 3 000 − 1
-    expect(k.expiring12Pa).toBe(12000)              // Beta only
+    expect(k.passingPa).toBe(36000) // (2 000 + 1 000) × 12
+    expect(k.ervPa).toBe(63600) // (2 400 + 900 + 1 000 + 1 000) × 12
+    expect(k.vacantErvPa).toBe(24000) // (1 000 + 1 000) × 12
+    expect(k.reversionPct).toBeCloseTo(10, 10) // let ERV 3 300 / passing 3 000 − 1
+    expect(k.expiring12Pa).toBe(12000) // Beta only
     expect(k.arrears).toBe(2000)
   })
 
@@ -123,7 +181,10 @@ describe("occupancySeries", () => {
   })
 
   it("never double-counts a unit with overlapping leases, and respects the entity filter", () => {
-    const overlap = { ...DATA, leases: [...DATA.leases, lease("L1b", "u1", "Alpha", "2026-01-01", "2031-12-31", 2100)] }
+    const overlap = {
+      ...DATA,
+      leases: [...DATA.leases, lease("L1b", "u1", "Alpha", "2026-01-01", "2031-12-31", 2100)],
+    }
     expect(occupancySeries(overlap, ["2026-09"], () => true)[0]).toBeCloseTo(60, 10)
     const split = { ...DATA, units: [...DATA.units, unit("u9", 500, 10, "e2")] }
     expect(occupancySeries(split, ["2026-09"], (e) => e === "e1")[0]).toBeCloseTo(60, 10)

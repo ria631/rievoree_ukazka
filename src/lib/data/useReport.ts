@@ -29,19 +29,26 @@ export interface ReportRow {
  * key includes the user id so switching identity (login or the RLS demo)
  * re-fetches instead of serving another role's cached rows.
  */
-export const reportQuery = (uid: string) => queryOptions({
-  queryKey: ["report_account_monthly", uid],
-  queryFn: () =>
-    fetchAll<ReportRow>((from, to, count) =>
-      supabase
-        .from("report_account_monthly")
-        .select("entity_id, period, account_code, account_name, account_type, debit, credit, net", { count })
-        .order("period", { ascending: true })
-        .order("entity_id", { ascending: true })
-        .order("account_code", { ascending: true })
-        .range(from, to),
-    { guess: 2 }).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit), net: Number(r.net) }))),
-})
+export const reportQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["report_account_monthly", uid],
+    queryFn: () =>
+      fetchAll<ReportRow>(
+        (from, to, count) =>
+          supabase
+            .from("report_account_monthly")
+            .select("entity_id, period, account_code, account_name, account_type, debit, credit, net", {
+              count,
+            })
+            .order("period", { ascending: true })
+            .order("entity_id", { ascending: true })
+            .order("account_code", { ascending: true })
+            .range(from, to),
+        { guess: 2 },
+      ).then((rows) =>
+        rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit), net: Number(r.net) })),
+      ),
+  })
 
 export function useReport() {
   const { user } = useAuth()

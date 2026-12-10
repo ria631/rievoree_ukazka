@@ -128,10 +128,25 @@ const right = (c: Col) => c.align === "right" || (!!c.format && c.format !== "te
 const safeSheetName = (s: string) => s.replace(/[\\/?*[\]:]/g, " ").slice(0, 31)
 /** File names stay plain ASCII: browsers drop a download name with characters
  *  like "–" and fall back to "download". Accents are removed (Účet → Ucet). */
-const safeFileName = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "")
-  .replace(/[–—]/g, "-").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim()
+const safeFileName = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[–—]/g, "-")
+    .replace(/[^\x20-\x7E]/g, "")
+    .replace(/[\\/:*?"<>|]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
 
-const colLetter = (n: number) => { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26) } return s }
+const colLetter = (n: number) => {
+  let s = ""
+  while (n > 0) {
+    const m = (n - 1) % 26
+    s = String.fromCharCode(65 + m) + s
+    n = Math.floor((n - 1) / 26)
+  }
+  return s
+}
 
 export async function downloadReport(spec: ReportSpec): Promise<void> {
   const ExcelJS = (await import("exceljs")).default
@@ -149,16 +164,27 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     const ws = wb.addWorksheet(safeSheetName(sh.name), {
       views: [{ state: "frozen", ySplit: hdr, xSplit: wide ? 1 : 0, showGridLines: false }],
       // Very wide sheets (12 months + totals) print on A3 so the figures stay legible.
-      pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: (n > 12 ? 8 : 9) as PaperSize, // 8 = A3, 9 = A4
-        margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 } },
+      pageSetup: {
+        orientation: "landscape",
+        fitToPage: true,
+        fitToWidth: 1,
+        fitToHeight: 0,
+        paperSize: (n > 12 ? 8 : 9) as PaperSize, // 8 = A3, 9 = A4
+        margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 },
+      },
       properties: { defaultRowHeight: 19, tabColor: { argb: kpis.length ? C.lime : C.ink } },
-      headerFooter: { oddFooter: `&L&8&K5B6B65X-Ray · ${spec.scope.replace(/&/g, "&&")} · sample data&R&8&K5B6B65Page &P of &N` },
+      headerFooter: {
+        oddFooter: `&L&8&K5B6B65X-Ray · ${spec.scope.replace(/&/g, "&&")} · sample data&R&8&K5B6B65Page &P of &N`,
+      },
     })
     ws.pageSetup.printTitlesRow = `${hdr}:${hdr}`
 
     // Column widths from the content (header and values), within sensible bounds.
     const widths = sh.columns.map((c, i) => {
-      const longest = Math.max(c.header.length * 0.95, ...sh.rows.map((r) => shown(r[c.key], r._format ?? c.format).length))
+      const longest = Math.max(
+        c.header.length * 0.95,
+        ...sh.rows.map((r) => shown(r[c.key], r._format ?? c.format).length),
+      )
       return c.width ?? Math.min(Math.max(longest + 3, 8), i === 0 ? 48 : 34)
     })
     // Key-figure cards sit on the table's columns, so each card spans as many
@@ -169,7 +195,10 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     for (let k = 0; k < kpis.length; k++) {
       const from = at
       let w = 0
-      while (w < 22) { w += widths[at - 1] ?? 22; at++ }
+      while (w < 22) {
+        w += widths[at - 1] ?? 22
+        at++
+      }
       cards.push([from, at - 1])
     }
     const span = Math.max(n, at - 1, 4)
@@ -179,10 +208,14 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     // ── Title band ──
     const band = (r: number, h: number) => {
       ws.getRow(r).height = h
-      for (let c = 1; c <= span; c++) ws.getCell(r, c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.ink } }
+      for (let c = 1; c <= span; c++)
+        ws.getCell(r, c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.ink } }
     }
-    band(1, 34); band(2, 22)
-    ws.mergeCells(1, 1, 1, span); ws.mergeCells(2, 1, 2, span); ws.mergeCells(3, 1, 3, span)
+    band(1, 34)
+    band(2, 22)
+    ws.mergeCells(1, 1, 1, span)
+    ws.mergeCells(2, 1, 2, span)
+    ws.mergeCells(3, 1, 3, span)
     Object.assign(ws.getCell(1, 1), {
       value: sh.heading ?? spec.title,
       font: { name: "Calibri", size: 18, bold: true, color: { argb: C.inkText } },
@@ -202,7 +235,9 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
 
     // ── Key figures ──
     if (kpis.length) {
-      ws.getRow(5).height = 30; ws.getRow(6).height = 28; ws.getRow(7).height = 26
+      ws.getRow(5).height = 30
+      ws.getRow(6).height = 28
+      ws.getRow(7).height = 26
       kpis.forEach((k, i) => {
         const [c1, c2] = cards[i]
         const tone = k.tone === "bad" ? C.bad : k.tone === "good" ? C.good : C.lime
@@ -213,15 +248,31 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
           const cell = ws.getCell(r, c1)
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.card } }
           cell.border = { left: { style: "thick", color: { argb: tone } } }
-          cell.alignment = { vertical: r === 5 ? "bottom" : "top", horizontal: "left", indent: 1, wrapText: r !== 5 }
+          cell.alignment = {
+            vertical: r === 5 ? "bottom" : "top",
+            horizontal: "left",
+            indent: 1,
+            wrapText: r !== 5,
+          }
         }
         const v = ws.getCell(5, c1)
         // Whole euros, and never "-0 €"; a zero shows as 0 here, not as a dash.
         v.value = k.value === null ? null : k.format === "eur" ? Math.round(k.value) || 0 : k.value
         if (k.value !== null && KPI_FMT[k.format]) v.numFmt = KPI_FMT[k.format]!
-        v.font = { name: "Calibri", size: 16, bold: true, color: { argb: k.tone === "bad" ? C.bad : k.tone === "good" ? C.good : C.ink } }
-        Object.assign(ws.getCell(6, c1), { value: k.label, font: { name: "Calibri", size: 10, bold: true, color: { argb: C.ink } } })
-        Object.assign(ws.getCell(7, c1), { value: k.sub ?? "", font: { name: "Calibri", size: 9, color: { argb: C.sub } } })
+        v.font = {
+          name: "Calibri",
+          size: 16,
+          bold: true,
+          color: { argb: k.tone === "bad" ? C.bad : k.tone === "good" ? C.good : C.ink },
+        }
+        Object.assign(ws.getCell(6, c1), {
+          value: k.label,
+          font: { name: "Calibri", size: 10, bold: true, color: { argb: C.ink } },
+        })
+        Object.assign(ws.getCell(7, c1), {
+          value: k.sub ?? "",
+          font: { name: "Calibri", size: 9, color: { argb: C.sub } },
+        })
       })
     }
 
@@ -232,7 +283,12 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
       cell.value = c.header
       cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: C.inkText } }
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.ink } }
-      cell.alignment = { vertical: "middle", horizontal: right(c) ? "right" : "left", wrapText: true, indent: i === 0 ? 1 : 0 }
+      cell.alignment = {
+        vertical: "middle",
+        horizontal: right(c) ? "right" : "left",
+        wrapText: true,
+        indent: i === 0 ? 1 : 0,
+      }
     })
     header.height = 26
 
@@ -242,7 +298,8 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     sh.rows.forEach((r, ri) => {
       const row = ws.getRow(hdr + 1 + ri)
       const kind = r._kind ?? "line"
-      if (kind === "line") zebra++; else zebra = 0
+      if (kind === "line") zebra++
+      else zebra = 0
       row.height = kind === "total" ? 22 : kind === "section" ? 21 : 19
       sh.columns.forEach((c, ci) => {
         const cell = row.getCell(ci + 1)
@@ -257,15 +314,28 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
           const fmt = f ? FMT[f] : undefined
           if (fmt && typeof v === "number") cell.numFmt = fmt
         }
-        cell.font = { name: "Calibri", size: kind === "total" ? 11 : 10, bold: kind !== "line", color: { argb: kind === "section" ? C.accent : "FF1B2420" } }
-        cell.alignment = { vertical: "middle", horizontal: right(c) ? "right" : "left",
-          indent: ci === 0 ? (kind === "line" && hasSections ? 2 : 1) : 0 }
-        if (kind === "section") cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.section } }
-        else if (kind === "line" && zebra % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.zebra } }
+        cell.font = {
+          name: "Calibri",
+          size: kind === "total" ? 11 : 10,
+          bold: kind !== "line",
+          color: { argb: kind === "section" ? C.accent : "FF1B2420" },
+        }
+        cell.alignment = {
+          vertical: "middle",
+          horizontal: right(c) ? "right" : "left",
+          indent: ci === 0 ? (kind === "line" && hasSections ? 2 : 1) : 0,
+        }
+        if (kind === "section")
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.section } }
+        else if (kind === "line" && zebra % 2 === 0)
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.zebra } }
         if (kind === "subtotal") cell.border = { top: { style: "thin", color: { argb: C.rule } } }
         if (kind === "total") {
           cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: C.card } }
-          cell.border = { top: { style: "thin", color: { argb: C.ink } }, bottom: { style: "double", color: { argb: C.ink } } }
+          cell.border = {
+            top: { style: "thin", color: { argb: C.ink } },
+            bottom: { style: "double", color: { argb: C.ink } },
+          }
         }
       })
     })
@@ -275,17 +345,24 @@ export async function downloadReport(spec: ReportSpec): Promise<void> {
     for (const key of sh.bars ?? []) {
       const ci = sh.columns.findIndex((c) => c.key === key) + 1
       if (ci < 1 || !sh.rows.length) continue
-      const lineRows = sh.rows.map((r, i) => ((r._kind ?? "line") === "line" ? hdr + 1 + i : 0)).filter(Boolean)
+      const lineRows = sh.rows
+        .map((r, i) => ((r._kind ?? "line") === "line" ? hdr + 1 + i : 0))
+        .filter(Boolean)
       if (!lineRows.length) continue
       const ref = `${colLetter(ci)}${Math.min(...lineRows)}:${colLetter(ci)}${Math.max(...lineRows)}`
       // exceljs writes a data bar's colour but its types leave the field out.
       const bar: DataBarRuleType & { color: { argb: string } } = {
-        type: "dataBar", priority: 1, gradient: false, cfvo: [{ type: "num", value: 0 }, { type: "max" }], color: { argb: C.bar },
+        type: "dataBar",
+        priority: 1,
+        gradient: false,
+        cfvo: [{ type: "num", value: 0 }, { type: "max" }],
+        color: { argb: C.bar },
       }
       ws.addConditionalFormatting({ ref, rules: [bar] })
     }
 
-    if (sh.filter && sh.rows.length) ws.autoFilter = { from: { row: hdr, column: 1 }, to: { row: lastLine, column: n } }
+    if (sh.filter && sh.rows.length)
+      ws.autoFilter = { from: { row: hdr, column: 1 }, to: { row: lastLine, column: n } }
     if (sh.note) {
       const r = ws.getRow(lastLine + 2)
       ws.mergeCells(lastLine + 2, 1, lastLine + 2, Math.max(n, 4))

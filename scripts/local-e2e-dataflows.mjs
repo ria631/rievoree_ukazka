@@ -45,20 +45,25 @@ let passed = 0
 await step("sign up with email and password", async () => {
   const { data, error } = await user.auth.signUp({ email, password })
   if (error) throw error
-  if (!data.session) throw new Error("no session: local email confirmation must be off (supabase/config.toml)")
+  if (!data.session)
+    throw new Error("no session: local email confirmation must be off (supabase/config.toml)")
   return email
 })
 
 await step("first sign-in sets up a company with two years of sample books", async () => {
   const out = rpcData(await user.rpc("provision_account", { p_mode: "demo", p_role: "manager" }))
   entityId = out.entity_id
-  const months = sql(`select count(distinct period) from public.journal_entries where entity_id = '${entityId}'`)
+  const months = sql(
+    `select count(distinct period) from public.journal_entries where entity_id = '${entityId}'`,
+  )
   if (Number(months) < 12) throw new Error(`expected sample history, found ${months} months`)
   return `${months} months of history`
 })
 
 await step("password-reset email reaches the inbox (Mailpit)", async () => {
-  const { error } = await user.auth.resetPasswordForEmail(email, { redirectTo: "http://localhost:4173/reset-password" })
+  const { error } = await user.auth.resetPasswordForEmail(email, {
+    redirectTo: "http://localhost:4173/reset-password",
+  })
   if (error?.status === 429) return "skipped: the local email limit (2 an hour) is used up"
   if (error) throw error
   const subject = await poll(async () => {
@@ -82,10 +87,12 @@ const baseLines = sql(
   `select a.code || '|' || coalesce(je.description, '') || '|' || je.debit || '|' || je.credit
    from public.journal_entries je join public.accounts a on a.id = je.account_id
    where je.entity_id = '${entityId}' and je.period = '${lastMonth}' order by je.id`,
-).split("\n").map((l) => {
-  const [code, description, debit, credit] = l.split("|")
-  return { code, description: description.replace(/,/g, " "), debit: Number(debit), credit: Number(credit) }
-})
+)
+  .split("\n")
+  .map((l) => {
+    const [code, description, debit, credit] = l.split("|")
+    return { code, description: description.replace(/,/g, " "), debit: Number(debit), credit: Number(credit) }
+  })
 const month = (n) => {
   const d = new Date(`${lastMonth}T00:00:00Z`)
   d.setUTCMonth(d.getUTCMonth() + n)
@@ -100,10 +107,17 @@ const linesFor = (ym, { spike = 1, tag = "" } = {}) =>
     credit: i === 0 ? l.credit * spike : l.credit,
   }))
 const toCsv = (lines) =>
-  ["account,date,description,debit,credit", ...lines.map((l) => `${l.code},${l.date},${l.description},${l.debit},${l.credit}`)].join("\n")
+  [
+    "account,date,description,debit,credit",
+    ...lines.map((l) => `${l.code},${l.date},${l.description},${l.debit},${l.credit}`),
+  ].join("\n")
 const csvRows = (text) => rowsFromGrid(parseCsvGrid(text), parserOptions()).rows
 
-const m1 = month(1), m2 = month(2), m3 = month(3), m4 = month(4), m5 = month(5)
+const m1 = month(1),
+  m2 = month(2),
+  m3 = month(3),
+  m4 = month(4),
+  m5 = month(5)
 const cleanCsv = toCsv(linesFor(m1))
 let cleanBatch = ""
 
@@ -128,7 +142,8 @@ await step("the load preview balances and Approve loads the month", async () => 
 
 await step("the same file again is a duplicate (409), nothing new is created", async () => {
   const res = await upload(`ledger-${m1} (copy).csv`, Buffer.from(cleanCsv), m1, csvRows(cleanCsv))
-  if (res.status !== "duplicate" || res.batch_id !== cleanBatch) throw new Error(`answered ${JSON.stringify(res)}`)
+  if (res.status !== "duplicate" || res.batch_id !== cleanBatch)
+    throw new Error(`answered ${JSON.stringify(res)}`)
   return "points at the first upload"
 })
 
@@ -151,12 +166,17 @@ await step("looser rules, then Recheck clears the flags", async () => {
   flagged = res.batch_id
   const before = await batchWhen(flagged, (b) => b.status === "awaiting_review")
   if (!(before.stats?.flagged_accounts >= 1)) throw new Error("expected flags before the recheck")
-  rpcData(await user.rpc("set_entity_ruleset", {
-    p_entity_id: entityId,
-    p_rules: { ...rules, zscore: { ...rules.zscore, threshold: 100 } },
-  }))
+  rpcData(
+    await user.rpc("set_entity_ruleset", {
+      p_entity_id: entityId,
+      p_rules: { ...rules, zscore: { ...rules.zscore, threshold: 100 } },
+    }),
+  )
   rpcData(await user.rpc("recheck_batch", { p_batch_id: flagged }))
-  const after = await batchWhen(flagged, (b) => b.status === "awaiting_review" && b.stats?.flagged_accounts === 0)
+  const after = await batchWhen(
+    flagged,
+    (b) => b.status === "awaiting_review" && b.stats?.flagged_accounts === 0,
+  )
   rpcData(await user.rpc("reject_batch", { p_batch_id: flagged }))
   rpcData(await user.rpc("set_entity_ruleset", { p_entity_id: entityId, p_rules: rules }))
   return `${before.stats.flagged_accounts} → ${after.stats.flagged_accounts} flags`
@@ -166,7 +186,8 @@ await step(`Excel upload (${m2}) is read like the browser reads it and loads`, a
   const wb = new ExcelJS.Workbook()
   const ws = wb.addWorksheet("Ledger")
   ws.addRow(["Account", "Date", "Description", "Debit", "Credit"])
-  for (const l of linesFor(m2)) ws.addRow([l.code, new Date(`${l.date}T00:00:00Z`), l.description, l.debit, l.credit])
+  for (const l of linesFor(m2))
+    ws.addRow([l.code, new Date(`${l.date}T00:00:00Z`), l.description, l.debit, l.credit])
   const bytes = Buffer.from(await wb.xlsx.writeBuffer())
   const grid = await readXlsxGrid(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength))
   const rows = rowsFromGrid(grid, parserOptions()).rows
@@ -180,38 +201,54 @@ await step(`Excel upload (${m2}) is read like the browser reads it and loads`, a
   return `${rows.length} rows, dates read from Excel date cells`
 })
 
-await step(`signed webhook (${m3}): a wrong signature is refused, the right one lands in review`, async () => {
-  const conn = rpcData(await user.rpc("create_connector", { p_entity_id: entityId, p_kind: "webhook", p_name: "Accounting system" }))
-  const body = JSON.stringify({ period: `${m3}-01`, csv: toCsv(linesFor(m3)) })
-  const send = (secret) =>
-    fetch(`${API}/functions/v1/connector-webhook?id=${conn.id}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-signature": `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`,
-      },
-      body,
-    })
-  const bad = await send("not-the-secret")
-  if (bad.status !== 401) throw new Error(`a wrong signature answered ${bad.status}`)
-  const good = await send(conn.webhook_secret)
-  const out = await good.json()
-  if (good.status !== 201) throw new Error(`answered ${good.status} ${JSON.stringify(out)}`)
-  await batchWhen(out.batch_id, (b) => b.status === "awaiting_review")
-  const again = await send(conn.webhook_secret)
-  if (again.status !== 200) throw new Error(`the same delivery again answered ${again.status}`)
-  return "401 → 201 → 200 duplicate"
-})
+await step(
+  `signed webhook (${m3}): a wrong signature is refused, the right one lands in review`,
+  async () => {
+    const conn = rpcData(
+      await user.rpc("create_connector", {
+        p_entity_id: entityId,
+        p_kind: "webhook",
+        p_name: "Accounting system",
+      }),
+    )
+    const body = JSON.stringify({ period: `${m3}-01`, csv: toCsv(linesFor(m3)) })
+    const send = (secret) =>
+      fetch(`${API}/functions/v1/connector-webhook?id=${conn.id}`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-signature": `sha256=${createHmac("sha256", secret).update(body).digest("hex")}`,
+        },
+        body,
+      })
+    const bad = await send("not-the-secret")
+    if (bad.status !== 401) throw new Error(`a wrong signature answered ${bad.status}`)
+    const good = await send(conn.webhook_secret)
+    const out = await good.json()
+    if (good.status !== 201) throw new Error(`answered ${good.status} ${JSON.stringify(out)}`)
+    await batchWhen(out.batch_id, (b) => b.status === "awaiting_review")
+    const again = await send(conn.webhook_secret)
+    if (again.status !== 200) throw new Error(`the same delivery again answered ${again.status}`)
+    return "401 → 201 → 200 duplicate"
+  },
+)
 
 await step(`spreadsheet link (${m4}): only known hosts, and a sync lands in review`, async () => {
   const refused = await user.rpc("create_connector", {
-    p_entity_id: entityId, p_kind: "url", p_name: "Somewhere", p_config: { url: "https://example.com/ledger.csv" },
+    p_entity_id: entityId,
+    p_kind: "url",
+    p_name: "Somewhere",
+    p_config: { url: "https://example.com/ledger.csv" },
   })
   if (!refused.error) throw new Error("a link to an unknown host was accepted")
-  const conn = rpcData(await user.rpc("create_connector", {
-    p_entity_id: entityId, p_kind: "url", p_name: "Monthly sheet",
-    p_config: { url: "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit#gid=0" },
-  }))
+  const conn = rpcData(
+    await user.rpc("create_connector", {
+      p_entity_id: entityId,
+      p_kind: "url",
+      p_name: "Monthly sheet",
+      p_config: { url: "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit#gid=0" },
+    }),
+  )
   const stored = sql(`select config->>'url' from public.connectors where id = '${conn.id}'`)
   if (!stored.includes("format=csv")) throw new Error(`the link was not turned into a CSV export: ${stored}`)
   const { request_id } = rpcData(await user.rpc("sync_url_connector", { p_id: conn.id }))
@@ -227,7 +264,12 @@ await step(`spreadsheet link (${m4}): only known hosts, and a sync lands in revi
 })
 
 await step(`auto-approve: a clean month (${m5}) loads with no click`, async () => {
-  rpcData(await user.rpc("set_entity_ruleset", { p_entity_id: entityId, p_rules: { ...rules, auto_approve: true } }))
+  rpcData(
+    await user.rpc("set_entity_ruleset", {
+      p_entity_id: entityId,
+      p_rules: { ...rules, auto_approve: true },
+    }),
+  )
   const text = toCsv(linesFor(m5))
   const res = await upload(`ledger-${m5}.csv`, Buffer.from(text), m5, csvRows(text))
   await batchWhen(res.batch_id, (b) => b.status === "loaded")
@@ -261,12 +303,15 @@ async function upload(fileName, bytes, ym, rows) {
 
 async function batchWhen(id, ok) {
   let last = null
-  return poll(async () => {
-    const { data, error } = await user.from("ingest_batches").select("status, stats").eq("id", id).single()
-    if (error) throw error
-    last = data
-    return ok(data) ? data : null
-  }, () => `batch ${id} stayed at ${JSON.stringify(last)}`)
+  return poll(
+    async () => {
+      const { data, error } = await user.from("ingest_batches").select("status, stats").eq("id", id).single()
+      if (error) throw error
+      last = data
+      return ok(data) ? data : null
+    },
+    () => `batch ${id} stayed at ${JSON.stringify(last)}`,
+  )
 }
 
 async function poll(fn, message, ms = 15000) {
@@ -294,10 +339,14 @@ async function errorText(err) {
 }
 
 function sql(query) {
-  return execFileSync("docker", ["exec", "-i", DB_CONTAINER, "psql", "-U", "postgres", "-tAX", "-v", "ON_ERROR_STOP=1"], {
-    input: query,
-    encoding: "utf8",
-  }).trim()
+  return execFileSync(
+    "docker",
+    ["exec", "-i", DB_CONTAINER, "psql", "-U", "postgres", "-tAX", "-v", "ON_ERROR_STOP=1"],
+    {
+      input: query,
+      encoding: "utf8",
+    },
+  ).trim()
 }
 
 async function step(name, fn) {
@@ -319,7 +368,10 @@ function fail(message) {
 function localEnv() {
   const out = { ...process.env }
   try {
-    const text = execFileSync("supabase", ["status", "-o", "env"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] })
+    const text = execFileSync("supabase", ["status", "-o", "env"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    })
     for (const line of text.split("\n")) {
       const m = /^([A-Z_]+)="?(.*?)"?$/.exec(line.trim())
       if (m) out[m[1]] ??= m[2]

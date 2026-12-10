@@ -19,32 +19,47 @@ export function OAuthButtons({ next = "/dashboard" }: { next?: string }) {
   const [busy, setBusy] = useState<string | null>(null)
 
   async function sign(provider: "google" | "github") {
-    setBusy(provider); setError(null)
+    setBusy(provider)
+    setError(null)
     const { error } = await supabase.auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${window.location.origin}${safeRedirect(next)}` },
     })
     // On success the browser redirects away; only errors return here.
-    if (error) { setBusy(null); setError(error.message) }
+    if (error) {
+      setBusy(null)
+      setError(error.message)
+    }
   }
 
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
-        <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">or continue with</span>
+        <span className="font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase">
+          or continue with
+        </span>
         <span className="h-px flex-1 bg-border" />
       </div>
       <div className="grid grid-cols-2 gap-3">
         {PROVIDERS.map((p) => (
-          <button key={p.id} type="button" onClick={() => sign(p.id)} disabled={busy !== null}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-foreground/[0.04] px-4 py-2.5 text-sm font-medium transition hover:border-foreground/60 disabled:opacity-50">
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => sign(p.id)}
+            disabled={busy !== null}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-foreground/[0.04] px-4 py-2.5 text-sm font-medium transition hover:border-foreground/60 disabled:opacity-50"
+          >
             <span className="font-mono font-bold">{p.glyph}</span>
             {busy === p.id ? "Redirecting…" : p.label}
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

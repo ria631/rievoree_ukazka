@@ -21,10 +21,19 @@ const idRe = /^\s*"([\w-]+)":\s*\{\s*title:/gm
 let failures = 0
 let checked = 0
 const fileText = (file) => {
-  try { return read(file) } catch { console.error(`✗ missing file: ${file}`); failures++; return null }
+  try {
+    return read(file)
+  } catch {
+    console.error(`✗ missing file: ${file}`)
+    failures++
+    return null
+  }
 }
 const registered = (file) => {
-  if (!sources.includes(`"${file}"`)) { console.error(`✗ not registered in sources.ts: ${file}`); failures++ }
+  if (!sources.includes(`"${file}"`)) {
+    console.error(`✗ not registered in sources.ts: ${file}`)
+    failures++
+  }
 }
 
 for (const [id, target] of Object.entries(CODE_MAP)) {
@@ -32,7 +41,10 @@ for (const [id, target] of Object.entries(CODE_MAP)) {
     checked++
     const text = fileText(file)
     if (text == null) continue
-    if (!text.includes(focus)) { console.error(`✗ ${id}: needle not found in ${file}: ${focus}`); failures++ }
+    if (!text.includes(focus)) {
+      console.error(`✗ ${id}: needle not found in ${file}: ${focus}`)
+      failures++
+    }
     registered(file)
   }
 }
@@ -45,9 +57,18 @@ for (const entry of SQL_ENTRIES) {
     registered(cut.file)
     const lines = text.split("\n")
     const a = lines.findIndex((l) => l.includes(cut.from))
-    if (a < 0) { console.error(`✗ SQL ${entry.target}: start not found in ${cut.file}: ${cut.from}`); failures++; continue }
-    const ends = lines.slice(a).some((l) => (typeof cut.to === "string" ? l.includes(cut.to) : cut.to.test(l)))
-    if (!ends) { console.error(`✗ SQL ${entry.target}: no end after ${cut.from} in ${cut.file}`); failures++ }
+    if (a < 0) {
+      console.error(`✗ SQL ${entry.target}: start not found in ${cut.file}: ${cut.from}`)
+      failures++
+      continue
+    }
+    const ends = lines
+      .slice(a)
+      .some((l) => (typeof cut.to === "string" ? l.includes(cut.to) : cut.to.test(l)))
+    if (!ends) {
+      console.error(`✗ SQL ${entry.target}: no end after ${cut.from} in ${cut.file}`)
+      failures++
+    }
   }
 }
 
@@ -69,8 +90,13 @@ for (const m of src.matchAll(idRe)) {
   const id = m[1]
   const dyn = DYNAMIC.find(([re]) => re.test(id))
   const conditional = corpus.includes(`? "${id}" : undefined`) // data-tour={cond ? "id" : undefined}
-  if (dyn ? !corpus.includes(dyn[1]) : (!conditional && !corpus.includes(`data-tour="${id}"`) && !corpus.includes(`tour="${id}"`))) {
-    console.error(`✗ data-tour anchor not found in UI: ${id}`); failures++
+  if (
+    dyn
+      ? !corpus.includes(dyn[1])
+      : !conditional && !corpus.includes(`data-tour="${id}"`) && !corpus.includes(`tour="${id}"`)
+  ) {
+    console.error(`✗ data-tour anchor not found in UI: ${id}`)
+    failures++
   }
 }
 
@@ -78,19 +104,48 @@ for (const m of src.matchAll(idRe)) {
 // real anchor, and every "Show the code" key must exist in the map.
 const steps = read("src/components/tour/steps.tsx")
 const mapKeys = new Set([...src.matchAll(idRe)].map((m) => m[1]))
-const TEMPLATED = [/^xray-(calls|rls|sql|pipeline|code|arch)$/, /^xray-tab-/, /^rls-run-/, /^nav-/, /^role-(viewer|manager)$/, /^(roll-status|rp-kind|fc-scenario|cf-view)-[\w-]+$/, /^jr-type-/]
-const TEMPLATE_SRC = ["data-tour={`xray-${tab}`}", "data-tour={`xray-tab-${t.id}`}", "data-tour={`rls-run-${label.toLowerCase()}`}", "data-tour={`nav-${item.to.slice(1)}`}", "data-tour={`role-${r.label.toLowerCase()}`}", "data-tour={tour ? `${tour}-${o.value}` : undefined}", "data-tour={`jr-type-${d.key}`}"]
-for (const t of TEMPLATE_SRC) if (!corpus.includes(t)) { console.error(`✗ templated anchor missing: ${t}`); failures++ }
+const TEMPLATED = [
+  /^xray-(calls|rls|sql|pipeline|code|arch)$/,
+  /^xray-tab-/,
+  /^rls-run-/,
+  /^nav-/,
+  /^role-(viewer|manager)$/,
+  /^(roll-status|rp-kind|fc-scenario|cf-view)-[\w-]+$/,
+  /^jr-type-/,
+]
+const TEMPLATE_SRC = [
+  "data-tour={`xray-${tab}`}",
+  "data-tour={`xray-tab-${t.id}`}",
+  "data-tour={`rls-run-${label.toLowerCase()}`}",
+  "data-tour={`nav-${item.to.slice(1)}`}",
+  "data-tour={`role-${r.label.toLowerCase()}`}",
+  "data-tour={tour ? `${tour}-${o.value}` : undefined}",
+  "data-tour={`jr-type-${d.key}`}",
+]
+for (const t of TEMPLATE_SRC)
+  if (!corpus.includes(t)) {
+    console.error(`✗ templated anchor missing: ${t}`)
+    failures++
+  }
 const allUi = corpus
 for (const m of steps.matchAll(/\b(target|to|spot|live):\s*"([\w-]+)"/g)) {
   const id = m[2]
   if (TEMPLATED.some((re) => re.test(id))) continue
   const conditional = allUi.includes(`? "${id}" : undefined`) // data-tour={cond ? "id" : undefined}
-  if (!conditional && !allUi.includes(`data-tour="${id}"`) && !allUi.includes(`tour="${id}"`)) { console.error(`✗ tour ${m[1]} anchor not in UI: ${id}`); failures++ }
+  if (!conditional && !allUi.includes(`data-tour="${id}"`) && !allUi.includes(`tour="${id}"`)) {
+    console.error(`✗ tour ${m[1]} anchor not in UI: ${id}`)
+    failures++
+  }
 }
 for (const m of steps.matchAll(/\bcode:\s*"([\w-]+)"/g)) {
-  if (!mapKeys.has(m[1])) { console.error(`✗ tour code key not in codeMap: ${m[1]}`); failures++ }
+  if (!mapKeys.has(m[1])) {
+    console.error(`✗ tour code key not in codeMap: ${m[1]}`)
+    failures++
+  }
 }
 
-if (failures) { console.error(`\n${failures} code-map problem(s).`); process.exit(1) }
+if (failures) {
+  console.error(`\n${failures} code-map problem(s).`)
+  process.exit(1)
+}
 console.log(`✓ code map: ${checked} references, every one points at real, registered code`)

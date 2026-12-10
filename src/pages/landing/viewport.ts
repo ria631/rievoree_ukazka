@@ -39,8 +39,13 @@ export function watchInView(
       onChange(inView)
     }
   }
-  const queue = () => { if (!raf) raf = requestAnimationFrame(check) }
-  const remeasure = () => { measure(); queue() }
+  const queue = () => {
+    if (!raf) raf = requestAnimationFrame(check)
+  }
+  const remeasure = () => {
+    measure()
+    queue()
+  }
 
   const ro = new ResizeObserver(remeasure)
   ro.observe(document.body)

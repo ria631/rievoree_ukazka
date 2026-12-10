@@ -15,7 +15,13 @@ test("the two-minute tour: the first three steps", async ({ page }) => {
     // The card stays inside the screen.
     const box = await card.boundingBox()
     const vp = page.viewportSize()!
-    expect(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= vp.width + 1 && box.y + box.height <= vp.height + 1).toBe(true)
+    expect(
+      box &&
+        box.x >= 0 &&
+        box.y >= 0 &&
+        box.x + box.width <= vp.width + 1 &&
+        box.y + box.height <= vp.height + 1,
+    ).toBe(true)
     if (i < 2) await page.locator('[data-tour="tour-next"]').click()
   }
   expect(seen).toHaveLength(3)

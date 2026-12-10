@@ -20,7 +20,12 @@ export const CLICK_BEAT = 300 // hover a moment before clicking
 export const ACTION_HOLD = 1.6 // × each action's own wait: time to see the result
 export const STEP_WATCHDOG = 30000 // no step may hold the tour longer than this
 
-export interface Box { x: number; y: number; w: number; h: number }
+export interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
 
 export const sel = (id: string) => `[data-tour="${id}"]`
 export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -57,20 +62,30 @@ export async function waitFor(selector: string, timeout: number, alive: () => bo
 
 /** Resolve once the page has stopped scrolling (or after `max`). */
 export async function scrollSettled(alive: () => boolean, max = 1800) {
-  let last = window.scrollY, still = 0
+  let last = window.scrollY,
+    still = 0
   const t0 = performance.now()
   while (alive() && performance.now() - t0 < max) {
     await sleep(50)
-    if (Math.abs(window.scrollY - last) < 0.5) { if (++still >= 3) return } else { still = 0; last = window.scrollY }
+    if (Math.abs(window.scrollY - last) < 0.5) {
+      if (++still >= 3) return
+    } else {
+      still = 0
+      last = window.scrollY
+    }
   }
 }
 
 /** Inside something that doesn't scroll with the page: a sheet, the menu bar, the X-ray button. */
-export const inFixed = (el: HTMLElement) => !!el.closest('[data-slot="sheet-content"], [data-shell-top], [data-tour="xray-button"]')
+export const inFixed = (el: HTMLElement) =>
+  !!el.closest('[data-slot="sheet-content"], [data-shell-top], [data-tour="xray-button"]')
 
 /** Bring the target into the free part of the screen (beside the rail, or above the sheet). */
 export function scrollIntoFree(el: HTMLElement) {
-  if (inFixed(el)) { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); return }
+  if (inFixed(el)) {
+    el.scrollIntoView({ block: "nearest", behavior: "smooth" })
+    return
+  }
   const r = el.getBoundingClientRect()
   const vh = window.innerHeight
   const top0 = headerH() + 18

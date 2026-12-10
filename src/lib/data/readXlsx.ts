@@ -20,7 +20,11 @@ function cellText(v: CellValue): string {
   if (typeof v === "string") return v.trim()
   if (typeof v === "boolean") return v ? "TRUE" : "FALSE"
   if (typeof v === "object") {
-    if ("richText" in v) return v.richText.map((t) => t.text).join("").trim()
+    if ("richText" in v)
+      return v.richText
+        .map((t) => t.text)
+        .join("")
+        .trim()
     if ("formula" in v || "sharedFormula" in v) return cellText((v as { result?: CellValue }).result ?? null)
     if ("text" in v) return String(v.text ?? "").trim()
     if ("error" in v) return ""
@@ -34,17 +38,23 @@ export async function readXlsxGrid(data: ArrayBuffer): Promise<string[][]> {
   try {
     await wb.xlsx.load(data)
   } catch {
-    throw new Error("This Excel file could not be opened. Save it again as .xlsx (or as CSV) and upload that.")
+    throw new Error(
+      "This Excel file could not be opened. Save it again as .xlsx (or as CSV) and upload that.",
+    )
   }
   const ws = wb.worksheets.find((s) => s.state === "visible") ?? wb.worksheets[0]
   if (!ws) return []
   if (ws.actualRowCount > MAX_ROWS) {
-    throw new Error(`The first sheet has more than ${MAX_ROWS.toLocaleString("en")} rows. Upload one month at a time.`)
+    throw new Error(
+      `The first sheet has more than ${MAX_ROWS.toLocaleString("en")} rows. Upload one month at a time.`,
+    )
   }
   const grid: string[][] = []
   ws.eachRow({ includeEmpty: false }, (row) => {
     const cells: string[] = []
-    row.eachCell({ includeEmpty: true }, (cell, col) => { cells[col - 1] = cellText(cell.value) })
+    row.eachCell({ includeEmpty: true }, (cell, col) => {
+      cells[col - 1] = cellText(cell.value)
+    })
     for (let i = 0; i < cells.length; i++) cells[i] ??= ""
     if (cells.some((c) => c !== "")) grid.push(cells)
   })

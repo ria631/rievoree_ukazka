@@ -19,8 +19,6 @@ const AppLayout = lazy(() => import("./AppLayout").then((m) => ({ default: m.App
 
 const PAPER_ROUTES = new Set(["/", "/login", "/register", "/about", "/reset-password"])
 
-
-
 export function AppShell() {
   const { session, role, active, loading } = useAuth()
   const path = useRouterState({ select: (s) => s.location.pathname })
@@ -45,7 +43,9 @@ export function AppShell() {
     // XrayPanelProvider: the X-ray panel's open/tab state is shared so the
     // guided tour can drive it.
     <XrayPanelProvider>
-      {onPaper ? <PaperLayout path={path} /> : (
+      {onPaper ? (
+        <PaperLayout path={path} />
+      ) : (
         <Suspense fallback={<ShellLoading />}>
           <AppLayout path={path} role={role} email={session?.user.email ?? ""} isDemo={isDemo} />
         </Suspense>
@@ -60,7 +60,7 @@ export function AppShell() {
 function ShellLoading() {
   return (
     <div className="flex min-h-screen items-center justify-center">
-      <span className="inline-flex items-center gap-2.5 rounded-full bg-card px-5 py-3 font-mono text-xs uppercase tracking-widest text-muted-foreground ring-1 ring-border">
+      <span className="inline-flex items-center gap-2.5 rounded-full bg-card px-5 py-3 font-mono text-xs tracking-widest text-muted-foreground uppercase ring-1 ring-border">
         <span className="size-1.5 animate-pulse rounded-full bg-accent" /> loading…
       </span>
     </div>
@@ -72,7 +72,12 @@ function ShellLoading() {
 function PaperLayout({ path }: { path: string }) {
   // The landing brings its own bar (lime over the paper, dark over the
   // machinery) and its own footer.
-  if (path === "/") return <div className="paper"><Outlet /></div>
+  if (path === "/")
+    return (
+      <div className="paper">
+        <Outlet />
+      </div>
+    )
   return (
     <div className="paper paper-page flex min-h-screen flex-col overflow-x-clip">
       <PaperBackground />
@@ -82,17 +87,41 @@ function PaperLayout({ path }: { path: string }) {
           <BrandLink />
           <span className="flex-1" />
           <nav className="flex items-center gap-1 text-[15px] font-medium">
-            <ExploreDemoButton className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100" label="Demo" />
-            <Link to="/about" className="hidden rounded-md px-3 py-2 opacity-75 transition hover:opacity-100 sm:block" activeProps={{ className: "opacity-100" }}>About</Link>
-            <Link to="/login" className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100" activeProps={{ className: "opacity-100" }}>Sign in</Link>
+            <ExploreDemoButton
+              className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100"
+              label="Demo"
+            />
+            <Link
+              to="/about"
+              className="hidden rounded-md px-3 py-2 opacity-75 transition hover:opacity-100 sm:block"
+              activeProps={{ className: "opacity-100" }}
+            >
+              About
+            </Link>
+            <Link
+              to="/login"
+              className="rounded-md px-3 py-2 opacity-75 transition hover:opacity-100"
+              activeProps={{ className: "opacity-100" }}
+            >
+              Sign in
+            </Link>
           </nav>
         </div>
       </header>
-      <main className="relative w-full flex-1"><Outlet /></main>
+      <main className="relative w-full flex-1">
+        <Outlet />
+      </main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground sm:px-6">
           <span className="font-semibold text-foreground">Mariia Chernenko</span>
-          <a href="https://github.com/ria631/rievoree_ukazka" target="_blank" rel="noreferrer" className="hover:text-foreground">GitHub</a>
+          <a
+            href="https://github.com/ria631/rievoree_ukazka"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-foreground"
+          >
+            GitHub
+          </a>
           <span className="ml-auto font-mono text-xs">Portfolio demo · fake data only</span>
         </div>
       </footer>
@@ -102,7 +131,11 @@ function PaperLayout({ path }: { path: string }) {
 
 /** Opens the demo gate (an email, then the guest demo session — see DemoGate). */
 function ExploreDemoButton({ className, label }: { className?: string; label: string }) {
-  return <button onClick={openDemoGate} className={className}>{label}</button>
+  return (
+    <button onClick={openDemoGate} className={className}>
+      {label}
+    </button>
+  )
 }
 
 // Friendly 404 for a signed-in user who hits an unknown route.
@@ -115,10 +148,14 @@ function NotFoundScreen() {
       <div>
         <h1 className="font-display text-3xl font-extrabold uppercase">Page not found</h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          That route doesn't exist. {session ? "Head back to the overview." : "Start from the front page, or open the demo."}
+          That route doesn't exist.{" "}
+          {session ? "Head back to the overview." : "Start from the front page, or open the demo."}
         </p>
       </div>
-      <Link to={session ? "/dashboard" : "/"} className="rounded-md bg-accent px-6 py-3 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110">
+      <Link
+        to={session ? "/dashboard" : "/"}
+        className="rounded-md bg-accent px-6 py-3 font-mono text-xs font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110"
+      >
         {session ? "Go to the overview" : "Back to the start"}
       </Link>
     </div>
@@ -136,12 +173,14 @@ function DeactivatedScreen({ email }: { email: string }) {
       <div>
         <h1 className="font-display text-3xl font-extrabold uppercase">Account deactivated</h1>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Access for <span className="text-foreground">{email}</span> has been turned off by an
-          administrator. Contact your admin if you think this is a mistake.
+          Access for <span className="text-foreground">{email}</span> has been turned off by an administrator.
+          Contact your admin if you think this is a mistake.
         </p>
       </div>
-      <button onClick={() => void supabase.auth.signOut()}
-        className="rounded-md border border-line-hi px-5 py-2.5 font-mono text-xs uppercase tracking-wider transition hover:border-signal">
+      <button
+        onClick={() => void supabase.auth.signOut()}
+        className="rounded-md border border-line-hi px-5 py-2.5 font-mono text-xs tracking-wider uppercase transition hover:border-signal"
+      >
         Sign out
       </button>
     </div>

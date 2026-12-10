@@ -22,8 +22,15 @@ const IN_FLIGHT = new Set(["received", "queued", "validating", "transforming", "
 
 /** Poll every 2 s while a recent batch is still moving; a batch waiting for a
  *  person, or one stuck for over 10 minutes, doesn't keep the page polling. */
-export function batchPollInterval(batches: Pick<Batch, "status" | "created_at">[] | undefined, now = Date.now()): number | false {
-  return (batches ?? []).some((b) => IN_FLIGHT.has(b.status) && now - new Date(b.created_at).getTime() < 10 * 60_000) ? 2000 : false
+export function batchPollInterval(
+  batches: Pick<Batch, "status" | "created_at">[] | undefined,
+  now = Date.now(),
+): number | false {
+  return (batches ?? []).some(
+    (b) => IN_FLIGHT.has(b.status) && now - new Date(b.created_at).getTime() < 10 * 60_000,
+  )
+    ? 2000
+    : false
 }
 
 /**
@@ -80,9 +87,7 @@ export function useUploadBatch() {
         token: string
       }
 
-      const up = await supabase.storage
-        .from(BUCKET)
-        .uploadToSignedUrl(object_key, token, args.file)
+      const up = await supabase.storage.from(BUCKET).uploadToSignedUrl(object_key, token, args.file)
       if (up.error) throw new Error(up.error.message)
 
       const finalized = await supabase.functions.invoke("ingest-submit", {
@@ -99,7 +104,11 @@ export function useUploadBatch() {
         // Read the body and surface it as a normal duplicate result.
         const body = await readBody(finalized.error)
         if (body?.status === "duplicate") {
-          return { status: "duplicate", batch_id: body.batch_id as string | undefined, existing: await describeBatch(body.batch_id) }
+          return {
+            status: "duplicate",
+            batch_id: body.batch_id as string | undefined,
+            existing: await describeBatch(body.batch_id),
+          }
         }
         throw new Error(body?.error ? String(body.error) : await humanize(finalized.error))
       }
@@ -121,7 +130,9 @@ export function useUploadBatch() {
         }
         if (failure) {
           await supabase.rpc("reject_batch", { p_batch_id: result.batch_id })
-          throw new Error(`The rows could not be stored (${failure}). Nothing was kept — upload the file again.`)
+          throw new Error(
+            `The rows could not be stored (${failure}). Nothing was kept — upload the file again.`,
+          )
         }
       }
       return result
@@ -141,7 +152,11 @@ export interface UploadResult {
 
 async function describeBatch(id: unknown): Promise<UploadResult["existing"]> {
   if (typeof id !== "string") return null
-  const { data } = await supabase.from("ingest_batches").select("file_name,status,created_at").eq("id", id).maybeSingle()
+  const { data } = await supabase
+    .from("ingest_batches")
+    .select("file_name,status,created_at")
+    .eq("id", id)
+    .maybeSingle()
   return (data as UploadResult["existing"]) ?? null
 }
 
@@ -179,7 +194,8 @@ export function useAcceptAccount() {
     mutationFn: async (v: { batchId: string; accountCode: string }) => {
       await assertNotDemo()
       const { error } = await supabase.rpc("accept_flagged_account", {
-        p_batch_id: v.batchId, p_account_code: v.accountCode,
+        p_batch_id: v.batchId,
+        p_account_code: v.accountCode,
       })
       if (error) throw new Error(error.message)
     },
@@ -200,9 +216,10 @@ export function useApproveBatch() {
   return useMutation({
     mutationFn: async (v: { batchId: string; replaces?: string | null }) => {
       await assertNotDemo()
-      const { data, error } = await supabase.rpc("approve_batch", v.replaces
-        ? { p_batch_id: v.batchId, p_replaces: v.replaces }
-        : { p_batch_id: v.batchId })
+      const { data, error } = await supabase.rpc(
+        "approve_batch",
+        v.replaces ? { p_batch_id: v.batchId, p_replaces: v.replaces } : { p_batch_id: v.batchId },
+      )
       if (error) throw new Error(error.message)
       return data
     },
@@ -218,7 +235,11 @@ export function useApproveBatch() {
 async function readBody(error: unknown): Promise<Record<string, unknown> | null> {
   const ctx = (error as { context?: Response })?.context
   if (ctx && typeof ctx.json === "function") {
-    try { return await ctx.json() } catch { /* not JSON */ }
+    try {
+      return await ctx.json()
+    } catch {
+      /* not JSON */
+    }
   }
   return null
 }
@@ -259,7 +280,9 @@ export function useBatchRows(batchId: string | null) {
       if (!batchId) return []
       const { data, error } = await supabase
         .from("journal_staging")
-        .select("id,row_num,account_code,txn_date,description,debit,credit,currency,validation_errors,is_anomaly,anomaly_reason,z_score,reviewed_by,raw")
+        .select(
+          "id,row_num,account_code,txn_date,description,debit,credit,currency,validation_errors,is_anomaly,anomaly_reason,z_score,reviewed_by,raw",
+        )
         .eq("batch_id", batchId)
         .order("row_num")
       if (error) throw error
@@ -276,7 +299,8 @@ export function useReprocessBatch() {
     mutationFn: async (v: { batchId: string; rows: unknown[] }) => {
       await assertNotDemo()
       const { error } = await supabase.rpc("process_uploaded_rows", {
-        p_batch_id: v.batchId, p_rows: asJson(v.rows),
+        p_batch_id: v.batchId,
+        p_rows: asJson(v.rows),
       })
       if (error) throw new Error(error.message)
     },

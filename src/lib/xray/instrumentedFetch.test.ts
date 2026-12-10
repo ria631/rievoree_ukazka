@@ -9,8 +9,9 @@ describe("classify", () => {
   })
 
   it("names a table or view read by the relation, without the query string", () => {
-    expect(classify(new URL("https://project.supabase.co/rest/v1/entities?select=id,name&order=name")))
-      .toEqual({ kind: "rest", target: "entities" })
+    expect(
+      classify(new URL("https://project.supabase.co/rest/v1/entities?select=id,name&order=name")),
+    ).toEqual({ kind: "rest", target: "entities" })
   })
 
   it("keeps the auth endpoint", () => {

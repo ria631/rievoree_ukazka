@@ -26,7 +26,11 @@ window.addEventListener("vite:preloadError", (event) => {
 })
 window.addEventListener("load", () => {
   setTimeout(() => {
-    try { sessionStorage.removeItem("xray:chunk-reload") } catch { /* storage blocked */ }
+    try {
+      sessionStorage.removeItem("xray:chunk-reload")
+    } catch {
+      /* storage blocked */
+    }
   }, 10_000)
 })
 

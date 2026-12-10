@@ -24,7 +24,7 @@ describe("findBlock", () => {
   })
 
   it("takes a JSX element to its closing tag", () => {
-    const lines = ["  <div", "    data-tour=\"x\"", "  >", "    <p>it's {n}</p>", "  </div>", "  <span />"]
+    const lines = ["  <div", '    data-tour="x"', "  >", "    <p>it's {n}</p>", "  </div>", "  <span />"]
     expect(findBlock(lines, 'data-tour="x"')).toEqual([0, 4])
   })
 
@@ -33,7 +33,12 @@ describe("findBlock", () => {
   })
 
   it("takes a SQL statement past a $$ body to its semicolon", () => {
-    const lines = ["create function f() returns int as $$", "  select 1; -- inner", "$$ language sql;", "select 2;"]
+    const lines = [
+      "create function f() returns int as $$",
+      "  select 1; -- inner",
+      "$$ language sql;",
+      "select 2;",
+    ]
     expect(findBlock(lines, "create function f", "sql")).toEqual([0, 2])
   })
 
@@ -56,7 +61,12 @@ describe("findBlock", () => {
 
 // Every element → code mapping must highlight a real block, not a stray line.
 // These needles point at a short statement on purpose.
-const SHORT = new Set(["const dscr =", "const buffer =", "constraint journal_entries_amounts_valid", "timingSafeEqual(signature"])
+const SHORT = new Set([
+  "const dscr =",
+  "const buffer =",
+  "constraint journal_entries_amounts_valid",
+  "timingSafeEqual(signature",
+])
 
 describe("code map blocks", () => {
   const refs = Object.values(CODE_MAP).flatMap((t) => t.refs)

@@ -73,7 +73,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(true)
         setTimeout(() => {
           void recoverDemo().then((ok) => {
-            if (!ok && active) { setSession(null); setLoading(false) }
+            if (!ok && active) {
+              setSession(null)
+              setLoading(false)
+            }
           })
         }, 0)
         return
@@ -106,7 +109,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     // Own row is readable regardless of is_active (policy: id = auth.uid()), so a
     // deactivated user still learns they're deactivated.
-    const { data } = await supabase.from("profiles").select("role,is_active,is_demo").eq("id", uid).maybeSingle()
+    const { data } = await supabase
+      .from("profiles")
+      .select("role,is_active,is_demo")
+      .eq("id", uid)
+      .maybeSingle()
     if (seq !== loadSeq.current) return
     setRole((data?.role as string | undefined) ?? null)
     setActive((data?.is_active as boolean | undefined) ?? null)

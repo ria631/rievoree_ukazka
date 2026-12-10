@@ -28,8 +28,14 @@ const CHECKS = [
 const TABLES = ["companies", "accounts", "journal_entries", "invoices", "documents", "…"]
 
 const STEPS = [
-  { t: "Map", s: "Every old field gets a home in the new schema — and every odd value a rule, written down." },
-  { t: "Rehearse", s: "Copy, compare row for row and total for total, fix, repeat — until there are no differences left." },
+  {
+    t: "Map",
+    s: "Every old field gets a home in the new schema — and every odd value a rule, written down.",
+  },
+  {
+    t: "Rehearse",
+    s: "Copy, compare row for row and total for total, fix, repeat — until there are no differences left.",
+  },
   { t: "Switch", s: "One planned cut-over. The old system stays read-only as a fallback until you're sure." },
 ]
 
@@ -47,47 +53,89 @@ export function MoveYourData() {
         <p className="eyebrow">03 · Database migration</p>
         <h2>Stuck on spreadsheets or an old system?</h2>
         <p>
-          I move your data to <b>PostgreSQL</b> — mapped, checked row for row against the source, and switched over
-          only when the numbers match. Then reporting and AI can build on it.
+          I move your data to <b>PostgreSQL</b> — mapped, checked row for row against the source, and switched
+          over only when the numbers match. Then reporting and AI can build on it.
         </p>
       </div>
 
-      <div ref={ref} className="mig" aria-label="Animation: data from Excel, Access, an old SQL server and accounting exports flows through mapping and checks into a new PostgreSQL database; row counts and totals are compared with the source until there are no differences, then the system switches over.">
+      <div
+        ref={ref}
+        className="mig"
+        aria-label="Animation: data from Excel, Access, an old SQL server and accounting exports flows through mapping and checks into a new PostgreSQL database; row counts and totals are compared with the source until there are no differences, then the system switches over."
+      >
         <div className="mig-col mig-src">
-          <div className="mig-head"><i className="dot amber" />Today</div>
+          <div className="mig-head">
+            <i className="dot amber" />
+            Today
+          </div>
           <ul>
             {SOURCES.map((s, i) => (
-              <li key={s.name} className={`a s${i + 1}`}><b>{s.name}</b><span>{s.meta}</span></li>
+              <li key={s.name} className={`a s${i + 1}`}>
+                <b>{s.name}</b>
+                <span>{s.meta}</span>
+              </li>
             ))}
           </ul>
           <p className="mig-foot old a gone">Old system · read-only from cut-over</p>
         </div>
 
         <div className="mig-pipe" aria-hidden="true">
-          <div className="lane"><span className="row a r1" /><span className="row a r2" /><span className="row a r3" /><span className="row a r4" /></div>
+          <div className="lane">
+            <span className="row a r1" />
+            <span className="row a r2" />
+            <span className="row a r3" />
+            <span className="row a r4" />
+          </div>
           <ol className="stages">
             <li className="a g1">map</li>
             <li className="a g2">clean</li>
             <li className="a g3">compare</li>
           </ol>
-          <div className="lane"><span className="row a r5" /><span className="row a r6" /><span className="row a r7" /><span className="row a r8" /></div>
+          <div className="lane">
+            <span className="row a r5" />
+            <span className="row a r6" />
+            <span className="row a r7" />
+            <span className="row a r8" />
+          </div>
         </div>
 
         <div className="mig-col mig-dst">
-          <div className="mig-head"><i className="dot teal" />New database · PostgreSQL</div>
+          <div className="mig-head">
+            <i className="dot teal" />
+            New database · PostgreSQL
+          </div>
           <ul className="checks">
             {CHECKS.map((c) => (
-              <li key={c.k} className={`a ${c.k}`}><span>{c.t}</span><b><em className="w">checking…</em><em className="v">{c.v}</em></b><i>✓</i></li>
+              <li key={c.k} className={`a ${c.k}`}>
+                <span>{c.t}</span>
+                <b>
+                  <em className="w">checking…</em>
+                  <em className="v">{c.v}</em>
+                </b>
+                <i>✓</i>
+              </li>
             ))}
           </ul>
-          <p className="mig-schema"><span>Clean schema · keys · history</span>{TABLES.map((t) => <code key={t}>{t}</code>)}</p>
-          <p className="mig-foot live a sw"><span>Switched over</span> · reports and AI read from here</p>
+          <p className="mig-schema">
+            <span>Clean schema · keys · history</span>
+            {TABLES.map((t) => (
+              <code key={t}>{t}</code>
+            ))}
+          </p>
+          <p className="mig-foot live a sw">
+            <span>Switched over</span> · reports and AI read from here
+          </p>
         </div>
       </div>
 
       <ol className="mig-steps">
         {STEPS.map((s, i) => (
-          <li key={s.t}><b>{String(i + 1).padStart(2, "0")} · {s.t}</b>{s.s}</li>
+          <li key={s.t}>
+            <b>
+              {String(i + 1).padStart(2, "0")} · {s.t}
+            </b>
+            {s.s}
+          </li>
         ))}
       </ol>
     </section>

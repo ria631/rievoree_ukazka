@@ -1,12 +1,37 @@
 import { useId, type ReactNode } from "react"
 import { useMedia } from "@/lib/useMedia"
 import {
-  Area, Bar, BarChart, CartesianGrid, Cell, ComposedChart, LabelList, Line,
-  ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ComposedChart,
+  LabelList,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts"
 import type { WfStep } from "@/lib/data/aggregate"
 
-import { INCOME, COST, NOI, CASH, TOTAL, DOWN, RAMP, GRID, AXIS, INK, SURFACE, BUCKET_COLORS, DOC_COLORS } from "./palette"
+import {
+  INCOME,
+  COST,
+  NOI,
+  CASH,
+  TOTAL,
+  DOWN,
+  RAMP,
+  GRID,
+  AXIS,
+  INK,
+  SURFACE,
+  BUCKET_COLORS,
+  DOC_COLORS,
+} from "./palette"
 export { COLORS, BUCKET_COLORS, DOC_COLORS } from "./palette"
 
 // Chart-internal animations are OFF: recharts/nivo animate in JavaScript, every
@@ -38,12 +63,29 @@ function useMonthInterval(n: number) {
 const Y_W = 62
 
 /** Dark card wrapper for a chart with a mono title + optional hint. */
-export function ChartCard({ title, hint, tour, children, className }: { title: string; hint?: string; tour?: string; children: ReactNode; className?: string }) {
+export function ChartCard({
+  title,
+  hint,
+  tour,
+  children,
+  className,
+}: {
+  title: string
+  hint?: string
+  tour?: string
+  children: ReactNode
+  className?: string
+}) {
   return (
     // `tour` = the anchor the guided tour + X-RAY CODE inspector point at.
-    <div data-tour={tour} className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-5 ${className ?? ""}`}>
+    <div
+      data-tour={tour}
+      className={`min-w-0 rounded-xl border border-border bg-card p-4 md:p-5 ${className ?? ""}`}
+    >
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="font-display text-[19px] font-bold uppercase leading-tight tracking-[0.01em] text-foreground">{title}</h2>
+        <h2 className="font-display text-[19px] leading-tight font-bold tracking-[0.01em] text-foreground uppercase">
+          {title}
+        </h2>
         {hint && <span className="text-[14px] text-muted-foreground">{hint}</span>}
       </div>
       {children}
@@ -59,10 +101,18 @@ export function SeriesLegend({ items }: { items: LegendItem[] }) {
     <div className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1.5 font-mono text-[12.5px] text-muted-foreground">
       {items.map((it) => (
         <span key={it.label} className="inline-flex items-center gap-2">
-          {it.kind === "line" ? <span className="h-0.5 w-4 rounded-full" style={{ background: it.color }} />
-            : it.kind === "dash" ? <span className="w-4 border-t-2 border-dashed" style={{ borderColor: it.color }} />
-            : it.kind === "dot" ? <span className="w-4 border-t-2 border-dotted" style={{ borderColor: it.color }} />
-            : <span className="size-2.5 rounded-[3px]" style={{ background: it.color, opacity: it.kind === "area" ? 0.75 : 1 }} />}
+          {it.kind === "line" ? (
+            <span className="h-0.5 w-4 rounded-full" style={{ background: it.color }} />
+          ) : it.kind === "dash" ? (
+            <span className="w-4 border-t-2 border-dashed" style={{ borderColor: it.color }} />
+          ) : it.kind === "dot" ? (
+            <span className="w-4 border-t-2 border-dotted" style={{ borderColor: it.color }} />
+          ) : (
+            <span
+              className="size-2.5 rounded-[3px]"
+              style={{ background: it.color, opacity: it.kind === "area" ? 0.75 : 1 }}
+            />
+          )}
           {it.label}
         </span>
       ))}
@@ -71,13 +121,21 @@ export function SeriesLegend({ items }: { items: LegendItem[] }) {
 }
 
 type Fmt = (v: number) => string
-function DarkTooltip({ active, payload, label, fmt = (v) => eur.format(v) }: {
-  active?: boolean; payload?: { name: string; value: number; color: string; stroke?: string }[]; label?: string; fmt?: Fmt
+function DarkTooltip({
+  active,
+  payload,
+  label,
+  fmt = (v) => eur.format(v),
+}: {
+  active?: boolean
+  payload?: { name: string; value: number; color: string; stroke?: string }[]
+  label?: string
+  fmt?: Fmt
 }) {
   const rows = (payload ?? []).filter((p) => p.value != null)
   if (!active || !rows.length) return null
   return (
-    <div className="rounded-xl bg-[#04100F] px-3 py-2 font-mono text-xs shadow-soft ring-1 ring-line-hi">
+    <div className="shadow-soft rounded-xl bg-[#04100F] px-3 py-2 font-mono text-xs ring-1 ring-line-hi">
       {label && <div className="mb-1 text-muted-foreground">{label}</div>}
       {rows.map((p) => (
         <div key={p.name} className="flex items-center gap-2 tabular-nums">
@@ -91,14 +149,22 @@ function DarkTooltip({ active, payload, label, fmt = (v) => eur.format(v) }: {
 }
 
 /** Marks only the latest point of a series — "where we are now". */
-function WfTooltip({ active, payload }: { active?: boolean; payload?: { payload: { name: string; val: number; total: boolean } }[] }) {
+function WfTooltip({
+  active,
+  payload,
+}: {
+  active?: boolean
+  payload?: { payload: { name: string; val: number; total: boolean } }[]
+}) {
   if (!active || !payload?.length) return null
   const d = payload[0].payload
   const v = Math.round(d.val) === 0 ? 0 : d.val // never "-€0"
   return (
-    <div className="rounded-xl bg-[#04100F] px-3 py-2 font-mono text-xs shadow-soft ring-1 ring-line-hi">
+    <div className="shadow-soft rounded-xl bg-[#04100F] px-3 py-2 font-mono text-xs ring-1 ring-line-hi">
       <span className="text-muted-foreground">{d.name}: </span>
-      <span className="tabular-nums text-foreground">{d.total ? eur.format(v) : `${v > 0 ? "+" : ""}${eur.format(v)}`}</span>
+      <span className="text-foreground tabular-nums">
+        {d.total ? eur.format(v) : `${v > 0 ? "+" : ""}${eur.format(v)}`}
+      </span>
     </div>
   )
 }
@@ -106,9 +172,22 @@ function WfTooltip({ active, payload }: { active?: boolean; payload?: { payload:
 /** Category tick sized to its column: whole words on up to three lines, or —
  *  in a column under 70px — the step's short name, tilted if even that is too
  *  wide. The full name stays in a tooltip. */
-function WrapTick({ x, y, payload, width, visibleTicksCount, shorts, names }: {
-  x?: number; y?: number; payload?: { value: string }; width?: number; visibleTicksCount?: number
-  shorts?: Record<string, string>; names?: string[]
+function WrapTick({
+  x,
+  y,
+  payload,
+  width,
+  visibleTicksCount,
+  shorts,
+  names,
+}: {
+  x?: number
+  y?: number
+  payload?: { value: string }
+  width?: number
+  visibleTicksCount?: number
+  shorts?: Record<string, string>
+  names?: string[]
 }) {
   const name = String(payload?.value ?? "")
   const slot = width && visibleTicksCount ? width / visibleTicksCount : 120
@@ -125,7 +204,10 @@ function WrapTick({ x, y, payload, width, visibleTicksCount, shorts, names }: {
     lines = []
     let cur = ""
     for (const w of name.split(" ")) {
-      if (cur && `${cur} ${w}`.length > max) { lines.push(cur); cur = w } else cur = cur ? `${cur} ${w}` : w
+      if (cur && `${cur} ${w}`.length > max) {
+        lines.push(cur)
+        cur = w
+      } else cur = cur ? `${cur} ${w}` : w
     }
     if (cur) lines.push(cur)
     lines = lines.slice(0, 3)
@@ -133,23 +215,53 @@ function WrapTick({ x, y, payload, width, visibleTicksCount, shorts, names }: {
   return (
     <g transform={`translate(${x},${y})`}>
       <title>{name}</title>
-      {tilt
-        ? <text x={0} y={0} dy={12} transform="rotate(-35)" textAnchor="end" fill={AXIS} fontSize={12} fontFamily="JetBrains Mono">{lines[0]}</text>
-        : lines.map((l, i) => (
-          <text key={i} x={0} y={0} dy={14 + i * 15} textAnchor="middle" fill={AXIS} fontSize={12} fontFamily="JetBrains Mono">{l}</text>
-        ))}
+      {tilt ? (
+        <text
+          x={0}
+          y={0}
+          dy={12}
+          transform="rotate(-35)"
+          textAnchor="end"
+          fill={AXIS}
+          fontSize={12}
+          fontFamily="JetBrains Mono"
+        >
+          {lines[0]}
+        </text>
+      ) : (
+        lines.map((l, i) => (
+          <text
+            key={i}
+            x={0}
+            y={0}
+            dy={14 + i * 15}
+            textAnchor="middle"
+            fill={AXIS}
+            fontSize={12}
+            fontFamily="JetBrains Mono"
+          >
+            {l}
+          </text>
+        ))
+      )}
     </g>
   )
 }
 
 /** A bar's value above it — shortened, or left out, when it is wider than the bar's column. */
 function FitLabel(p: { x?: unknown; y?: unknown; width?: unknown; value?: unknown }) {
-  const x = Number(p.x ?? 0), y = Number(p.y ?? 0), w = Number(p.width ?? 0)
+  const x = Number(p.x ?? 0),
+    y = Number(p.y ?? 0),
+    w = Number(p.width ?? 0)
   const full = String(p.value ?? "")
   // "€461k · 32%" falls back to "32%" in a narrow column.
   const text = [full, full.split(" · ").pop() ?? ""].find((t) => t && t.length * CH <= w / 0.8) // a bar fills about 80% of its column
   if (!text) return null
-  return <text x={x + w / 2} y={y - 6} textAnchor="middle" {...LABEL}>{text}</text>
+  return (
+    <text x={x + w / 2} y={y - 6} textAnchor="middle" {...LABEL}>
+      {text}
+    </text>
+  )
 }
 
 /** WATERFALL (bridges) — a stacked bar on a transparent base. Increases green,
@@ -161,13 +273,25 @@ export function Waterfall({ steps, height = 300 }: { steps: WfStep[]; height?: n
   const data = steps.map((s, i) => {
     if (s.isTotal) {
       run = s.value // a total rebases the running line
-      return { name: s.name, base: 0, bar: Math.abs(s.value), color: TOTAL, val: s.value, total: true, lab: eurShort(s.value) }
+      return {
+        name: s.name,
+        base: 0,
+        bar: Math.abs(s.value),
+        color: TOTAL,
+        val: s.value,
+        total: true,
+        lab: eurShort(s.value),
+      }
     }
     const start = run
     run += s.value
     return {
-      name: s.name, base: Math.min(start, run), bar: Math.abs(s.value),
-      color: s.value > 0 ? INCOME : s.value < 0 ? DOWN : TOTAL, val: s.value, total: false,
+      name: s.name,
+      base: Math.min(start, run),
+      bar: Math.abs(s.value),
+      color: s.value > 0 ? INCOME : s.value < 0 ? DOWN : TOTAL,
+      val: s.value,
+      total: false,
       lab: start === 0 && i === 0 ? eurShort(s.value) : signed(s.value),
     }
   })
@@ -176,24 +300,50 @@ export function Waterfall({ steps, height = 300 }: { steps: WfStep[]; height?: n
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey="name" interval={0} tick={<WrapTick shorts={shorts} names={data.map((d) => d.name)} />} height={58} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+          <XAxis
+            dataKey="name"
+            interval={0}
+            tick={<WrapTick shorts={shorts} names={data.map((d) => d.name)} />}
+            height={58}
+            tickLine={false}
+            axisLine={{ stroke: GRID }}
+          />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+          />
           <Tooltip content={<WfTooltip />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
           <Bar dataKey="base" stackId="w" fill="transparent" isAnimationActive={false} />
           <Bar dataKey="bar" stackId="w" radius={[4, 4, 0, 0]} minPointSize={2} isAnimationActive={ANIM}>
-            {data.map((d, i) => <Cell key={i} fill={d.color} />)}
+            {data.map((d, i) => (
+              <Cell key={i} fill={d.color} />
+            ))}
             <LabelList dataKey="lab" content={FitLabel} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[{ label: "Increase", color: INCOME }, { label: "Decrease", color: DOWN }, { label: "Total / level", color: TOTAL }]} />
+      <SeriesLegend
+        items={[
+          { label: "Increase", color: INCOME },
+          { label: "Decrease", color: DOWN },
+          { label: "Total / level", color: TOTAL },
+        ]}
+      />
     </div>
   )
 }
 
 /** Revenue and operating costs as lines, NOI (the gap the building earns) as a
  *  soft area. Months come pre-labelled ("Sep 26"). */
-export function NoiTrend({ data }: { data: { month: string; revenue: number; opex: number; noi: number }[] }) {
+export function NoiTrend({
+  data,
+}: {
+  data: { month: string; revenue: number; opex: number; noi: number }[]
+}) {
   const every = useMonthInterval(data.length)
   const id = useId().replace(/[^a-zA-Z0-9]/g, "")
   return (
@@ -208,26 +358,71 @@ export function NoiTrend({ data }: { data: { month: string; revenue: number; ope
           </defs>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" interval={every} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+          />
           <Tooltip content={<DarkTooltip />} />
-          <Area isAnimationActive={ANIM} type="monotone" dataKey="noi" name="NOI" stroke={NOI} strokeWidth={1.8} fill={`url(#nf${id})`} />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="revenue" name="Revenue" stroke={INCOME} strokeWidth={2.2} dot={false} activeDot={{ r: 4 }} />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="opex" name="Operating costs" stroke={COST} strokeWidth={2.2} dot={false} activeDot={{ r: 4 }} />
+          <Area
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="noi"
+            name="NOI"
+            stroke={NOI}
+            strokeWidth={1.8}
+            fill={`url(#nf${id})`}
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="revenue"
+            name="Revenue"
+            stroke={INCOME}
+            strokeWidth={2.2}
+            dot={false}
+            activeDot={{ r: 4 }}
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="opex"
+            name="Operating costs"
+            stroke={COST}
+            strokeWidth={2.2}
+            dot={false}
+            activeDot={{ r: 4 }}
+          />
         </ComposedChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[
-        { label: "Revenue", color: INCOME, kind: "line" },
-        { label: "Operating costs", color: COST, kind: "line" },
-        { label: "NOI (the gap)", color: NOI, kind: "area" },
-      ]} />
+      <SeriesLegend
+        items={[
+          { label: "Revenue", color: INCOME, kind: "line" },
+          { label: "Operating costs", color: COST, kind: "line" },
+          { label: "NOI (the gap)", color: NOI, kind: "area" },
+        ]}
+      />
     </div>
   )
 }
 
 /** Ranked horizontal bars in one hue (NOI per building, tenant share…), each
  *  labelled at the bar end so it reads without a hover. */
-export function RankBars({ data, fmt = eurShort, color = RAMP[2], labelWidth = 150, height }: {
-  data: { name: string; value: number }[]; fmt?: Fmt; color?: string; labelWidth?: number; height?: number
+export function RankBars({
+  data,
+  fmt = eurShort,
+  color = RAMP[2],
+  labelWidth = 150,
+  height,
+}: {
+  data: { name: string; value: number }[]
+  fmt?: Fmt
+  color?: string
+  labelWidth?: number
+  height?: number
 }) {
   height ??= Math.max(160, data.length * 38)
   return (
@@ -235,9 +430,24 @@ export function RankBars({ data, fmt = eurShort, color = RAMP[2], labelWidth = 1
       <BarChart data={data} layout="vertical" margin={{ top: 4, right: 64, bottom: 0, left: 4 }}>
         <CartesianGrid stroke={GRID} horizontal={false} />
         <XAxis type="number" interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={fmt} />
-        <YAxis type="category" dataKey="name" width={labelWidth} tick={TICK} tickLine={false} axisLine={false} interval={0} />
+        <YAxis
+          type="category"
+          dataKey="name"
+          width={labelWidth}
+          tick={TICK}
+          tickLine={false}
+          axisLine={false}
+          interval={0}
+        />
         <Tooltip content={<DarkTooltip fmt={fmt} />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
-        <Bar dataKey="value" name="Value" radius={[0, 4, 4, 0]} barSize={18} fill={color} isAnimationActive={ANIM}>
+        <Bar
+          dataKey="value"
+          name="Value"
+          radius={[0, 4, 4, 0]}
+          barSize={18}
+          fill={color}
+          isAnimationActive={ANIM}
+        >
           <LabelList dataKey="value" position="right" formatter={(v) => fmt(Number(v))} style={LABEL} />
         </Bar>
       </BarChart>
@@ -254,16 +464,28 @@ function niceStep(x: number): number {
 
 /** A bar-end label that sits OUTSIDE the bar on whichever side it grows. */
 function EndLabel(p: { x?: unknown; y?: unknown; width?: unknown; height?: unknown; value?: unknown }) {
-  const x = Number(p.x ?? 0), w = Number(p.width ?? 0), y = Number(p.y ?? 0), h = Number(p.height ?? 0)
+  const x = Number(p.x ?? 0),
+    w = Number(p.width ?? 0),
+    y = Number(p.y ?? 0),
+    h = Number(p.height ?? 0)
   const v = Number(p.value ?? 0)
-  const left = Math.min(x, x + w), right = Math.max(x, x + w)
+  const left = Math.min(x, x + w),
+    right = Math.max(x, x + w)
   const text = signed(v)
   // A long negative bar would push its label into the category names: put it inside the bar.
   const inside = v < 0 && left - 6 - text.length * CH < VAR_Y_W + 8
   return (
-    <text x={v >= 0 ? right + 6 : inside ? left + 6 : left - 6} y={y + h / 2} dy={4}
+    <text
+      x={v >= 0 ? right + 6 : inside ? left + 6 : left - 6}
+      y={y + h / 2}
+      dy={4}
       textAnchor={v >= 0 || inside ? "start" : "end"}
-      fill={inside ? "#0B1A0F" : INK} fontSize={12} fontFamily="JetBrains Mono">{text}</text>
+      fill={inside ? "#0B1A0F" : INK}
+      fontSize={12}
+      fontFamily="JetBrains Mono"
+    >
+      {text}
+    </text>
   )
 }
 
@@ -286,26 +508,51 @@ function NameTick({ x, y, payload }: { x?: number; y?: number; payload?: { value
 export function VarianceBars({ data }: { data: { name: string; value: number }[] }) {
   const height = Math.max(180, data.length * 36)
   // A symmetric, round scale around zero (±2 nice steps) with room for labels.
-  const lo = Math.min(0, ...data.map((d) => d.value)), hi = Math.max(0, ...data.map((d) => d.value))
-  const step = niceStep(Math.max(-lo, hi) * 1.3 / 2)
+  const lo = Math.min(0, ...data.map((d) => d.value)),
+    hi = Math.max(0, ...data.map((d) => d.value))
+  const step = niceStep((Math.max(-lo, hi) * 1.3) / 2)
   const ticks = [...(lo < 0 ? [-2 * step, -step] : []), 0, ...(hi > 0 ? [step, 2 * step] : [])]
   return (
     <div>
       <ResponsiveContainer width="100%" height={height}>
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 52, bottom: 0, left: 4 }}>
           <CartesianGrid stroke={GRID} horizontal={false} />
-          <XAxis type="number" interval="preserveStartEnd" minTickGap={12} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort}
-            domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} />
-          <YAxis type="category" dataKey="name" width={VAR_Y_W} tick={<NameTick />} tickLine={false} axisLine={false} interval={0} />
+          <XAxis
+            type="number"
+            interval="preserveStartEnd"
+            minTickGap={12}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            domain={[ticks[0], ticks[ticks.length - 1]]}
+            ticks={ticks}
+          />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={VAR_Y_W}
+            tick={<NameTick />}
+            tickLine={false}
+            axisLine={false}
+            interval={0}
+          />
           <ReferenceLine x={0} stroke="#2C5C57" />
           <Tooltip content={<DarkTooltip fmt={signed} />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
           <Bar dataKey="value" name="vs budget" radius={4} barSize={16} isAnimationActive={ANIM}>
-            {data.map((d, i) => <Cell key={i} fill={d.value >= 0 ? INCOME : DOWN} />)}
+            {data.map((d, i) => (
+              <Cell key={i} fill={d.value >= 0 ? INCOME : DOWN} />
+            ))}
             <LabelList dataKey="value" content={EndLabel} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[{ label: "Better than budget", color: INCOME }, { label: "Worse than budget", color: DOWN }]} />
+      <SeriesLegend
+        items={[
+          { label: "Better than budget", color: INCOME },
+          { label: "Worse than budget", color: DOWN },
+        ]}
+      />
     </div>
   )
 }
@@ -314,17 +561,37 @@ export function VarianceBars({ data }: { data: { name: string; value: number }[]
  *  with its share of today's income. One hue: it's a magnitude; the nearest
  *  bucket (the real risk) is lime. */
 export function ExpiryBars({ data }: { data: { name: string; value: number; share: number }[] }) {
-  const rows = data.map((d) => ({ ...d, lab: d.value > 0 ? `${eurShort(d.value)} · ${Math.round(d.share)}%` : "" }))
-  const shorts = Object.fromEntries(data.map((d) => [d.name, d.name.replace(/\s*yrs?$/, "").replace(/\s+/g, "")]))
+  const rows = data.map((d) => ({
+    ...d,
+    lab: d.value > 0 ? `${eurShort(d.value)} · ${Math.round(d.share)}%` : "",
+  }))
+  const shorts = Object.fromEntries(
+    data.map((d) => [d.name, d.name.replace(/\s*yrs?$/, "").replace(/\s+/g, "")]),
+  )
   return (
     <ResponsiveContainer width="100%" height={260}>
       <BarChart data={rows} margin={{ top: 22, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={GRID} vertical={false} />
-        <XAxis dataKey="name" interval={0} tick={<WrapTick shorts={shorts} names={data.map((d) => d.name)} />} tickLine={false} axisLine={{ stroke: GRID }} />
-        <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+        <XAxis
+          dataKey="name"
+          interval={0}
+          tick={<WrapTick shorts={shorts} names={data.map((d) => d.name)} />}
+          tickLine={false}
+          axisLine={{ stroke: GRID }}
+        />
+        <YAxis
+          interval={0}
+          tick={TICK}
+          tickLine={false}
+          axisLine={false}
+          tickFormatter={eurShort}
+          width={Y_W}
+        />
         <Tooltip content={<DarkTooltip />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
         <Bar dataKey="value" name="Rent p.a. expiring" radius={[4, 4, 0, 0]} isAnimationActive={ANIM}>
-          {rows.map((_, i) => <Cell key={i} fill={i === 0 ? NOI : RAMP[3]} />)}
+          {rows.map((_, i) => (
+            <Cell key={i} fill={i === 0 ? NOI : RAMP[3]} />
+          ))}
           <LabelList dataKey="lab" content={FitLabel} />
         </Bar>
       </BarChart>
@@ -333,28 +600,65 @@ export function ExpiryBars({ data }: { data: { name: string; value: number; shar
 }
 
 /** Stacked aging bars — one bar per property, stacked by days-past-due bucket. */
-export function AgingStacked({ data, buckets }: { data: Record<string, string | number>[]; buckets: readonly string[] }) {
+export function AgingStacked({
+  data,
+  buckets,
+}: {
+  data: Record<string, string | number>[]
+  buckets: readonly string[]
+}) {
   return (
     <div>
       <ResponsiveContainer width="100%" height={280}>
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
-          <XAxis dataKey="name" interval={0} tick={<WrapTick names={data.map((d) => String(d.name))} />} height={58} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+          <XAxis
+            dataKey="name"
+            interval={0}
+            tick={<WrapTick names={data.map((d) => String(d.name))} />}
+            height={58}
+            tickLine={false}
+            axisLine={{ stroke: GRID }}
+          />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+          />
           <Tooltip content={<DarkTooltip />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
           {buckets.map((b, i) => (
-            <Bar key={b} dataKey={b} name={b} stackId="age" fill={BUCKET_COLORS[i]} stroke={SURFACE} strokeWidth={1}
-              radius={i === buckets.length - 1 ? [4, 4, 0, 0] : undefined} isAnimationActive={ANIM} />
+            <Bar
+              key={b}
+              dataKey={b}
+              name={b}
+              stackId="age"
+              fill={BUCKET_COLORS[i]}
+              stroke={SURFACE}
+              strokeWidth={1}
+              radius={i === buckets.length - 1 ? [4, 4, 0, 0] : undefined}
+              isAnimationActive={ANIM}
+            />
           ))}
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={buckets.map((b, i) => ({ label: i === 0 ? b : `${b} days`, color: BUCKET_COLORS[i] }))} />
+      <SeriesLegend
+        items={buckets.map((b, i) => ({ label: i === 0 ? b : `${b} days`, color: BUCKET_COLORS[i] }))}
+      />
     </div>
   )
 }
 
 /** What happened to each month's invoices: paid on time / paid late / still open. */
-export function SettlementBars({ data, paidLabel }: { data: { month: string; onTime: number; late: number; open: number }[]; paidLabel: string }) {
+export function SettlementBars({
+  data,
+  paidLabel,
+}: {
+  data: { month: string; onTime: number; late: number; open: number }[]
+  paidLabel: string
+}) {
   const every = useMonthInterval(data.length)
   return (
     <div>
@@ -362,23 +666,65 @@ export function SettlementBars({ data, paidLabel }: { data: { month: string; onT
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" interval={every} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+          />
           <Tooltip content={<DarkTooltip />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
-          <Bar dataKey="onTime" name={`${paidLabel} on time`} stackId="s" fill={INCOME} stroke={SURFACE} strokeWidth={1} isAnimationActive={ANIM} />
-          <Bar dataKey="late" name={`${paidLabel} late`} stackId="s" fill={NOI} stroke={SURFACE} strokeWidth={1} isAnimationActive={ANIM} />
-          <Bar dataKey="open" name="Still open" stackId="s" fill={DOWN} stroke={SURFACE} strokeWidth={1} radius={[4, 4, 0, 0]} isAnimationActive={ANIM} />
+          <Bar
+            dataKey="onTime"
+            name={`${paidLabel} on time`}
+            stackId="s"
+            fill={INCOME}
+            stroke={SURFACE}
+            strokeWidth={1}
+            isAnimationActive={ANIM}
+          />
+          <Bar
+            dataKey="late"
+            name={`${paidLabel} late`}
+            stackId="s"
+            fill={NOI}
+            stroke={SURFACE}
+            strokeWidth={1}
+            isAnimationActive={ANIM}
+          />
+          <Bar
+            dataKey="open"
+            name="Still open"
+            stackId="s"
+            fill={DOWN}
+            stroke={SURFACE}
+            strokeWidth={1}
+            radius={[4, 4, 0, 0]}
+            isAnimationActive={ANIM}
+          />
         </BarChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[
-        { label: `${paidLabel} on time`, color: INCOME }, { label: `${paidLabel} late`, color: NOI }, { label: "Still open", color: DOWN },
-      ]} />
+      <SeriesLegend
+        items={[
+          { label: `${paidLabel} on time`, color: INCOME },
+          { label: `${paidLabel} late`, color: NOI },
+          { label: "Still open", color: DOWN },
+        ]}
+      />
     </div>
   )
 }
 
 /** NOI: 12 months actual → 12 months forecast, against budget. One axis (€);
  *  actual solid, forecast dashed, budget a quiet slate dash; "today" marked. */
-export function ForecastChart({ data, today }: { data: { month: string; actual: number | null; forecast: number | null; budget: number | null }[]; today: string }) {
+export function ForecastChart({
+  data,
+  today,
+}: {
+  data: { month: string; actual: number | null; forecast: number | null; budget: number | null }[]
+  today: string
+}) {
   const every = useMonthInterval(data.length)
   return (
     <div>
@@ -386,27 +732,81 @@ export function ForecastChart({ data, today }: { data: { month: string; actual: 
         <ComposedChart data={data} margin={{ top: 18, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" interval={every} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+          />
           <Tooltip content={<DarkTooltip />} />
-          <ReferenceLine x={today} stroke="rgba(255,255,255,0.35)" strokeDasharray="2 3"
-            label={{ value: "last close", position: "insideTopLeft", fill: AXIS, fontSize: 12, fontFamily: "JetBrains Mono" }} />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="budget" name="Budget" stroke={TOTAL} strokeWidth={1.6} strokeDasharray="5 4" dot={false} connectNulls />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="actual" name="Actual" stroke={NOI} strokeWidth={2.4} dot={false} activeDot={{ r: 4 }} />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="forecast" name="Forecast" stroke={NOI} strokeWidth={2.4} strokeDasharray="6 4" dot={false} activeDot={{ r: 4 }} />
+          <ReferenceLine
+            x={today}
+            stroke="rgba(255,255,255,0.35)"
+            strokeDasharray="2 3"
+            label={{
+              value: "last close",
+              position: "insideTopLeft",
+              fill: AXIS,
+              fontSize: 12,
+              fontFamily: "JetBrains Mono",
+            }}
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="budget"
+            name="Budget"
+            stroke={TOTAL}
+            strokeWidth={1.6}
+            strokeDasharray="5 4"
+            dot={false}
+            connectNulls
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="actual"
+            name="Actual"
+            stroke={NOI}
+            strokeWidth={2.4}
+            dot={false}
+            activeDot={{ r: 4 }}
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="forecast"
+            name="Forecast"
+            stroke={NOI}
+            strokeWidth={2.4}
+            strokeDasharray="6 4"
+            dot={false}
+            activeDot={{ r: 4 }}
+          />
         </ComposedChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[
-        { label: "Actual NOI", color: NOI, kind: "line" },
-        { label: "Forecast NOI", color: NOI, kind: "dash" },
-        { label: "Budget NOI", color: TOTAL, kind: "dash" },
-      ]} />
+      <SeriesLegend
+        items={[
+          { label: "Actual NOI", color: NOI, kind: "line" },
+          { label: "Forecast NOI", color: NOI, kind: "dash" },
+          { label: "Budget NOI", color: TOTAL, kind: "dash" },
+        ]}
+      />
     </div>
   )
 }
 
 /** Cash balance through the year: actual (closed months), the plan, and the
  *  outlook (actual so far + plan for the rest), above a minimum-cash buffer. */
-export function CashPlanChart({ data, buffer }: { data: { month: string; actual: number | null; plan: number; outlook: number | null }[]; buffer: number }) {
+export function CashPlanChart({
+  data,
+  buffer,
+}: {
+  data: { month: string; actual: number | null; plan: number; outlook: number | null }[]
+  buffer: number
+}) {
   const every = useMonthInterval(data.length)
   return (
     <div>
@@ -414,29 +814,85 @@ export function CashPlanChart({ data, buffer }: { data: { month: string; actual:
         <ComposedChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" interval={every} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} tickFormatter={eurShort} width={Y_W} domain={[0, "auto"]} />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={eurShort}
+            width={Y_W}
+            domain={[0, "auto"]}
+          />
           <Tooltip content={<DarkTooltip />} />
           {buffer > 0 && (
-            <ReferenceLine y={buffer} stroke={DOWN} strokeOpacity={0.6} strokeDasharray="3 4"
-              label={{ value: "min. buffer", position: "insideBottomRight", fill: DOWN, fontSize: 12, fontFamily: "JetBrains Mono" }} />
+            <ReferenceLine
+              y={buffer}
+              stroke={DOWN}
+              strokeOpacity={0.6}
+              strokeDasharray="3 4"
+              label={{
+                value: "min. buffer",
+                position: "insideBottomRight",
+                fill: DOWN,
+                fontSize: 12,
+                fontFamily: "JetBrains Mono",
+              }}
+            />
           )}
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="plan" name="Plan" stroke={TOTAL} strokeWidth={1.6} strokeDasharray="5 4" dot={false} />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="outlook" name="Outlook" stroke={CASH} strokeWidth={2} strokeDasharray="1 4" strokeLinecap="round" dot={false} connectNulls />
-          <Line isAnimationActive={ANIM} type="monotone" dataKey="actual" name="Actual" stroke={CASH} strokeWidth={2.6} dot={{ r: 2.5, fill: CASH, strokeWidth: 0 }} activeDot={{ r: 4 }} />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="plan"
+            name="Plan"
+            stroke={TOTAL}
+            strokeWidth={1.6}
+            strokeDasharray="5 4"
+            dot={false}
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="outlook"
+            name="Outlook"
+            stroke={CASH}
+            strokeWidth={2}
+            strokeDasharray="1 4"
+            strokeLinecap="round"
+            dot={false}
+            connectNulls
+          />
+          <Line
+            isAnimationActive={ANIM}
+            type="monotone"
+            dataKey="actual"
+            name="Actual"
+            stroke={CASH}
+            strokeWidth={2.6}
+            dot={{ r: 2.5, fill: CASH, strokeWidth: 0 }}
+            activeDot={{ r: 4 }}
+          />
         </ComposedChart>
       </ResponsiveContainer>
-      <SeriesLegend items={[
-        { label: "Actual", color: CASH, kind: "line" },
-        { label: "Outlook", color: CASH, kind: "dot" },
-        { label: "Plan", color: TOTAL, kind: "dash" },
-        { label: "Minimum buffer", color: DOWN, kind: "dash" },
-      ]} />
+      <SeriesLegend
+        items={[
+          { label: "Actual", color: CASH, kind: "line" },
+          { label: "Outlook", color: CASH, kind: "dot" },
+          { label: "Plan", color: TOTAL, kind: "dash" },
+          { label: "Minimum buffer", color: DOWN, kind: "dash" },
+        ]}
+      />
     </div>
   )
 }
 
 /** Documents posted per month, stacked by document type. */
-export function VolumeStacked({ data, types }: { data: Record<string, number | string>[]; types: readonly { key: string; label: string }[] }) {
+export function VolumeStacked({
+  data,
+  types,
+}: {
+  data: Record<string, number | string>[]
+  types: readonly { key: string; label: string }[]
+}) {
   const every = useMonthInterval(data.length)
   const present = types.filter((t) => data.some((d) => Number(d[t.key] ?? 0) > 0))
   return (
@@ -445,11 +901,30 @@ export function VolumeStacked({ data, types }: { data: Record<string, number | s
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid stroke={GRID} vertical={false} />
           <XAxis dataKey="month" interval={every} tick={TICK} tickLine={false} axisLine={{ stroke: GRID }} />
-          <YAxis interval={0} tick={TICK} tickLine={false} axisLine={false} width={44} allowDecimals={false} />
-          <Tooltip content={<DarkTooltip fmt={(v) => `${Math.round(v)} docs`} />} cursor={{ fill: "rgba(163,230,53,0.05)" }} />
+          <YAxis
+            interval={0}
+            tick={TICK}
+            tickLine={false}
+            axisLine={false}
+            width={44}
+            allowDecimals={false}
+          />
+          <Tooltip
+            content={<DarkTooltip fmt={(v) => `${Math.round(v)} docs`} />}
+            cursor={{ fill: "rgba(163,230,53,0.05)" }}
+          />
           {present.map((t, i) => (
-            <Bar key={t.key} dataKey={t.key} name={t.label} stackId="v" fill={DOC_COLORS[t.key] ?? TOTAL} stroke={SURFACE} strokeWidth={1}
-              radius={i === present.length - 1 ? [3, 3, 0, 0] : undefined} isAnimationActive={ANIM} />
+            <Bar
+              key={t.key}
+              dataKey={t.key}
+              name={t.label}
+              stackId="v"
+              fill={DOC_COLORS[t.key] ?? TOTAL}
+              stroke={SURFACE}
+              strokeWidth={1}
+              radius={i === present.length - 1 ? [3, 3, 0, 0] : undefined}
+              isAnimationActive={ANIM}
+            />
           ))}
         </BarChart>
       </ResponsiveContainer>

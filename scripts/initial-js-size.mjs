@@ -7,7 +7,9 @@ import { join } from "node:path"
 
 const dist = join(import.meta.dirname, "..", "dist")
 const html = readFileSync(join(dist, "index.html"), "utf8")
-const files = [...html.matchAll(/<(?:script[^>]+src|link[^>]+rel="modulepreload"[^>]+href)="\/([^"]+\.js)"/g)].map((m) => m[1])
+const files = [
+  ...html.matchAll(/<(?:script[^>]+src|link[^>]+rel="modulepreload"[^>]+href)="\/([^"]+\.js)"/g),
+].map((m) => m[1])
 
 let total = 0
 for (const file of new Set(files)) {

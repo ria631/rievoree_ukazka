@@ -37,7 +37,15 @@ export function ExpenseTreemap({ data, height = 300 }: { data: Slice[]; height?:
         animate={false}
         theme={{
           labels: { text: { fontFamily: "JetBrains Mono", fontSize: 12, fontWeight: 600 } },
-          tooltip: { container: { background: "#04100F", color: "#E4F2EC", fontFamily: "JetBrains Mono", fontSize: 12, borderRadius: 10 } },
+          tooltip: {
+            container: {
+              background: "#04100F",
+              color: "#E4F2EC",
+              fontFamily: "JetBrains Mono",
+              fontSize: 12,
+              borderRadius: 10,
+            },
+          },
         }}
       />
     </div>

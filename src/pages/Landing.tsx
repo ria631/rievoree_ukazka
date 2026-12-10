@@ -42,7 +42,9 @@ export function Landing() {
   useEffect(() => {
     let raf = 0
     let closeTop = Infinity
-    const measure = () => { if (close.current) closeTop = close.current.getBoundingClientRect().top + window.scrollY }
+    const measure = () => {
+      if (close.current) closeTop = close.current.getBoundingClientRect().top + window.scrollY
+    }
     const check = () => {
       raf = 0
       const b = bar.current
@@ -54,13 +56,22 @@ export function Landing() {
       b.classList.toggle("is-dark", scrolled && !onClose)
       b.classList.toggle("is-paper", onClose)
     }
-    const on = () => { if (!raf) raf = requestAnimationFrame(check) }
-    const ro = new ResizeObserver(() => { measure(); on() })
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    const ro = new ResizeObserver(() => {
+      measure()
+      on()
+    })
     ro.observe(document.body)
     measure()
     check()
     addEventListener("scroll", on, { passive: true })
-    return () => { removeEventListener("scroll", on); ro.disconnect(); cancelAnimationFrame(raf) }
+    return () => {
+      removeEventListener("scroll", on)
+      ro.disconnect()
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   usePageMeta(
@@ -69,7 +80,9 @@ export function Landing() {
   )
 
   const demoBtn = (cls: string, label = "Open the live demo") => (
-    <button className={`btn ${cls}`} onClick={openDemoGate}>{label}</button>
+    <button className={`btn ${cls}`} onClick={openDemoGate}>
+      {label}
+    </button>
   )
   const contacts = contactLinks()
 
@@ -77,7 +90,10 @@ export function Landing() {
     <div className="lp">
       <header ref={bar} className="bar">
         <div className="wrap">
-          <Link to="/" className="brand" aria-label="X-Ray home"><img src="/xray-mark.svg" alt="" />X-Ray</Link>
+          <Link to="/" className="brand" aria-label="X-Ray home">
+            <img src="/xray-mark.svg" alt="" />
+            X-Ray
+          </Link>
           <nav aria-label="Sections">
             <a href="#how">Reporting</a>
             <a href="#ai">AI &amp; MCP</a>
@@ -85,7 +101,9 @@ export function Landing() {
             <a href="#contact">Contact</a>
           </nav>
           <span className="spacer" />
-          <a href="#contact" className="bar-contact">Contact</a>
+          <a href="#contact" className="bar-contact">
+            Contact
+          </a>
           {demoBtn("btn-ink btn-sm", "Open the demo")}
         </div>
       </header>
@@ -97,8 +115,12 @@ export function Landing() {
             <div ref={copy} className="txt">
               <h1>
                 <span className="kicker">Data &amp; backend engineer · for finance teams</span>{" "}
-                <span className="lp-mask"><span className="name">{AUTHOR.name.split(" ")[0]}</span></span>{" "}
-                <span className="lp-mask"><span className="name n2">{AUTHOR.name.split(" ").slice(1).join(" ")}</span></span>
+                <span className="lp-mask">
+                  <span className="name">{AUTHOR.name.split(" ")[0]}</span>
+                </span>{" "}
+                <span className="lp-mask">
+                  <span className="name n2">{AUTHOR.name.split(" ").slice(1).join(" ")}</span>
+                </span>
               </h1>
               <p className="lede">
                 I build the systems behind a company's numbers: <b>reporting</b> your team can trust,{" "}
@@ -107,15 +129,28 @@ export function Landing() {
               </p>
               <p className="lede2">
                 The demo is real: <b>X-Ray</b>, a reporting engine on sample data. Open it and{" "}
-                {touch ? <>tap the <b>X-ray</b> button</> : <>press <kbd>X</kbd></>} on any screen to see how it works.
+                {touch ? (
+                  <>
+                    tap the <b>X-ray</b> button
+                  </>
+                ) : (
+                  <>
+                    press <kbd>X</kbd>
+                  </>
+                )}{" "}
+                on any screen to see how it works.
               </p>
               <div className="ctas">
                 {demoBtn("btn-ink")}
-                <a className="btn btn-ghost" href="#offer">What I do</a>
+                <a className="btn btn-ghost" href="#offer">
+                  What I do
+                </a>
               </div>
               <p className="aside">
                 Sample data · read-only · resets every hour ·{" "}
-                <a href={AUTHOR.repo} target="_blank" rel="noreferrer">source on GitHub</a>
+                <a href={AUTHOR.repo} target="_blank" rel="noreferrer">
+                  source on GitHub
+                </a>
               </p>
             </div>
             <CodeHero host={hero} avoid={copy} />
@@ -139,42 +174,86 @@ export function Landing() {
                 <p className="kicker">Try it · talk to me</p>
                 <h2>See it run on a real set of books</h2>
                 <p>
-                  Four sample companies, two years of accounts, seven reports — read-only, just your email, no password, reset every hour.
+                  Four sample companies, two years of accounts, seven reports — read-only, just your email, no
+                  password, reset every hour.
                 </p>
                 <ul className="try">
-                  <li><b>Switch roles.</b> Viewer, Manager or Admin: the Manager sees two of the four companies, and X-ray → RLS runs one query as a viewer invited to just one. The database decides.</li>
-                  <li><b>{touch ? <>Tap the X-ray button on any page.</> : <>Press <kbd>X</kbd> on any page.</>}</b> The API calls, SQL and security rule behind it.</li>
-                  <li><b>Take the tour.</b> Two minutes through reports, data pipeline and security.</li>
+                  <li>
+                    <b>Switch roles.</b> Viewer, Manager or Admin: the Manager sees two of the four companies,
+                    and X-ray → RLS runs one query as a viewer invited to just one. The database decides.
+                  </li>
+                  <li>
+                    <b>
+                      {touch ? (
+                        <>Tap the X-ray button on any page.</>
+                      ) : (
+                        <>
+                          Press <kbd>X</kbd> on any page.
+                        </>
+                      )}
+                    </b>{" "}
+                    The API calls, SQL and security rule behind it.
+                  </li>
+                  <li>
+                    <b>Take the tour.</b> Two minutes through reports, data pipeline and security.
+                  </li>
                 </ul>
                 <div className="ctas">
                   {demoBtn("btn-ink")}
-                  <a className="btn btn-ghost" href={AUTHOR.repo} target="_blank" rel="noreferrer">Source on GitHub</a>
-                  <Link className="btn btn-ghost" to="/about">How it's built</Link>
+                  <a className="btn btn-ghost" href={AUTHOR.repo} target="_blank" rel="noreferrer">
+                    Source on GitHub
+                  </a>
+                  <Link className="btn btn-ghost" to="/about">
+                    How it's built
+                  </Link>
                 </div>
               </div>
               <figure className="peek">
                 <div className="frame">
-                  <div className="chrome" aria-hidden="true"><i /><i /><i /><span>X-Ray demo · Overview</span></div>
-                  <img src="/img/demo-xray-rls.webp" width={1440} height={900} loading="lazy" decoding="async"
-                    alt="The demo's Overview page with the X-ray panel open on its RLS tab: the same query run as Viewer, Manager and Admin returns one, two and four companies." />
+                  <div className="chrome" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>X-Ray demo · Overview</span>
+                  </div>
+                  <img
+                    src="/img/demo-xray-rls.webp"
+                    width={1440}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    alt="The demo's Overview page with the X-ray panel open on its RLS tab: the same query run as Viewer, Manager and Admin returns one, two and four companies."
+                  />
                 </div>
-                <figcaption>The Overview with the X-ray panel open: one query, three people, three different answers — enforced by the database.</figcaption>
+                <figcaption>
+                  The Overview with the X-ray panel open: one query, three people, three different answers —
+                  enforced by the database.
+                </figcaption>
               </figure>
               <div className="work">
                 <h3>Work with me</h3>
                 <p>
-                  Reporting, AI on your database, or a migration — tell me what you have and what you need, and I'll
-                  tell you which fits.
+                  Reporting, AI on your database, or a migration — tell me what you have and what you need,
+                  and I'll tell you which fits.
                 </p>
                 <div className="links">
                   {contacts.map((c) => (
-                    <a key={c.href} className="btn btn-ghost btn-sm" href={c.href} {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})}>{c.label}</a>
+                    <a
+                      key={c.href}
+                      className="btn btn-ghost btn-sm"
+                      href={c.href}
+                      {...(c.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                    >
+                      {c.label}
+                    </a>
                   ))}
                 </div>
               </div>
               <footer>
                 <span className="me">{AUTHOR.name}</span>
-                <a href={AUTHOR.github} target="_blank" rel="noreferrer">GitHub</a>
+                <a href={AUTHOR.github} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
                 <Link to="/about">About the project</Link>
                 <span className="r">Sample data only</span>
               </footer>
@@ -191,9 +270,24 @@ export function Landing() {
 // Company names and memberships from supabase/seed.sql.
 const ENTS = ["Danube Office Park", "Riverside Retail Park", "Lindenhof Residences", "Westgate Logistics Hub"]
 const ROLES = {
-  admin: { who: "admin@demo.local", see: [0, 1, 2, 3], line: 3, note: "The admin passes the first test, is_admin(), so every company comes back." },
-  manager: { who: DEMO.manager, see: [0, 1], line: 4, note: "A manager isn't an admin, so only the companies on their membership list come back." },
-  viewer: { who: DEMO.viewer, see: [0], line: 4, note: "This viewer was invited to one company. The other three never leave the database." },
+  admin: {
+    who: "admin@demo.local",
+    see: [0, 1, 2, 3],
+    line: 3,
+    note: "The admin passes the first test, is_admin(), so every company comes back.",
+  },
+  manager: {
+    who: DEMO.manager,
+    see: [0, 1],
+    line: 4,
+    note: "A manager isn't an admin, so only the companies on their membership list come back.",
+  },
+  viewer: {
+    who: DEMO.viewer,
+    see: [0],
+    line: 4,
+    note: "This viewer was invited to one company. The other three never leave the database.",
+  },
 } as const
 type RoleKey = keyof typeof ROLES
 
@@ -205,7 +299,10 @@ function WhoSeesWhat() {
 
   function pick(k: RoleKey) {
     setRole(k)
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(k); return }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(k)
+      return
+    }
     setScanKey((n) => n + 1)
     window.setTimeout(() => setShown(k), 380)
   }
@@ -216,39 +313,62 @@ function WhoSeesWhat() {
         <p className="eyebrow">01 · Reporting · try it</p>
         <h2>Who sees what? The database decides.</h2>
         <p>
-          Three people run the same query. Pick one and watch what comes back — the database itself refuses the rest,
-          not the website.
+          Three people run the same query. Pick one and watch what comes back — the database itself refuses
+          the rest, not the website.
         </p>
       </div>
       <div className="rls">
         <div className="rls-box">
           <div className="seg" role="group" aria-label="Signed in as">
             {(Object.keys(ROLES) as RoleKey[]).map((k) => (
-              <button key={k} aria-pressed={role === k} onClick={() => pick(k)}>{k}</button>
+              <button key={k} aria-pressed={role === k} onClick={() => pick(k)}>
+                {k}
+              </button>
             ))}
           </div>
-          <div className="q"><code>select name from entities</code><span>as {ROLES[role].who}</span></div>
+          <div className="q">
+            <code>select name from entities</code>
+            <span>as {ROLES[role].who}</span>
+          </div>
           <div className="rows">
             {scanKey > 0 && <div key={scanKey} className="scan go" />}
             {ENTS.map((n, i) => {
               const ok = (R.see as readonly number[]).includes(i)
               return (
                 <div key={n} className={`erow${ok ? "" : " out"}`}>
-                  <span className="ic" /><span className="nm">{n}</span><span className="why">{ok ? "returned" : "hidden by the policy"}</span>
+                  <span className="ic" />
+                  <span className="nm">{n}</span>
+                  <span className="why">{ok ? "returned" : "hidden by the policy"}</span>
                 </div>
               )
             })}
           </div>
-          <div className="count"><b>{R.see.length}</b><span>{R.see.length === 1 ? "company returned" : "companies returned"}</span></div>
+          <div className="count">
+            <b>{R.see.length}</b>
+            <span>{R.see.length === 1 ? "company returned" : "companies returned"}</span>
+          </div>
         </div>
         <div className="pol">
           <p className="pol-title">The rule that decides it</p>
-          <pre>{policy.map((l, i) => <span key={i} className={`ln${i === R.line ? " hl" : ""}`} dangerouslySetInnerHTML={{ __html: l || " " }} />)}</pre>
+          <pre>
+            {policy.map((l, i) => (
+              <span
+                key={i}
+                className={`ln${i === R.line ? " hl" : ""}`}
+                dangerouslySetInnerHTML={{ __html: l || " " }}
+              />
+            ))}
+          </pre>
           <p className="pol-note">{R.note}</p>
-          <a className="path" href={repoUrl(FILES.rls)} target="_blank" rel="noreferrer">the migration ↗</a>
+          <a className="path" href={repoUrl(FILES.rls)} target="_blank" rel="noreferrer">
+            the migration ↗
+          </a>
         </div>
       </div>
-      <p className="fine">A replay of the demo's memberships. In the live demo, X-ray → RLS signs in as each person and runs it against Postgres.</p>
+      <p className="fine">
+        A replay of the demo's memberships. In the live demo, X-ray → RLS signs in as each person and runs it
+        against Postgres.
+      </p>
     </section>
   )
 }
@@ -260,25 +380,32 @@ const STEPS = [
     title: "Upload",
     plain: "A spreadsheet goes in — uploaded by hand, or pulled every hour from a shared Google Sheet.",
     tech: "React 19 · every request timed at one fetch seam",
-    path: "src/lib/xray/instrumentedFetch.ts", label: "the fetch seam",
+    path: "src/lib/xray/instrumentedFetch.ts",
+    label: "the fetch seam",
   },
   {
     title: "Check",
-    plain: "Every row is validated and compared with its own history. Anything unusual waits for a person to approve.",
+    plain:
+      "Every row is validated and compared with its own history. Anything unusual waits for a person to approve.",
     tech: "Postgres functions · z-score screen · manual approval",
-    path: "supabase/tests/detect_anomalies_test.sql", label: "the anomaly test",
+    path: "supabase/tests/detect_anomalies_test.sql",
+    label: "the anomaly test",
   },
   {
     title: "Protect",
-    plain: "Each company's figures are visible only to the people invited to it — enforced inside the database.",
+    plain:
+      "Each company's figures are visible only to the people invited to it — enforced inside the database.",
     tech: "Row-level security on every table · tested in CI",
-    path: "supabase/tests/security_isolation_test.sql", label: "the isolation test",
+    path: "supabase/tests/security_isolation_test.sql",
+    label: "the isolation test",
   },
   {
     title: "Report",
-    plain: "Approved numbers reach the P&L, the overview and the forecast's history within a minute, on their own.",
+    plain:
+      "Approved numbers reach the P&L, the overview and the forecast's history within a minute, on their own.",
     tech: "Trigger → refresh queue → pg_cron · materialized views",
-    path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql", label: "the cron refresh",
+    path: "supabase/migrations/20260610000006_pg_cron_refresh_and_housekeeping.sql",
+    label: "the cron refresh",
   },
 ]
 
@@ -286,7 +413,10 @@ const STEPS = [
 const ACT_CAPTIONS = [
   { t: "Upload", s: "Three companies send this month's spreadsheets." },
   { t: "Check", s: "Every row is checked against its history — one odd figure waits for a person." },
-  { t: "Protect", s: "Each company's numbers are stamped private to its own people, enforced in the database." },
+  {
+    t: "Protect",
+    s: "Each company's numbers are stamped private to its own people, enforced in the database.",
+  },
   { t: "Report", s: "The approved numbers rebuild the portfolio report within a minute." },
   { t: "Under the hood", s: "The real tables, functions, jobs and policies that did all of the above." },
 ]
@@ -319,7 +449,13 @@ function useActLoop(ref: RefObject<HTMLDivElement | null>) {
       return
     }
     const plan: [number, () => void][] = [
-      [0, () => { el.classList.remove("out", "skip"); acts(1) }],
+      [
+        0,
+        () => {
+          el.classList.remove("out", "skip")
+          acts(1)
+        },
+      ],
       [3000, () => acts(2)],
       [6000, () => acts(3)],
       [9000, () => acts(4)],
@@ -336,7 +472,11 @@ function useActLoop(ref: RefObject<HTMLDivElement | null>) {
     let started = false
     let pinned = false
     let visible = false
-    const wait = (ms: number) => { left = ms; since = performance.now(); timer = window.setTimeout(step, ms) }
+    const wait = (ms: number) => {
+      left = ms
+      since = performance.now()
+      timer = window.setTimeout(step, ms)
+    }
     function step() {
       const [at, run] = plan[i]
       run()
@@ -348,29 +488,43 @@ function useActLoop(ref: RefObject<HTMLDivElement | null>) {
     // which would restyle the whole desk on every scroll start and stop).
     let scrolling = false
     let scrollT = 0
-    const hold = () => { clearTimeout(timer); if (started) left = Math.max(0, left - (performance.now() - since)) }
+    const hold = () => {
+      clearTimeout(timer)
+      if (started) left = Math.max(0, left - (performance.now() - since))
+    }
     const go = () => {
       if (pinned || !visible || scrolling) return
       if (started) wait(left)
-      else { started = true; el.classList.add("play"); step() }
+      else {
+        started = true
+        el.classList.add("play")
+        step()
+      }
     }
     // On screen = a quarter of the desk visible; from the scroll position, not
     // an IntersectionObserver (see viewport.ts for why).
     const desk = el.querySelector(".desk") ?? el
-    const unwatch = watchInView(desk, (v) => {
-      const was = visible
-      visible = v
-      el.classList.toggle("on", visible)
-      if (visible && !was) go()
-      else if (!visible && was && !pinned && !scrolling) hold()
-    }, { amount: 0.25 })
+    const unwatch = watchInView(
+      desk,
+      (v) => {
+        const was = visible
+        visible = v
+        el.classList.toggle("on", visible)
+        if (visible && !was) go()
+        else if (!visible && was && !pinned && !scrolling) hold()
+      },
+      { amount: 0.25 },
+    )
     const onScroll = () => {
       if (!scrolling) {
         scrolling = true
         if (visible && !pinned) hold()
       }
       clearTimeout(scrollT)
-      scrollT = window.setTimeout(() => { scrolling = false; go() }, 220)
+      scrollT = window.setTimeout(() => {
+        scrolling = false
+        go()
+      }, 220)
     }
     addEventListener("scroll", onScroll, { passive: true })
     ctl.current = {
@@ -394,7 +548,12 @@ function useActLoop(ref: RefObject<HTMLDivElement | null>) {
         if (visible) step()
       },
     }
-    return () => { unwatch(); clearTimeout(timer); clearTimeout(scrollT); removeEventListener("scroll", onScroll) }
+    return () => {
+      unwatch()
+      clearTimeout(timer)
+      clearTimeout(scrollT)
+      removeEventListener("scroll", onScroll)
+    }
   }, [ref])
   return ctl
 }
@@ -414,8 +573,8 @@ function HowItWorks() {
         <p className="eyebrow">01 · Reporting · how it works</p>
         <h2>How a month of numbers becomes a report</h2>
         <p>
-          Spreadsheets come in, every row is checked, each company's figures stay private, and the reports rebuild
-          themselves. <b>See the skeleton</b> shows the real tables and jobs behind it.
+          Spreadsheets come in, every row is checked, each company's figures stay private, and the reports
+          rebuild themselves. <b>See the skeleton</b> shows the real tables and jobs behind it.
         </p>
       </div>
       <div ref={flow} className="flow">
@@ -425,13 +584,28 @@ function HowItWorks() {
               view whenever the desk is (under the desk on phones) */}
           <div className="dk-cap">
             {ACT_CAPTIONS.map((c, i) => (
-              <span key={c.t} className={`c${i + 1}`}><b>{i < 4 ? i + 1 : "X"}</b><strong>{c.t}</strong>{c.s}</span>
+              <span key={c.t} className={`c${i + 1}`}>
+                <b>{i < 4 ? i + 1 : "X"}</b>
+                <strong>{c.t}</strong>
+                {c.s}
+              </span>
             ))}
           </div>
           <div className="dk-bar">
-            <ol className="dk-dots" aria-hidden="true">{ACT_CAPTIONS.map((c, i) => <li key={c.t} className={`d${i + 1}`} />)}</ol>
+            <ol className="dk-dots" aria-hidden="true">
+              {ACT_CAPTIONS.map((c, i) => (
+                <li key={c.t} className={`d${i + 1}`} />
+              ))}
+            </ol>
             <button type="button" className="dk-xbtn" aria-pressed={pinned} onClick={toggle}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
                 <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
               </svg>
               {pinned ? "Back to the desk" : "See the skeleton"}
@@ -439,7 +613,16 @@ function HowItWorks() {
           </div>
           {pinned && <SkeletonList />}
         </div>
-        <div className="track" aria-hidden="true"><span className="line" /><span className="rail"><span className="token"><i /><i /><i /></span></span></div>
+        <div className="track" aria-hidden="true">
+          <span className="line" />
+          <span className="rail">
+            <span className="token">
+              <i />
+              <i />
+              <i />
+            </span>
+          </span>
+        </div>
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s.title} style={{ ["--i" as string]: i }}>
@@ -447,7 +630,9 @@ function HowItWorks() {
               <h3>{s.title}</h3>
               <p className="plain">{s.plain}</p>
               <p className="tech">{s.tech}</p>
-              <a className="path" href={repoUrl(s.path)} target="_blank" rel="noreferrer">{s.label} ↗</a>
+              <a className="path" href={repoUrl(s.path)} target="_blank" rel="noreferrer">
+                {s.label} ↗
+              </a>
             </li>
           ))}
         </ol>
@@ -465,8 +650,8 @@ function Skills() {
         <p className="eyebrow">What this project shows</p>
         <h2 id="skills-h">Inside X-Ray</h2>
         <p>
-          X-Ray is one sample project, built to show how I work — four things it proves, each block linked to the
-          code behind it.
+          X-Ray is one sample project, built to show how I work — four things it proves, each block linked to
+          the code behind it.
         </p>
       </div>
       <ul className="areas">
@@ -476,30 +661,47 @@ function Skills() {
             <h3>{e.area}</h3>
             <p className="plain">{e.plain}</p>
             <p className="links">
-              {e.where.map((w) => <a key={w.path} className="path" href={repoUrl(w.path)} target="_blank" rel="noreferrer">{w.label} ↗</a>)}
+              {e.where.map((w) => (
+                <a key={w.path} className="path" href={repoUrl(w.path)} target="_blank" rel="noreferrer">
+                  {w.label} ↗
+                </a>
+              ))}
             </p>
           </li>
         ))}
       </ul>
       <h3 className="tested-h">Tested on every change</h3>
       <div className="tested">
-        <div className="stat"><b>{FACTS.pgtap}</b><span>database assertions (pgTAP) against a real Postgres</span></div>
-        <div className="stat"><b>{FACTS.unit}</b><span>unit tests: reporting maths, file reading, the code map</span></div>
-        <div className="stat"><b>{FACTS.deno}</b><span>Deno tests for the worker, the file reader and the demo sign-in</span></div>
+        <div className="stat">
+          <b>{FACTS.pgtap}</b>
+          <span>database assertions (pgTAP) against a real Postgres</span>
+        </div>
+        <div className="stat">
+          <b>{FACTS.unit}</b>
+          <span>unit tests: reporting maths, file reading, the code map</span>
+        </div>
+        <div className="stat">
+          <b>{FACTS.deno}</b>
+          <span>Deno tests for the worker, the file reader and the demo sign-in</span>
+        </div>
         <div className="stat tests">
           <span className="k3">Three of them</span>
           <ul>
             {TOP_TESTS.map((t) => (
-              <li key={t.path}><a href={repoUrl(t.path)} target="_blank" rel="noreferrer">{t.name} ↗</a></li>
+              <li key={t.path}>
+                <a href={repoUrl(t.path)} target="_blank" rel="noreferrer">
+                  {t.name} ↗
+                </a>
+              </li>
             ))}
           </ul>
         </div>
       </div>
       <p className="tested-note">
-        And in a real browser: the demo from the landing to the X-ray on a desktop, an iPhone and an iPad, every page
-        scanned for accessibility, every Excel export read back (Playwright, under the site's own security headers).
-        A second script takes a new account through CSV, Excel, webhook and spreadsheet-link uploads, from review to
-        the books.
+        And in a real browser: the demo from the landing to the X-ray on a desktop, an iPhone and an iPad,
+        every page scanned for accessibility, every Excel export read back (Playwright, under the site's own
+        security headers). A second script takes a new account through CSV, Excel, webhook and
+        spreadsheet-link uploads, from review to the books.
       </p>
     </section>
   )

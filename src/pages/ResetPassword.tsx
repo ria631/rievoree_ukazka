@@ -34,52 +34,91 @@ export function ResetPassword() {
     supabase.auth.getSession().then(({ data }) => {
       if (active) setReady(Boolean(data.session))
     })
-    return () => { active = false; sub.subscription.unsubscribe() }
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (password.length < PASSWORD_MIN) { setError(`Password must be at least ${PASSWORD_MIN} characters.`); return }
-    if (password !== confirm) { setError("Passwords don't match."); return }
-    setBusy(true); setError(null)
+    if (password.length < PASSWORD_MIN) {
+      setError(`Password must be at least ${PASSWORD_MIN} characters.`)
+      return
+    }
+    if (password !== confirm) {
+      setError("Passwords don't match.")
+      return
+    }
+    setBusy(true)
+    setError(null)
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
-    if (error) { setError(error.message); return }
+    if (error) {
+      setError(error.message)
+      return
+    }
     setDone(true)
     setTimeout(() => navigate({ to: "/dashboard" }), 1200)
   }
 
-  if (done) return (
-    <AuthShell title="Password set">
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        Your password is set — taking you to the app…
-      </p>
-    </AuthShell>
-  )
+  if (done)
+    return (
+      <AuthShell title="Password set">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          Your password is set — taking you to the app…
+        </p>
+      </AuthShell>
+    )
 
-  if (ready === false) return (
-    <AuthShell title="Link expired">
-      <p className="text-sm leading-relaxed text-muted-foreground">
-        This invitation or reset link is invalid or has expired. Ask an admin to resend it,
-        or use “Forgot password” on the sign-in screen.
-      </p>
-      <button onClick={() => navigate({ to: "/login" })}
-        className="mt-5 inline-block rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-110">
-        Go to sign in
-      </button>
-    </AuthShell>
-  )
+  if (ready === false)
+    return (
+      <AuthShell title="Link expired">
+        <p className="text-sm leading-relaxed text-muted-foreground">
+          This invitation or reset link is invalid or has expired. Ask an admin to resend it, or use “Forgot
+          password” on the sign-in screen.
+        </p>
+        <button
+          onClick={() => navigate({ to: "/login" })}
+          className="mt-5 inline-block rounded-full bg-accent px-6 py-3 text-sm font-semibold text-accent-foreground transition hover:brightness-110"
+        >
+          Go to sign in
+        </button>
+      </AuthShell>
+    )
 
   return (
     <AuthShell title="Set your password" subtitle="Choose a password to finish.">
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
-          placeholder={`New password (min ${PASSWORD_MIN} characters)`} required minLength={PASSWORD_MIN} className={fieldClass} />
-        <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)}
-          placeholder="Confirm password" required className={fieldClass} />
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <button type="submit" disabled={busy || ready === null}
-          className="mt-2 rounded-full bg-accent px-6 py-3.5 text-sm font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110 disabled:opacity-60">
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder={`New password (min ${PASSWORD_MIN} characters)`}
+          required
+          minLength={PASSWORD_MIN}
+          className={fieldClass}
+        />
+        <input
+          type="password"
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(e) => setConfirm(e.target.value)}
+          placeholder="Confirm password"
+          required
+          className={fieldClass}
+        />
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={busy || ready === null}
+          className="mt-2 rounded-full bg-accent px-6 py-3.5 text-sm font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110 disabled:opacity-60"
+        >
           {busy ? "Saving…" : ready === null ? "Loading…" : "Set password"}
         </button>
       </form>

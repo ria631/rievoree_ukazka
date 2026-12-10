@@ -56,9 +56,17 @@ export interface CreateConnectorResult {
 export function useCreateConnector() {
   const invalidate = useInvalidate()
   return useMutation({
-    mutationFn: async (v: { entityId: string; kind: ConnectorKind; name: string; config?: Record<string, unknown> }) => {
+    mutationFn: async (v: {
+      entityId: string
+      kind: ConnectorKind
+      name: string
+      config?: Record<string, unknown>
+    }) => {
       const { data, error } = await supabase.rpc("create_connector", {
-        p_entity_id: v.entityId, p_kind: v.kind, p_name: v.name, p_config: asJson(v.config ?? {}),
+        p_entity_id: v.entityId,
+        p_kind: v.kind,
+        p_name: v.name,
+        p_config: asJson(v.config ?? {}),
       })
       if (error) throw new Error(error.message)
       return fromJson<CreateConnectorResult>(data)
@@ -137,7 +145,13 @@ export interface SheetSyncResult {
   /** Rows per month (YYYY-MM) — a sheet is imported one month per batch. */
   months?: { period: string; rows: number; debit: number; credit: number }[]
   /** Per month: a new version on its way to review, unchanged, or an error. */
-  batches?: { period: string; status: "created" | "loaded" | "unchanged" | "error"; rows?: number; batch_id?: string; message?: string }[]
+  batches?: {
+    period: string
+    status: "created" | "loaded" | "unchanged" | "error"
+    rows?: number
+    batch_id?: string
+    message?: string
+  }[]
 }
 
 /** "Sync now" for a spreadsheet link: the database fetches the link (pg_net)

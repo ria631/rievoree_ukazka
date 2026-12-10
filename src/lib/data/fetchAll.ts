@@ -1,7 +1,10 @@
 import type { PostgrestError } from "@supabase/supabase-js"
 
-type Page = (from: number, to: number, count?: "exact") =>
-  PromiseLike<{ data: unknown; error: PostgrestError | null; count?: number | null }>
+type Page = (
+  from: number,
+  to: number,
+  count?: "exact",
+) => PromiseLike<{ data: unknown; error: PostgrestError | null; count?: number | null }>
 
 /**
  * PostgREST caps one response at `max_rows` (1000 on Supabase). The reporting
@@ -21,11 +24,14 @@ export async function fetchAll<T>(page: Page, { size = 1000, guess = 1 } = {}): 
     if (res.error) throw res.error
     return { rows: (res.data ?? []) as T[], total: res.count ?? null }
   }
-  const pages = await Promise.all(Array.from({ length: guess }, (_, i) => read(i, i === 0 ? "exact" : undefined)))
+  const pages = await Promise.all(
+    Array.from({ length: guess }, (_, i) => read(i, i === 0 ? "exact" : undefined)),
+  )
   const total = pages[0].total
   if (total != null) {
     const need = Math.ceil(total / size)
-    if (need > guess) pages.push(...await Promise.all(Array.from({ length: need - guess }, (_, k) => read(guess + k))))
+    if (need > guess)
+      pages.push(...(await Promise.all(Array.from({ length: need - guess }, (_, k) => read(guess + k)))))
   } else {
     // No count came back: read on until a short page.
     while (pages[pages.length - 1].rows.length === size) pages.push(await read(pages.length))

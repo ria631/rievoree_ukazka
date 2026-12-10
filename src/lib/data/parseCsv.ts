@@ -5,7 +5,12 @@
  * supabase/functions/_shared/csv.ts, which the webhook connector uses too, so
  * a file reads the same whichever way it arrives.
  */
-import { parseCsvGrid, rowsFromGrid, type AmountMode, type ParsedRow } from "../../../supabase/functions/_shared/csv.ts"
+import {
+  parseCsvGrid,
+  rowsFromGrid,
+  type AmountMode,
+  type ParsedRow,
+} from "../../../supabase/functions/_shared/csv.ts"
 
 export { BUILTIN_ALIASES, mapColumns, parseCsvGrid } from "../../../supabase/functions/_shared/csv.ts"
 export type { AmountMode }

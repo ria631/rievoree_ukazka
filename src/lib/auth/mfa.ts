@@ -74,7 +74,11 @@ export async function verifyTotp(factorId: string, code: string) {
 }
 
 export async function unenrollTotp(factorId: string) {
-  try { await supabase.auth.mfa.unenroll({ factorId }) } catch { /* best-effort */ }
+  try {
+    await supabase.auth.mfa.unenroll({ factorId })
+  } catch {
+    /* best-effort */
+  }
 }
 
 export async function listTotpFactors() {

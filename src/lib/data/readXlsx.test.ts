@@ -15,7 +15,13 @@ describe("readXlsxGrid", () => {
   it("reads the first sheet: date cells, numbers, formulas and rich text", async () => {
     const data = await workbook((ws) => {
       ws.addRow(["Účet", "Dátum", "Popis", "MD", "Dal"])
-      ws.addRow([5000, new Date(Date.UTC(2026, 9, 2)), { richText: [{ text: "Energy " }, { text: "Oct" }] }, 1350.5, 0])
+      ws.addRow([
+        5000,
+        new Date(Date.UTC(2026, 9, 2)),
+        { richText: [{ text: "Energy " }, { text: "Oct" }] },
+        1350.5,
+        0,
+      ])
       ws.addRow([])
       ws.addRow(["2000", "02.10.2026", "Payables", null, { formula: "D2", result: 1350.5 }])
     })
@@ -33,6 +39,8 @@ describe("readXlsxGrid", () => {
   })
 
   it("explains a file that is not a workbook", async () => {
-    await expect(readXlsxGrid(new TextEncoder().encode("account,date").buffer)).rejects.toThrow(/could not be opened/)
+    await expect(readXlsxGrid(new TextEncoder().encode("account,date").buffer)).rejects.toThrow(
+      /could not be opened/,
+    )
   })
 })

@@ -23,11 +23,6 @@
     "xlsx",
     "zod"
   ],
-  "ignoreBinaries": [
-    "supabase",
-    "eval"
-  ],
-  "ignore": [
-    "src/lib/database.types.ts"
-  ]
+  "ignoreBinaries": ["supabase", "eval"],
+  "ignore": ["src/lib/database.types.ts"]
 }

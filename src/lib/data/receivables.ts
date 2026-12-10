@@ -26,7 +26,11 @@ export function bucketOf(daysOverdue: number): number {
   return 4
 }
 
-export interface AgingRow { name: string; buckets: number[]; total: number }
+export interface AgingRow {
+  name: string
+  buckets: number[]
+  total: number
+}
 
 export function agingBy(items: Invoice[], keyOf: (i: Invoice) => string, asOf: string): AgingRow[] {
   const m = new Map<string, number[]>()
@@ -56,10 +60,20 @@ export function byCounterparty(items: Invoice[], asOf: string): Counterparty[] {
   for (const i of items) {
     const key = `${i.entity_id}|${i.counterparty}`
     const d = daysBetween(i.due_date, asOf)
-    const c = m.get(key) ?? { name: i.counterparty, entityId: i.entity_id, open: 0, overdue: 0, oldest: 0, count: 0 }
+    const c = m.get(key) ?? {
+      name: i.counterparty,
+      entityId: i.entity_id,
+      open: 0,
+      overdue: 0,
+      oldest: 0,
+      count: 0,
+    }
     c.open += i.amount
     c.count += 1
-    if (d > 0) { c.overdue += i.amount; c.oldest = Math.max(c.oldest, d) }
+    if (d > 0) {
+      c.overdue += i.amount
+      c.oldest = Math.max(c.oldest, d)
+    }
     m.set(key, c)
   }
   return [...m.values()].sort((a, b) => b.overdue - a.overdue || b.open - a.open)
@@ -71,13 +85,16 @@ export interface ArApKpis {
   overduePct: number
   over60: number
   dueNext14: number
-  days: number          // DSO (AR) or DPO (AP)
+  days: number // DSO (AR) or DPO (AP)
   onTimePct: number
   avgDaysToPay: number | null
 }
 
 export function arApKpis(items: Invoice[], monthly: InvoiceMonth[], asOf: string, last: string): ArApKpis {
-  let open = 0, overdue = 0, over60 = 0, dueNext14 = 0
+  let open = 0,
+    overdue = 0,
+    over60 = 0,
+    dueNext14 = 0
   for (const i of items) {
     const d = daysBetween(i.due_date, asOf)
     open += i.amount
@@ -102,11 +119,24 @@ export function arApKpis(items: Invoice[], monthly: InvoiceMonth[], asOf: string
   const timed = settled.filter((r) => r.avg_days_to_pay != null)
   const paidN = timed.reduce((s, r) => s + r.invoices, 0)
   const avg = paidN ? timed.reduce((s, r) => s + (r.avg_days_to_pay as number) * r.invoices, 0) / paidN : null
-  return { open, overdue, overduePct: open ? (overdue / open) * 100 : 0, over60, dueNext14, days, onTimePct: billed ? (onTime / billed) * 100 : 0, avgDaysToPay: avg }
+  return {
+    open,
+    overdue,
+    overduePct: open ? (overdue / open) * 100 : 0,
+    over60,
+    dueNext14,
+    days,
+    onTimePct: billed ? (onTime / billed) * 100 : 0,
+    avgDaysToPay: avg,
+  }
 }
 
 /** Each month's invoicing split by what happened to it: paid on time, paid late, still open. */
-export function settlementSeries(monthly: InvoiceMonth[], last: string, n = 12): { month: string; onTime: number; late: number; open: number }[] {
+export function settlementSeries(
+  monthly: InvoiceMonth[],
+  last: string,
+  n = 12,
+): { month: string; onTime: number; late: number; open: number }[] {
   return monthRange(addMonths(last, -(n - 1)), last).map((month) => {
     const rs = monthly.filter((r) => mk(r.period) === month)
     const inv = rs.reduce((s, r) => s + r.invoiced, 0)

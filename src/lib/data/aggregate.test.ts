@@ -2,21 +2,37 @@ import { describe, expect, it } from "vitest"
 import type { ReportRow } from "./useReport"
 import { classify, kpiOf, lastN, monthlySeries, noiByEntity, opexByAccount } from "./aggregate"
 
-function row(period: string, code: string, name: string, type: string, debit: number, credit: number, entity = "e1"): ReportRow {
+function row(
+  period: string,
+  code: string,
+  name: string,
+  type: string,
+  debit: number,
+  credit: number,
+  entity = "e1",
+): ReportRow {
   return {
-    entity_id: entity, period: `${period}-01`, account_id: `acc-${code}`, account_code: code, account_name: name,
-    account_type: type, debit, credit, net: debit - credit, entry_count: 1,
+    entity_id: entity,
+    period: `${period}-01`,
+    account_id: `acc-${code}`,
+    account_code: code,
+    account_name: name,
+    account_type: type,
+    debit,
+    credit,
+    net: debit - credit,
+    entry_count: 1,
   }
 }
 
 // Two closed months, deliberately listed Feb before Jan.
 const FEB: ReportRow[] = [
   row("2026-02", "4000", "Rental income", "revenue", 1000, 10000), // credit note of 1 000 → 9 000
-  row("2026-02", "5000", "Utilities", "expense", 2500, 500),       // refund of 500 → 2 000
+  row("2026-02", "5000", "Utilities", "expense", 2500, 500), // refund of 500 → 2 000
   row("2026-02", "5100", "Repairs", "expense", 1500, 0),
   row("2026-02", "7000", "Interest expense", "expense", 480, 0),
   row("2026-02", "1000", "Bank", "asset", 9000, 6000),
-  row("2026-02", "2500", "Bank loan", "liability", 2000, 0),       // repayment
+  row("2026-02", "2500", "Bank loan", "liability", 2000, 0), // repayment
 ]
 const JAN: ReportRow[] = [
   row("2026-01", "4000", "Rental income", "revenue", 0, 10000),
@@ -27,18 +43,28 @@ const JAN: ReportRow[] = [
   row("2026-01", "1000", "Bank", "asset", 11000, 3500),
   row("2026-01", "1100", "Trade receivables", "asset", 12000, 11000),
   row("2026-01", "2000", "Trade payables", "liability", 0, 3000),
-  row("2026-01", "2500", "Bank loan", "liability", 0, 100000),     // drawdown
-  row("2026-01", "3000", "Share capital", "equity", 0, 50000),     // no P&L, no anchor
+  row("2026-01", "2500", "Bank loan", "liability", 0, 100000), // drawdown
+  row("2026-01", "3000", "Share capital", "equity", 0, 50000), // no P&L, no anchor
 ]
 const ROWS = [...FEB, ...JAN]
 
 describe("classify", () => {
   it("routes expense accounts by demo code first, then by (Slovak or English) name", () => {
-    expect(classify({ account_code: "4999", account_name: "Anything", account_type: "revenue" })).toBe("revenue")
-    expect(classify({ account_code: "6000", account_name: "Depreciation", account_type: "expense" })).toBe("depreciation")
-    expect(classify({ account_code: "6100", account_name: "Odpisy budov", account_type: "expense" })).toBe("depreciation")
-    expect(classify({ account_code: "7100", account_name: "Úroky z úveru", account_type: "expense" })).toBe("interest")
-    expect(classify({ account_code: "5000", account_name: "Utilities", account_type: "expense" })).toBe("opex")
+    expect(classify({ account_code: "4999", account_name: "Anything", account_type: "revenue" })).toBe(
+      "revenue",
+    )
+    expect(classify({ account_code: "6000", account_name: "Depreciation", account_type: "expense" })).toBe(
+      "depreciation",
+    )
+    expect(classify({ account_code: "6100", account_name: "Odpisy budov", account_type: "expense" })).toBe(
+      "depreciation",
+    )
+    expect(classify({ account_code: "7100", account_name: "Úroky z úveru", account_type: "expense" })).toBe(
+      "interest",
+    )
+    expect(classify({ account_code: "5000", account_name: "Utilities", account_type: "expense" })).toBe(
+      "opex",
+    )
     expect(classify({ account_code: "1000", account_name: "Bank", account_type: "asset" })).toBeNull()
   })
 })
@@ -52,15 +78,35 @@ describe("monthlySeries", () => {
 
   it("computes revenue, opex, NOI and PBT on their natural sides (credit notes and refunds net off)", () => {
     // Jan: rev 10 000 + 2 000; opex 3 000; NOI 9 000; PBT 9 000 − dep 1 000 − int 500
-    expect(s[0]).toMatchObject({ revenue: 12000, opex: 3000, noi: 9000, depreciation: 1000, interest: 500, pbt: 7500 })
+    expect(s[0]).toMatchObject({
+      revenue: 12000,
+      opex: 3000,
+      noi: 9000,
+      depreciation: 1000,
+      interest: 500,
+      pbt: 7500,
+    })
     // Feb: rev 10 000 − 1 000; opex (2 500 − 500) + 1 500; NOI 5 500; PBT 5 500 − 480
-    expect(s[1]).toMatchObject({ revenue: 9000, opex: 3500, noi: 5500, depreciation: 0, interest: 480, pbt: 5020 })
+    expect(s[1]).toMatchObject({
+      revenue: 9000,
+      opex: 3500,
+      noi: 5500,
+      depreciation: 0,
+      interest: 480,
+      pbt: 5020,
+    })
   })
 
   it("carries balance-sheet anchors as running closing balances", () => {
     // bank: 7 500, then + 3 000; AR unchanged in Feb; AP is credit-positive; loan 100 000 − 2 000
     expect(s[0]).toMatchObject({ bank: 7500, receivables: 1000, payables: 3000, loan: 100000, principal: 0 })
-    expect(s[1]).toMatchObject({ bank: 10500, receivables: 1000, payables: 3000, loan: 98000, principal: 2000 })
+    expect(s[1]).toMatchObject({
+      bank: 10500,
+      receivables: 1000,
+      payables: 3000,
+      loan: 98000,
+      principal: 2000,
+    })
   })
 
   it("is empty for no rows", () => {

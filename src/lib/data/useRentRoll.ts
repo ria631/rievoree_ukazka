@@ -38,28 +38,45 @@ export interface Lease {
   deposit: number
 }
 
-export interface RentRollData { properties: Property[]; units: Unit[]; leases: Lease[] }
+export interface RentRollData {
+  properties: Property[]
+  units: Unit[]
+  leases: Lease[]
+}
 
-export const rentRollQuery = (uid: string) => queryOptions({
-  queryKey: ["rent-roll", uid],
-  queryFn: async (): Promise<RentRollData> => {
-    const [p, u, l] = await Promise.all([
-      supabase.from("properties").select("*").order("name"),
-      supabase.from("units").select("*").order("code"),
-      supabase.from("leases").select("*").order("start_date"),
-    ])
-    if (p.error) throw p.error
-    if (u.error) throw u.error
-    if (l.error) throw l.error
-    const num = <T,>(rows: T[], keys: (keyof T)[]) =>
-      rows.map((r) => { const o = { ...r }; keys.forEach((k) => { o[k] = Number(o[k]) as T[keyof T] }); return o })
-    return {
-      properties: num(p.data as Property[], ["valuation"]),
-      units: num(u.data as Unit[], ["area_m2", "erv_m2"]),
-      leases: num(l.data as Lease[], ["rent_month", "service_charge_month", "parking_month", "indexation_pct", "deposit"]),
-    }
-  },
-})
+export const rentRollQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["rent-roll", uid],
+    queryFn: async (): Promise<RentRollData> => {
+      const [p, u, l] = await Promise.all([
+        supabase.from("properties").select("*").order("name"),
+        supabase.from("units").select("*").order("code"),
+        supabase.from("leases").select("*").order("start_date"),
+      ])
+      if (p.error) throw p.error
+      if (u.error) throw u.error
+      if (l.error) throw l.error
+      const num = <T>(rows: T[], keys: (keyof T)[]) =>
+        rows.map((r) => {
+          const o = { ...r }
+          keys.forEach((k) => {
+            o[k] = Number(o[k]) as T[keyof T]
+          })
+          return o
+        })
+      return {
+        properties: num(p.data as Property[], ["valuation"]),
+        units: num(u.data as Unit[], ["area_m2", "erv_m2"]),
+        leases: num(l.data as Lease[], [
+          "rent_month",
+          "service_charge_month",
+          "parking_month",
+          "indexation_pct",
+          "deposit",
+        ]),
+      }
+    },
+  })
 
 export function useRentRollData() {
   const { user } = useAuth()

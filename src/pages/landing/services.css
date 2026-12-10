@@ -1,23 +1,143 @@
 /* What I do (Services.tsx): three offers, each a link to its part of the page */
-.lp .offer-sec{padding-top:clamp(48px,8vh,88px)}
-.lp .offers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.lp .offers > li{display:flex}
-.lp .offer{flex:1;display:flex;flex-direction:column;gap:10px;padding:20px 22px 22px;border:1px solid var(--line);border-radius:14px;background:var(--deep-2);color:inherit;text-decoration:none;transition:border-color .2s}
-.lp .offer:hover{border-color:var(--lime)}
-.lp .offer .n{font-family:var(--f-code);font-size:var(--fs-code);font-weight:700;color:var(--lime)}
-.lp .offer .tag{align-self:flex-start;padding:3px 9px;border:1px solid var(--line-hi);border-radius:999px;font-family:var(--f-code);font-size:12px;color:var(--dim)}
-.lp .offers > li:first-child .tag{border-color:var(--lime);background:var(--lime);color:var(--ink);font-weight:700}
-.lp .offer h3{font-family:var(--f-disp);font-weight:800;font-size:clamp(24px,2.4vw,30px);line-height:1.05;text-transform:uppercase}
-.lp .offer p{margin:0;font-size:var(--fs-body);line-height:1.55;color:var(--text)}
-.lp .offer .see{margin-top:auto;padding-top:6px;font-size:var(--fs-small);font-weight:600;color:var(--lime)}
-.lp .offer-sec .also{margin:16px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--dim)}
-.lp .offer-sec .also b{color:var(--text);font-weight:600}
-.lp .offer-sec .also a{color:var(--lime);text-underline-offset:3px}
-.lp .offer-sec .own{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:16px;padding:18px 22px;border:1px dashed var(--line-hi);border-radius:14px;background:var(--deep-2)}
-.lp .offer-sec .own div{display:flex;flex-direction:column;gap:4px;max-width:640px}
-.lp .offer-sec .own b{font-family:var(--f-disp);font-weight:800;font-size:clamp(20px,2vw,24px);line-height:1.1;text-transform:uppercase;color:var(--text)}
-.lp .offer-sec .own span{font-size:var(--fs-body);line-height:1.5;color:var(--dim)}
-.lp .offer-sec .own .mail{flex:0 1 auto;max-width:100%;padding:12px 18px;border-radius:10px;background:var(--lime);color:var(--ink);font-weight:700;text-decoration:none;font-size:var(--fs-body);word-break:break-all}
-.lp .offer-sec .own .mail:hover{filter:brightness(1.08)}
-@media (max-width:360px){.lp .offer-sec .own .mail{padding:11px 14px;font-size:var(--fs-small)}}
-@media (max-width:900px){.lp .offers{grid-template-columns:1fr}}
+.lp .offer-sec {
+  padding-top: clamp(48px, 8vh, 88px);
+}
+.lp .offers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.lp .offers > li {
+  display: flex;
+}
+.lp .offer {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--deep-2);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.lp .offer:hover {
+  border-color: var(--lime);
+}
+.lp .offer .n {
+  font-family: var(--f-code);
+  font-size: var(--fs-code);
+  font-weight: 700;
+  color: var(--lime);
+}
+.lp .offer .tag {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 1px solid var(--line-hi);
+  border-radius: 999px;
+  font-family: var(--f-code);
+  font-size: 12px;
+  color: var(--dim);
+}
+.lp .offers > li:first-child .tag {
+  border-color: var(--lime);
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+}
+.lp .offer h3 {
+  font-family: var(--f-disp);
+  font-weight: 800;
+  font-size: clamp(24px, 2.4vw, 30px);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.lp .offer p {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--text);
+}
+.lp .offer .see {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--lime);
+}
+.lp .offer-sec .also {
+  margin: 16px 0 0;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--dim);
+}
+.lp .offer-sec .also b {
+  color: var(--text);
+  font-weight: 600;
+}
+.lp .offer-sec .also a {
+  color: var(--lime);
+  text-underline-offset: 3px;
+}
+.lp .offer-sec .own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 16px;
+  padding: 18px 22px;
+  border: 1px dashed var(--line-hi);
+  border-radius: 14px;
+  background: var(--deep-2);
+}
+.lp .offer-sec .own div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 640px;
+}
+.lp .offer-sec .own b {
+  font-family: var(--f-disp);
+  font-weight: 800;
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.lp .offer-sec .own span {
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--dim);
+}
+.lp .offer-sec .own .mail {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--lime);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+  font-size: var(--fs-body);
+  word-break: break-all;
+}
+.lp .offer-sec .own .mail:hover {
+  filter: brightness(1.08);
+}
+@media (max-width: 360px) {
+  .lp .offer-sec .own .mail {
+    padding: 11px 14px;
+    font-size: var(--fs-small);
+  }
+}
+@media (max-width: 900px) {
+  .lp .offers {
+    grid-template-columns: 1fr;
+  }
+}

@@ -26,9 +26,11 @@ function verticalEdge() {
   }
   pts.push([pts[0][0], H])
   const edge = pts.map(fmt).join(" L")
-  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 ${H}' preserveAspectRatio='none'>`
-    + `<path d='M16 0 L${edge} L16 ${H} Z' fill='#A3E635'/>`
-    + `<path d='M${edge}' fill='none' stroke='#E6F8B8' stroke-width='1.6' vector-effect='non-scaling-stroke'/></svg>`
+  return (
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 ${H}' preserveAspectRatio='none'>` +
+    `<path d='M16 0 L${edge} L16 ${H} Z' fill='#A3E635'/>` +
+    `<path d='M${edge}' fill='none' stroke='#E6F8B8' stroke-width='1.6' vector-effect='non-scaling-stroke'/></svg>`
+  )
 }
 
 const url = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
