@@ -1,9 +1,6 @@
-/* Fonts FIRST — CSS @import rules must precede all other statements (incl. the
-   tailwindcss import, which expands to rules). All open-source (Google Fonts):
-   Saira = square grotesque UI · Saira Condensed = oversized editorial display +
-   big numbers · Saira Stencil One = stencil accent words · JetBrains Mono =
-   code / data / x-ray console. */
-@import url('https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800;900&family=Big+Shoulders+Display:wght@700;800;900&family=Big+Shoulders+Stencil+Display:wght@700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+/* Fonts first: CSS @import rules must precede every other statement (the
+   tailwindcss import expands to rules). */
+@import "./fonts.css";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -18,63 +15,63 @@
  * every ui/ component inherits them; .dark mirrors :root.
  * -------------------------------------------------------------------------- */
 :root {
-  --radius: 0.75rem;                       /* cards 12px, controls 6px */
+  --radius: 0.75rem; /* cards 12px, controls 6px */
 
-  --background: #061716;                   /* the machinery: deepest recess */
-  --foreground: #E4F2EC;
-  --card: #0B2423;
-  --card-foreground: #E4F2EC;
-  --popover: #0B2423;
-  --popover-foreground: #E4F2EC;
-  --primary: #A3E635;                      /* lime — the action colour */
-  --primary-foreground: #16301F;
-  --secondary: #11312F;                    /* raised row, inputs */
-  --secondary-foreground: #E4F2EC;
-  --muted: #11312F;
-  --muted-foreground: #86A9A1;
-  --accent: #A3E635;                       /* lime: buttons, focus, active */
-  --accent-foreground: #16301F;            /* ink on lime */
-  --signal: #7FE3B6;                       /* emerald — positive / revenue */
+  --background: #061716; /* the machinery: deepest recess */
+  --foreground: #e4f2ec;
+  --card: #0b2423;
+  --card-foreground: #e4f2ec;
+  --popover: #0b2423;
+  --popover-foreground: #e4f2ec;
+  --primary: #a3e635; /* lime — the action colour */
+  --primary-foreground: #16301f;
+  --secondary: #11312f; /* raised row, inputs */
+  --secondary-foreground: #e4f2ec;
+  --muted: #11312f;
+  --muted-foreground: #86a9a1;
+  --accent: #a3e635; /* lime: buttons, focus, active */
+  --accent-foreground: #16301f; /* ink on lime */
+  --signal: #7fe3b6; /* emerald — positive / revenue */
   --signal-foreground: #061716;
-  --teal: #5DCFDA;                         /* data, costs, "processing" */
-  --gold: #E8C55A;                         /* waiting for a person */
-  --cold: #5F8580;                         /* muted text on cards */
-  --destructive: #F06A5D;                  /* negative, anomaly, rejected */
-  --destructive-foreground: #1A0705;
-  --border: #1D4340;                       /* hairline */
-  --line-hi: #2C5C57;                      /* input borders, strong hairline */
-  --input: #2C5C57;
-  --ring: #A3E635;
-  --side: #04100F;                         /* menu bar */
-  --paper: #A3E635;                        /* the sheet */
-  --ink: #16301F;                          /* ink printed on the sheet */
-  --ink-soft: #3A5A3F;
+  --teal: #5dcfda; /* data, costs, "processing" */
+  --gold: #e8c55a; /* waiting for a person */
+  --cold: #789f99; /* muted text on cards (4.5:1 on raised rows) */
+  --destructive: #f06a5d; /* negative, anomaly, rejected */
+  --destructive-foreground: #1a0705;
+  --border: #1d4340; /* hairline */
+  --line-hi: #2c5c57; /* input borders, strong hairline */
+  --input: #2c5c57;
+  --ring: #a3e635;
+  --side: #04100f; /* menu bar */
+  --paper: #a3e635; /* the sheet */
+  --ink: #16301f; /* ink printed on the sheet */
+  --ink-soft: #3a5a3f;
 }
 
 /* Dark surfaces (X-ray console, code editor) — the same system. */
 .dark {
-  --background: #030C0B;
-  --foreground: #E4F2EC;
-  --card: #0B2423;
-  --card-foreground: #E4F2EC;
-  --popover: #0B2423;
-  --popover-foreground: #E4F2EC;
-  --primary: #A3E635;
-  --primary-foreground: #16301F;
-  --secondary: #11312F;
-  --secondary-foreground: #E4F2EC;
-  --muted: #11312F;
-  --muted-foreground: #86A9A1;
-  --accent: #A3E635;
-  --accent-foreground: #16301F;
-  --signal: #7FE3B6;
+  --background: #030c0b;
+  --foreground: #e4f2ec;
+  --card: #0b2423;
+  --card-foreground: #e4f2ec;
+  --popover: #0b2423;
+  --popover-foreground: #e4f2ec;
+  --primary: #a3e635;
+  --primary-foreground: #16301f;
+  --secondary: #11312f;
+  --secondary-foreground: #e4f2ec;
+  --muted: #11312f;
+  --muted-foreground: #86a9a1;
+  --accent: #a3e635;
+  --accent-foreground: #16301f;
+  --signal: #7fe3b6;
   --signal-foreground: #061716;
-  --cold: #5F8580;
-  --destructive: #F06A5D;
-  --destructive-foreground: #1A0705;
-  --border: #1D4340;
-  --input: #2C5C57;
-  --ring: #A3E635;
+  --cold: #789f99;
+  --destructive: #f06a5d;
+  --destructive-foreground: #1a0705;
+  --border: #1d4340;
+  --input: #2c5c57;
+  --ring: #a3e635;
 }
 
 @theme inline {
@@ -114,11 +111,10 @@
   --radius-xl: var(--radius);
   --radius-2xl: var(--radius);
 
-  --font-sans: "Saira", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Saira Condensed", "Saira", ui-sans-serif, sans-serif;
-  --font-stencil: "Big Shoulders Stencil Display", "Saira Condensed", sans-serif;
-  --font-poster: "Big Shoulders Display", "Big Shoulders Stencil Display", "Saira Condensed", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-sans: "Saira", "Saira Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Saira Condensed", "Saira Condensed Fallback", ui-sans-serif, sans-serif;
+  --font-poster: "Big Shoulders Display", "Big Shoulders Display Fallback", sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 /* ============================================================================
@@ -129,31 +125,35 @@
  * free because they read these tokens.
  * -------------------------------------------------------------------------- */
 .paper {
-  --background: #A3E635;                       /* the sheet */
-  --foreground: #16301F;                       /* ink */
-  --card: #B4EC5A;                             /* a lighter lime panel */
-  --card-foreground: #16301F;
-  --popover: #0B2423;                          /* menus drop into the machinery */
-  --popover-foreground: #E4F2EC;
-  --primary: #16301F;                          /* ink buttons */
-  --primary-foreground: #A3E635;               /* lime on ink */
-  --secondary: #93D52C;                        /* deeper-lime chip */
-  --secondary-foreground: #16301F;
-  --muted: #B4EC5A;
-  --muted-foreground: #3A5A3F;                 /* soft ink */
-  --accent: #16301F;                           /* "accent" → ink (headline, buttons, dots) */
-  --accent-foreground: #A3E635;
-  --signal: #1E5A4A;                           /* dark emerald status text */
-  --signal-foreground: #A3E635;
-  --destructive: #A3271C;
-  --border: rgba(22, 48, 31, 0.26);            /* ink hairline on lime */
-  --input: #16301F;
-  --ring: #16301F;
+  --background: #a3e635; /* the sheet */
+  --foreground: #16301f; /* ink */
+  --card: #b4ec5a; /* a lighter lime panel */
+  --card-foreground: #16301f;
+  --popover: #0b2423; /* menus drop into the machinery */
+  --popover-foreground: #e4f2ec;
+  --primary: #16301f; /* ink buttons */
+  --primary-foreground: #a3e635; /* lime on ink */
+  --secondary: #93d52c; /* deeper-lime chip */
+  --secondary-foreground: #16301f;
+  --muted: #b4ec5a;
+  --muted-foreground: #3a5a3f; /* soft ink */
+  --accent: #16301f; /* "accent" → ink (headline, buttons, dots) */
+  --accent-foreground: #a3e635;
+  --signal: #1e5a4a; /* dark emerald status text */
+  --signal-foreground: #a3e635;
+  --destructive: #a3271c;
+  --border: rgba(22, 48, 31, 0.26); /* ink hairline on lime */
+  --input: #16301f;
+  --ring: #16301f;
   color: var(--foreground);
 }
 /* On lime, kill the emerald text-glows / ignite (they muddy the black ink). */
-.paper .glow-accent { text-shadow: none; }
-.paper .ignite { animation: none !important; }
+.paper .glow-accent {
+  text-shadow: none;
+}
+.paper .ignite {
+  animation: none !important;
+}
 
 @layer utilities {
   /* Editorial depth = restrained crisp shadow (no pastel glow). Most surfaces
@@ -161,25 +161,13 @@
   .shadow-soft {
     box-shadow: 0 12px 40px -18px oklch(0 0 0 / 0.8);
   }
-  /* Legacy decor stubs — neutralised for the bold-dark direction (kept so older
-     references don't break; no gradient mesh / organic blobs in editorial). */
-  .bg-mesh { background-image: none; }
-  .blob { border-radius: 0.5rem; }
-
-  /* Emerald accent glow for display accent words. */
-  .glow-accent {
-    text-shadow: 0 0 28px oklch(0.72 0.12 158 / 0.45);
-  }
-  /* Display headline: square condensed, tight, uppercase editorial banner. */
-  .display {
-    font-family: var(--font-display);
+  /* Solid heavy poster face (Big Shoulders Display) — fintech-poster taglines. */
+  .poster {
+    font-family: var(--font-poster);
     font-weight: 800;
     letter-spacing: -0.01em;
-    line-height: 0.92;
+    text-transform: uppercase;
   }
-  .stencil { font-family: var(--font-stencil); font-weight: 800; }
-  /* Solid heavy poster face (Big Shoulders Display) — fintech-poster taglines. */
-  .poster { font-family: var(--font-poster); font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; }
 
   /* ---- Code editor (Shiki Dark+) — gutter line numbers via CSS counter ---- */
   .code-shiki pre {
@@ -203,9 +191,19 @@
     background: oklch(0.86 0.21 126 / 0.09);
     box-shadow: inset 3px 0 0 #a3e635;
   }
-  .code-shiki .line.xray-hl::before { color: #c6f36b; }
-  .code-shiki .line.xray-hl-first { box-shadow: inset 3px 0 0 #a3e635, inset 0 1px 0 oklch(0.86 0.21 126 / 0.25); }
-  .code-shiki .line.xray-hl-last { box-shadow: inset 3px 0 0 #a3e635, inset 0 -1px 0 oklch(0.86 0.21 126 / 0.25); }
+  .code-shiki .line.xray-hl::before {
+    color: #c6f36b;
+  }
+  .code-shiki .line.xray-hl-first {
+    box-shadow:
+      inset 3px 0 0 #a3e635,
+      inset 0 1px 0 oklch(0.86 0.21 126 / 0.25);
+  }
+  .code-shiki .line.xray-hl-last {
+    box-shadow:
+      inset 3px 0 0 #a3e635,
+      inset 0 -1px 0 oklch(0.86 0.21 126 / 0.25);
+  }
   .code-shiki .line::before {
     content: counter(ln);
     display: inline-block;
@@ -217,16 +215,23 @@
     border-right: 1px solid oklch(1 0 0 / 0.08);
     user-select: none;
   }
-
 }
 
 /* One-shot accent "ignite" — the accent word's glow rises after it lands. */
 @keyframes accent-ignite {
-  0%   { text-shadow: 0 0 0 transparent; }
-  60%  { text-shadow: 0 0 40px oklch(0.72 0.12 158 / 0.75); }
-  100% { text-shadow: 0 0 28px oklch(0.72 0.12 158 / 0.45); }
+  0% {
+    text-shadow: 0 0 0 transparent;
+  }
+  60% {
+    text-shadow: 0 0 40px oklch(0.72 0.12 158 / 0.75);
+  }
+  100% {
+    text-shadow: 0 0 28px oklch(0.72 0.12 158 / 0.45);
+  }
 }
-.ignite { animation: accent-ignite 0.9s ease-out 0.55s both; }
+.ignite {
+  animation: accent-ignite 0.9s ease-out 0.55s both;
+}
 
 @layer base {
   * {
@@ -250,17 +255,22 @@
        rem-based type and spacing follow it. */
     font-size: 16px;
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;         /* no layout shift when the bar appears */
-    scrollbar-width: thin;            /* Firefox */
+    scrollbar-gutter: stable; /* no layout shift when the bar appears */
+    scrollbar-width: thin; /* Firefox */
     scrollbar-color: color-mix(in oklch, var(--foreground) 28%, transparent) transparent;
   }
   /* WebKit / Blink */
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
   ::-webkit-scrollbar-thumb {
     background: color-mix(in oklch, var(--foreground) 24%, transparent);
     border-radius: 9999px;
-    border: 2px solid transparent;    /* inset the thumb from the edges */
+    border: 2px solid transparent; /* inset the thumb from the edges */
     background-clip: padding-box;
     transition: background-color 0.15s ease;
   }
@@ -268,7 +278,9 @@
     background: color-mix(in oklch, var(--accent) 60%, transparent);
     background-clip: padding-box;
   }
-  ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 
   /* Browser autofill paints filled-in fields light blue/white; keep them in the
      app's colours (the inset shadow covers the autofill background). */
@@ -285,42 +297,75 @@
 
 /* Respect reduced-motion: no smooth-scroll for people who ask for stillness. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 /* Compact gutter for snippet-sized code windows inside the X-ray panel. */
-.code-shiki-sm pre { font-size: 11px; line-height: 1.55; padding: 0.6rem 0.9rem 0.6rem 0; }
-.code-shiki-sm .line { white-space: pre-wrap; word-break: break-word; } /* no sideways scrolling in the narrow panel */
-.code-shiki-sm .line::before { width: 2.25rem; margin-right: 0.75rem; }
+.code-shiki-sm pre {
+  font-size: 11px;
+  line-height: 1.55;
+  padding: 0.6rem 0.9rem 0.6rem 0;
+}
+.code-shiki-sm .line {
+  white-space: pre-wrap;
+  word-break: break-word;
+} /* no sideways scrolling in the narrow panel */
+.code-shiki-sm .line::before {
+  width: 2.25rem;
+  margin-right: 0.75rem;
+}
 
 /* X-RAY CODE button glow: a pre-painted halo whose OPACITY pulses. Opacity is
    composited on the GPU, so the pulse costs nothing per frame (animating
    box-shadow itself forced a repaint every frame). */
-.xray-glow { position: relative; }
+.xray-glow {
+  position: relative;
+}
 .xray-glow::after {
   content: "";
   position: absolute;
   inset: -3px;
   border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 24px 5px rgba(163, 230, 53, 0.5), 0 0 0 2px rgba(163, 230, 53, 0.3);
+  box-shadow:
+    0 0 24px 5px rgba(163, 230, 53, 0.5),
+    0 0 0 2px rgba(163, 230, 53, 0.3);
   opacity: 0.25;
   will-change: opacity;
   animation: xray-glow 2.4s ease-in-out infinite;
 }
-@keyframes xray-glow { 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .xray-glow::after { animation: none; opacity: 0.7; } }
+@keyframes xray-glow {
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xray-glow::after {
+    animation: none;
+    opacity: 0.7;
+  }
+}
 
 /* Inspect mode — drawn entirely by CSS on the real elements (outline + a
    label pseudo-element), so the browser positions them for free while you
    scroll: no per-frame JavaScript at all. */
-.xray-inspecting, .xray-inspecting * { cursor: crosshair !important; }
-.xray-inspecting [data-inspect-ui], .xray-inspecting [data-inspect-ui] * { cursor: pointer !important; }
+.xray-inspecting,
+.xray-inspecting * {
+  cursor: crosshair !important;
+}
+.xray-inspecting [data-inspect-ui],
+.xray-inspecting [data-inspect-ui] * {
+  cursor: pointer !important;
+}
 .xray-inspecting [data-xray-title] {
   position: relative;
   outline: 1px dashed rgba(163, 230, 53, 0.75);
   outline-offset: 4px;
-  transition: outline-color 0.15s, box-shadow 0.15s;
+  transition:
+    outline-color 0.15s,
+    box-shadow 0.15s;
 }
 .xray-inspecting [data-xray-title]::before {
   content: "</> " attr(data-xray-title);
@@ -333,17 +378,27 @@
   background: #0b0f0a;
   color: #a3e635;
   box-shadow: inset 0 0 0 1px rgba(163, 230, 53, 0.5);
-  font: 600 10px/1.5 "JetBrains Mono", ui-monospace, monospace;
+  font:
+    600 10px/1.5 "JetBrains Mono",
+    "JetBrains Mono Fallback",
+    ui-monospace,
+    monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
 /* Elements that clip their own overflow get the label inside the edge. */
-.xray-inspecting [data-xray-title][data-xray-inset]::before { top: 8px; left: auto; right: 10px; }
+.xray-inspecting [data-xray-title][data-xray-inset]::before {
+  top: 8px;
+  left: auto;
+  right: 10px;
+}
 .xray-inspecting [data-xray-title].xray-hot {
   outline: 2px solid #a3e635;
-  box-shadow: 0 0 0 6px rgba(163, 230, 53, 0.1), 0 0 28px -4px rgba(163, 230, 53, 0.55);
+  box-shadow:
+    0 0 0 6px rgba(163, 230, 53, 0.1),
+    0 0 28px -4px rgba(163, 230, 53, 0.55);
 }
 .xray-inspecting [data-xray-title].xray-hot::before {
   content: "</> open code · " attr(data-xray-title);
@@ -352,7 +407,14 @@
 }
 
 /* Tour auto-play countdown under the step card. */
-@keyframes tour-progress { from { width: 0% } to { width: 100% } }
+@keyframes tour-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
 
 /* Guided tour on a desktop: the card lives in a rail on the left and
    the page slides right to make room, so the card never covers what it
@@ -381,23 +443,99 @@ html.tour-choosing [data-tour="xray-button"] {
 .torn-lip::before {
   content: "";
   position: absolute;
-  top: 0; bottom: 0; left: -14px;
+  top: 0;
+  bottom: 0;
+  left: -14px;
   width: 16px;
   background: var(--fibre-v) left / 16px 100% repeat-y;
   pointer-events: none;
 }
 /* Live dot (X-ray header, running badges). */
-@keyframes live-blink { 50% { opacity: 0.25 } }
-.live-dot { animation: live-blink 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+@keyframes live-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+.live-dot {
+  animation: live-blink 1.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
 
 /* Public pages are one lime sheet edge to edge — including the scrollbar gutter. */
-html:has(.paper-page) { background-color: #A3E635; }
-html:has(.paper-page) body { background-color: transparent; }
+html:has(.paper-page) {
+  background-color: #a3e635;
+}
+html:has(.paper-page) body {
+  background-color: transparent;
+}
 
 /* Reduced motion: hold everything still. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-shimmer, .ignite { animation: none !important; }
+  .animate-shimmer,
+  .ignite {
+    animation: none !important;
+  }
 }
 /* The phone menu covers the page: the floating X-ray pill steps aside. */
-body:has([data-mobile-menu][data-state="open"]) [data-tour="xray-button"] { opacity: 0; pointer-events: none; }
+body:has([data-mobile-menu][data-state="open"]) [data-tour="xray-button"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Range sliders: a 40px touch row, a visible track that fills to the value, a 22px thumb. */
+.range-input {
+  appearance: none;
+  height: 40px;
+  background: transparent;
+  cursor: pointer;
+  --track: linear-gradient(to right, var(--accent) var(--fill, 50%), var(--border) var(--fill, 50%));
+}
+.range-input:focus-visible {
+  outline: none;
+}
+.range-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+}
+.range-input::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+}
+.range-input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 1px 3px rgb(0 0 0 / 0.3);
+}
+.range-input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--card);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 1px 3px rgb(0 0 0 / 0.3);
+}
+.range-input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.range-input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--accent) 40%, transparent);
+}

@@ -7,6 +7,7 @@ import { highlightCode } from "@/lib/code-xray"
 import { useCodeSize, CodeSizeControl } from "@/lib/codeSize"
 import { useXrayPanel } from "./XrayPanelContext"
 import { SOURCES, ROUTE_FILE, langOf, explorerTree } from "./sources"
+import { findBlock } from "./findBlock"
 
 /**
  * Full-screen code view — a VS Code (Dark+) window over the whole viewport.
@@ -15,48 +16,13 @@ import { SOURCES, ROUTE_FILE, langOf, explorerTree } from "./sources"
  * each scrolled to and highlighting the exact block — or (c) any file from the
  * Explorer. Every line is the literal repo file (`?raw`), never a re-typing.
  */
-interface Tab { file: string; focus?: string; label?: string }
+interface Tab {
+  file: string
+  focus?: string
+  label?: string
+}
 
 const LANG_LABEL = { tsx: "TypeScript JSX", typescript: "TypeScript", sql: "PostgreSQL", css: "CSS" } as const
-
-/** The block that starts at the needle: a JSX element up to its closing tag, a
- *  function up to its closing brace, or a SQL statement up to its `;`. */
-export function findBlock(lines: string[], needle: string): [number, number] | null {
-  let start = lines.findIndex((l) => l.includes(needle))
-  if (start < 0) return null
-  const ind = (s: string) => s.length - s.trimStart().length
-  // Needle is an attribute line inside a multi-line opening tag → climb to the tag.
-  if (/^\s*[\w-]+=/.test(lines[start])) {
-    for (let j = start - 1; j >= Math.max(0, start - 12); j--) {
-      if (lines[j].trimStart().startsWith("<") && ind(lines[j]) < ind(lines[start])) { start = j; break }
-    }
-  }
-  const isSql = /^\s*(create|perform|select|insert|update|alter|grant|revoke|do\b)/i.test(lines[start]) ||
-    /\bas \w+$/.test(lines[start].trim())
-  if (isSql) {
-    let inDollar = false
-    for (let j = start; j < Math.min(lines.length, start + 90); j++) {
-      const n = (lines[j].match(/\$\$/g) ?? []).length
-      if (n % 2 === 1) inDollar = !inDollar
-      if (!inDollar && /;\s*(--.*)?$/.test(lines[j])) return [start, j]
-    }
-    return [start, Math.min(lines.length - 1, start + 24)]
-  }
-  const I = ind(lines[start])
-  let end = start
-  for (let j = start + 1; j < Math.min(lines.length, start + 90); j++) {
-    const l = lines[j]
-    if (!l.trim()) continue
-    const k = ind(l)
-    if (k < I) break
-    if (k === I) {
-      if (/^\s*(<\/|\)|\}|\]|\/>)/.test(l)) end = j
-      break
-    }
-    end = j
-  }
-  return [start, end]
-}
 
 export function CodeOverlay() {
   const { code, closeCode } = useXrayPanel()
@@ -66,7 +32,8 @@ export function CodeOverlay() {
   // Tabs for whatever was asked to open.
   const initialTabs = useMemo<Tab[]>(() => {
     if (!code) return []
-    if (code.kind === "target") return code.target.refs.map((r) => ({ file: r.file, focus: r.focus, label: r.label }))
+    if (code.kind === "target")
+      return code.target.refs.map((r) => ({ file: r.file, focus: r.focus, label: r.label }))
     if (code.kind === "file") return [{ file: code.file }]
     const f = ROUTE_FILE[path]
     return f ? [{ file: f, label: "this page" }] : []
@@ -74,12 +41,16 @@ export function CodeOverlay() {
 
   const [tabs, setTabs] = useState<Tab[]>([])
   const [active, setActive] = useState(0)
-  useEffect(() => { setTabs(initialTabs); setActive(0) }, [initialTabs])
+  useEffect(() => {
+    setTabs(initialTabs)
+    setActive(0)
+  }, [initialTabs])
 
   const tab = tabs[active]
   const [raw, setRaw] = useState<string | null>(null)
   const [html, setHtml] = useState<string | null>(null)
   const [range, setRange] = useState<[number, number] | null>(null)
+  const [failed, setFailed] = useState(false)
   const codeRef = useRef<HTMLDivElement>(null)
 
   // Load + highlight the active tab's file.
@@ -88,18 +59,31 @@ export function CodeOverlay() {
     const load = SOURCES[tab.file]
     if (!load) return
     let alive = true
-    setRaw(null); setHtml(null); setRange(null)
-    load().then(async (m) => {
-      if (!alive) return
-      const src = m.default
-      setRaw(src)
-      setRange(tab.focus ? findBlock(src.split("\n"), tab.focus) : null)
-      try {
-        const out = await highlightCode(src, langOf(tab.file))
-        if (alive) setHtml(out)
-      } catch { /* fall back to plain text */ }
-    }).catch(() => {})
-    return () => { alive = false }
+    setRaw(null)
+    setHtml(null)
+    setRange(null)
+    setFailed(false)
+    load()
+      .then(async (m) => {
+        if (!alive) return
+        const src = m.default
+        setRaw(src)
+        setRange(
+          tab.focus ? findBlock(src.split("\n"), tab.focus, tab.file.endsWith(".sql") ? "sql" : "ts") : null,
+        )
+        try {
+          const out = await highlightCode(src, langOf(tab.file))
+          if (alive) setHtml(out)
+        } catch {
+          /* fall back to plain text */
+        }
+      })
+      .catch(() => {
+        if (alive) setFailed(true)
+      })
+    return () => {
+      alive = false
+    }
   }, [tab])
 
   // Mark the focused lines and bring them to the middle of the editor.
@@ -108,7 +92,10 @@ export function CodeOverlay() {
     if (!root || html == null) return
     const lines = root.querySelectorAll<HTMLElement>(".line")
     lines.forEach((l) => l.classList.remove("xray-hl", "xray-hl-first", "xray-hl-last"))
-    if (!range) { root.scrollTop = 0; return }
+    if (!range) {
+      root.scrollTop = 0
+      return
+    }
     const [a, b] = range
     for (let i = a; i <= b && i < lines.length; i++) lines[i].classList.add("xray-hl")
     lines[a]?.classList.add("xray-hl-first")
@@ -119,19 +106,27 @@ export function CodeOverlay() {
   // Esc closes.
   useEffect(() => {
     if (!code) return
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeCode() }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeCode()
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [code, closeCode])
 
   function openFromExplorer(file: string) {
     const at = tabs.findIndex((t) => t.file === file && !t.focus)
-    if (at >= 0) { setActive(at); return }
+    if (at >= 0) {
+      setActive(at)
+      return
+    }
     setTabs((cur) => [...cur, { file }])
     setActive(tabs.length)
   }
   function closeTab(i: number) {
-    if (tabs.length === 1) { closeCode(); return }
+    if (tabs.length === 1) {
+      closeCode()
+      return
+    }
     setTabs((cur) => cur.filter((_, k) => k !== i))
     setActive((a) => (a > i ? a - 1 : a === i ? Math.max(0, i - 1) : a))
   }
@@ -146,10 +141,13 @@ export function CodeOverlay() {
     <AnimatePresence>
       {code && tab && (
         <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           className="fixed inset-0 z-[70] flex flex-col bg-[#1e1e1e] font-mono text-[#d4d4d4]"
-          style={{ ["--code-size" as string]: `${codeSize.size}px` }}>
+          style={{ ["--code-size" as string]: `${codeSize.size}px` }}
+        >
           {/* Title bar */}
           <div className="flex h-9 shrink-0 items-center bg-[#323233] px-3 text-[13px] text-white/55">
             <div className="flex gap-2">
@@ -159,16 +157,20 @@ export function CodeOverlay() {
             </div>
             <span className="mx-auto truncate">{name} — xray-reporting-engine</span>
             <CodeSizeControl {...codeSize} />
-            <button onClick={closeCode} aria-label="Close code view"
-              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-[12.5px] text-white/70 transition hover:bg-white/10 hover:text-white">
-              Close <kbd className="rounded bg-white/10 px-1 text-[11.5px]">Esc</kbd> <X className="size-3.5" />
+            <button
+              onClick={closeCode}
+              aria-label="Close code view"
+              className="inline-flex items-center gap-1.5 rounded px-2 py-1 text-[12.5px] text-white/70 transition hover:bg-white/10 hover:text-white"
+            >
+              Close <kbd className="rounded bg-white/10 px-1 text-[11.5px]">Esc</kbd>{" "}
+              <X className="size-3.5" />
             </button>
           </div>
 
           <div className="flex min-h-0 flex-1">
             {/* Explorer */}
             <aside className="hidden w-64 shrink-0 flex-col overflow-y-auto bg-[#252526] py-2 text-[13px] md:flex">
-              <p className="px-4 pb-2 text-[11.5px] uppercase tracking-widest text-white/40">Explorer</p>
+              <p className="px-4 pb-2 text-[11.5px] tracking-widest text-white/40 uppercase">Explorer</p>
               {tree.map((g) => (
                 <div key={g.folder} className="mb-1">
                   <div className="flex items-center gap-1.5 px-3 py-0.5 text-white/45">
@@ -178,10 +180,20 @@ export function CodeOverlay() {
                     const on = f === file
                     const Icon = f.endsWith(".sql") ? Database : FileCode2
                     return (
-                      <button key={f} onClick={() => openFromExplorer(f)}
-                        className={cn("flex w-full items-center gap-1.5 py-0.5 pl-8 pr-3 text-left transition",
-                          on ? "bg-[#37373d] text-white" : "text-white/65 hover:bg-white/5 hover:text-white")}>
-                        <Icon className={cn("size-3.5 shrink-0", f.endsWith(".sql") ? "text-[#4fc1ff]" : "text-[#519aba]")} />
+                      <button
+                        key={f}
+                        onClick={() => openFromExplorer(f)}
+                        className={cn(
+                          "flex w-full items-center gap-1.5 py-0.5 pr-3 pl-8 text-left transition",
+                          on ? "bg-[#37373d] text-white" : "text-white/65 hover:bg-white/5 hover:text-white",
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            "size-3.5 shrink-0",
+                            f.endsWith(".sql") ? "text-[#4fc1ff]" : "text-[#519aba]",
+                          )}
+                        />
                         <span className="truncate">{f.split("/").pop()}</span>
                       </button>
                     )
@@ -196,16 +208,25 @@ export function CodeOverlay() {
                 {tabs.map((t, i) => {
                   const on = i === active
                   return (
-                    <div key={`${t.file}-${t.focus ?? ""}-${i}`}
-                      className={cn("group flex shrink-0 items-center gap-2 border-r border-black/30 pl-3 pr-2",
-                        on ? "bg-[#1e1e1e] text-white shadow-[inset_0_1px_0_#A3E635]" : "text-white/55 hover:text-white/85")}>
+                    <div
+                      key={`${t.file}-${t.focus ?? ""}-${i}`}
+                      className={cn(
+                        "group flex shrink-0 items-center gap-2 border-r border-black/30 pr-2 pl-3",
+                        on
+                          ? "bg-[#1e1e1e] text-white shadow-[inset_0_1px_0_#A3E635]"
+                          : "text-white/55 hover:text-white/85",
+                      )}
+                    >
                       <button onClick={() => setActive(i)} className="flex items-center gap-2 py-2">
                         <Code2 className={cn("size-3.5", on ? "text-accent" : "text-white/40")} />
                         <span>{t.file.split("/").pop()}</span>
                         {t.label && <span className="text-[11.5px] text-white/40">· {t.label}</span>}
                       </button>
-                      <button onClick={() => closeTab(i)} aria-label="Close tab"
-                        className="rounded p-0.5 text-white/30 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white">
+                      <button
+                        onClick={() => closeTab(i)}
+                        aria-label="Close tab"
+                        className="rounded p-0.5 text-white/30 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-white"
+                      >
                         <X className="size-3" />
                       </button>
                     </div>
@@ -219,7 +240,8 @@ export function CodeOverlay() {
                 {range && (
                   <span className="inline-flex items-center gap-1.5 rounded bg-[#A3E635]/12 px-2 py-0.5 text-[#c6f36b]">
                     <Crosshair className="size-3" />
-                    {title ? `${title} — ${tab.label ?? "here"}` : "highlighted"} · lines {range[0] + 1}–{range[1] + 1}
+                    {title ? `${title} — ${tab.label ?? "here"}` : "highlighted"} · lines {range[0] + 1}–
+                    {range[1] + 1}
                   </span>
                 )}
               </div>
@@ -230,7 +252,9 @@ export function CodeOverlay() {
                   // Safe: Shiki's escaped output of our OWN build-time source (?raw).
                   <div dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
-                  <pre className="px-6 py-6 text-[14px] leading-[1.7] text-white/70">{raw ?? "loading source…"}</pre>
+                  <pre className="px-6 py-6 text-[14px] leading-[1.7] text-white/70">
+                    {failed ? "Couldn't load this file — reload the page." : (raw ?? "loading source…")}
+                  </pre>
                 )}
               </div>
             </div>

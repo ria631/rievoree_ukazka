@@ -20,11 +20,11 @@ import { addMonths, mk, monthDiff, monthEnd, monthRange } from "./period"
  * Debt service: the run-rate of interest and the loan's repayment pattern.
  */
 export interface Drivers {
-  renewal: number    // % of expiring leases that renew
+  renewal: number // % of expiring leases that renew
   voidMonths: number // months a unit stands empty before it re-lets
-  cpi: number        // % p.a. — indexation and market-rent growth
-  opexInfl: number   // % p.a. cost inflation
-  badDebt: number    // % of revenue never collected
+  cpi: number // % p.a. — indexation and market-rent growth
+  opexInfl: number // % p.a. cost inflation
+  badDebt: number // % of revenue never collected
 }
 
 export const SCENARIOS: Record<"base" | "downside" | "upside", Drivers & { label: string }> = {
@@ -36,7 +36,7 @@ export const SCENARIOS: Record<"base" | "downside" | "upside", Drivers & { label
 export interface ForecastMonth {
   month: string
   rent: number
-  other: number      // service charge + parking
+  other: number // service charge + parking
   revenue: number
   opex: number
   noi: number
@@ -49,13 +49,21 @@ export interface LeaseEvent {
   property: string
   unit: string
   tenant: string | null
-  month: string          // expiry / start month (or "now" for vacant)
-  rentPa: number         // passing or signed rent p.a. (0 if vacant)
+  month: string // expiry / start month (or "now" for vacant)
+  rentPa: number // passing or signed rent p.a. (0 if vacant)
   ervPa: number
   kind: "expiry" | "vacant" | "signed"
 }
 
-export interface OutlookRow { label: string; ytd: number; rest: number; outlook: number; budget: number; favorableUp: boolean; strong?: boolean }
+export interface OutlookRow {
+  label: string
+  ytd: number
+  rest: number
+  outlook: number
+  budget: number
+  favorableUp: boolean
+  strong?: boolean
+}
 
 export interface Forecast {
   months: ForecastMonth[]
@@ -85,7 +93,9 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
   const byUnit = new Map<string, Lease[]>()
   for (const l of data.leases) byUnit.set(l.unit_id, [...(byUnit.get(l.unit_id) ?? []), l])
 
-  const rent = horizon.map(() => 0), other = horizon.map(() => 0), letting = horizon.map(() => 0)
+  const rent = horizon.map(() => 0),
+    other = horizon.map(() => 0),
+    letting = horizon.map(() => 0)
   const events: LeaseEvent[] = []
   let rentAtRisk = 0
   const g = (m: string) => Math.pow(1 + d.cpi / 100, monthDiff(last, m) / 12)
@@ -100,7 +110,9 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
     // Signed but not started yet: a pre-let, or the next tenant after `cur`.
     const signed = leases.filter((l) => l.start_date > asOf)
     const ervM = u.erv_m2 * u.area_m2
-    const scRate = cur ? cur.service_charge_month / u.area_m2 : (leases.at(-1)?.service_charge_month ?? 0) / u.area_m2
+    const scRate = cur
+      ? cur.service_charge_month / u.area_m2
+      : (leases.at(-1)?.service_charge_month ?? 0) / u.area_m2
     const p = d.renewal / 100
 
     // A contract's rent in month m, with an indexation step on each lease
@@ -117,16 +129,40 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
       const endK = mk(cur.end_date)
       const followOn = signed.find((l) => l.start_date > cur.end_date)
       if (endK <= horizon[11]) {
-        events.push({ property: prop?.name ?? "—", unit: u.code, tenant: cur.tenant, month: endK, rentPa: cur.rent_month * 12, ervPa: ervM * 12, kind: "expiry" })
+        events.push({
+          property: prop?.name ?? "—",
+          unit: u.code,
+          tenant: cur.tenant,
+          month: endK,
+          rentPa: cur.rent_month * 12,
+          ervPa: ervM * 12,
+          kind: "expiry",
+        })
         // Rent already re-let under a signed lease isn't at risk.
         if (!followOn) rentAtRisk += cur.rent_month * 12 * (1 - p)
       }
     } else if (!signed.length) {
-      events.push({ property: prop?.name ?? "—", unit: u.code, tenant: null, month: last, rentPa: 0, ervPa: ervM * 12, kind: "vacant" })
+      events.push({
+        property: prop?.name ?? "—",
+        unit: u.code,
+        tenant: null,
+        month: last,
+        rentPa: 0,
+        ervPa: ervM * 12,
+        kind: "vacant",
+      })
     }
     for (const l of signed) {
       if (mk(l.start_date) <= horizon[11]) {
-        events.push({ property: prop?.name ?? "—", unit: u.code, tenant: l.tenant, month: mk(l.start_date), rentPa: l.rent_month * 12, ervPa: ervM * 12, kind: "signed" })
+        events.push({
+          property: prop?.name ?? "—",
+          unit: u.code,
+          tenant: l.tenant,
+          month: mk(l.start_date),
+          rentPa: l.rent_month * 12,
+          ervPa: ervM * 12,
+          kind: "signed",
+        })
       }
     }
 
@@ -144,7 +180,7 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
       //     otherwise re-let at ERV after the void
       const ended = [...leases].reverse().find((x) => mk(x.end_date) < m && mk(x.end_date) >= last)
       if (ended) {
-        const since = monthDiff(mk(ended.end_date), m)   // months after expiry (≥ 1)
+        const since = monthDiff(mk(ended.end_date), m) // months after expiry (≥ 1)
         const relet = since > voidM ? 1 : 0
         rent[i] += ervM * g(m) * (p + (1 - p) * relet)
         other[i] += (scRate * u.area_m2 + ended.parking_month) * (p + (1 - p) * relet)
@@ -153,16 +189,22 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
       }
       // 4 · vacant at the as-of date: let at ERV after the void
       const since = monthDiff(last, m)
-      if (since > voidM) { rent[i] += ervM * g(m); other[i] += scRate * u.area_m2 }
+      if (since > voidM) {
+        rent[i] += ervM * g(m)
+        other[i] += scRate * u.area_m2
+      }
       if (since === voidM + 1) letting[i] += feeX * ervM * g(m)
     })
   }
 
   // Costs and debt service from history (same month last year).
   const scoped = rows.filter((r) => include(r.entity_id))
-  const opexBy = new Map<string, number>(), interestBy = new Map<string, number>(), principalBy = new Map<string, number>()
+  const opexBy = new Map<string, number>(),
+    interestBy = new Map<string, number>(),
+    principalBy = new Map<string, number>()
   for (const r of scoped) {
-    const k = mk(r.period), c = classify(r)
+    const k = mk(r.period),
+      c = classify(r)
     if (c === "opex" && !isLetting(r)) opexBy.set(k, (opexBy.get(k) ?? 0) + plAmount(r))
     if (c === "interest") interestBy.set(k, (interestBy.get(k) ?? 0) + plAmount(r))
     if (isLoan(r)) principalBy.set(k, (principalBy.get(k) ?? 0) + r.debit)
@@ -180,8 +222,14 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
     const revenue = (rent[i] + other[i]) * (1 - d.badDebt / 100)
     const opex = (opexBy.get(ly) ?? 0) * (1 + d.opexInfl / 100) + letting[i]
     return {
-      month: m, rent: rent[i] * (1 - d.badDebt / 100), other: other[i] * (1 - d.badDebt / 100), revenue, opex,
-      noi: revenue - opex, interest: recentInterest, principal: principalBy.get(ly) ?? 0,
+      month: m,
+      rent: rent[i] * (1 - d.badDebt / 100),
+      other: other[i] * (1 - d.badDebt / 100),
+      revenue,
+      opex,
+      noi: revenue - opex,
+      interest: recentInterest,
+      principal: principalBy.get(ly) ?? 0,
       budgetNoi: budgetNoi.get(m) ?? null,
     }
   })
@@ -189,16 +237,28 @@ export function runForecast({ data, rows, budgets, last, include }: Input, d: Dr
   // Actual NOI history (last 12 closed months) for the chart.
   const histNoi = new Map<string, number>()
   for (const r of scoped) {
-    const c = classify(r), k = mk(r.period)
+    const c = classify(r),
+      k = mk(r.period)
     if (c === "revenue") histNoi.set(k, (histNoi.get(k) ?? 0) + plAmount(r))
     if (c === "opex") histNoi.set(k, (histNoi.get(k) ?? 0) - plAmount(r))
   }
-  const history = monthRange(addMonths(last, -11), last).map((m) => ({ month: m, noi: histNoi.get(m) ?? 0, budgetNoi: budgetNoi.get(m) ?? null }))
+  const history = monthRange(addMonths(last, -11), last).map((m) => ({
+    month: m,
+    noi: histNoi.get(m) ?? 0,
+    budgetNoi: budgetNoi.get(m) ?? null,
+  }))
 
-  const { year, rowsOut } = outlook(scoped, budgets.filter((b) => include(b.entity_id)), months, last)
+  const { year, rowsOut } = outlook(
+    scoped,
+    budgets.filter((b) => include(b.entity_id)),
+    months,
+    last,
+  )
   // Biggest income at stake first: expiries by rent, then vacant space by ERV.
   const order = { expiry: 0, signed: 1, vacant: 2 } as const
-  events.sort((a, b) => (a.kind === b.kind ? (b.rentPa - a.rentPa) || (b.ervPa - a.ervPa) : order[a.kind] - order[b.kind]))
+  events.sort((a, b) =>
+    a.kind === b.kind ? b.rentPa - a.rentPa || b.ervPa - a.ervPa : order[a.kind] - order[b.kind],
+  )
   return { months, history, events, rentAtRisk, outlookYear: year, outlook: rowsOut }
 }
 
@@ -221,12 +281,20 @@ function outlook(rows: ReportRow[], budgets: BudgetRow[], fc: ForecastMonth[], l
     const k = mk(r.period)
     if (!inYear(k) || k > last) continue
     const c = classify(r)
-    if (c === "revenue") { if (r.account_code === "4000" || /rent/i.test(r.account_name)) ytd.rent += plAmount(r); else ytd.other += plAmount(r) }
-    else if (c === "opex") ytd.opex += plAmount(r)
+    if (c === "revenue") {
+      if (r.account_code === "4000" || /rent/i.test(r.account_name)) ytd.rent += plAmount(r)
+      else ytd.other += plAmount(r)
+    } else if (c === "opex") ytd.opex += plAmount(r)
     else if (c === "interest") ytd.interest += plAmount(r)
   }
   const rest = { rent: 0, other: 0, opex: 0, interest: 0 }
-  for (const f of fc) if (inYear(f.month)) { rest.rent += f.rent; rest.other += f.other; rest.opex += f.opex; rest.interest += f.interest }
+  for (const f of fc)
+    if (inYear(f.month)) {
+      rest.rent += f.rent
+      rest.other += f.other
+      rest.opex += f.opex
+      rest.interest += f.interest
+    }
   const bud = { rent: 0, other: 0, opex: 0, interest: 0 }
   for (const b of budgets) {
     if (!inYear(mk(b.period))) continue
@@ -236,20 +304,35 @@ function outlook(rows: ReportRow[], budgets: BudgetRow[], fc: ForecastMonth[], l
     else if (c.startsWith("5")) bud.opex += b.amount
     else if (c.startsWith("7")) bud.interest += b.amount
   }
-  const row = (label: string, k: keyof typeof ytd, favorableUp: boolean): OutlookRow =>
-    ({ label, ytd: ytd[k], rest: rest[k], outlook: ytd[k] + rest[k], budget: bud[k], favorableUp })
+  const row = (label: string, k: keyof typeof ytd, favorableUp: boolean): OutlookRow => ({
+    label,
+    ytd: ytd[k],
+    rest: rest[k],
+    outlook: ytd[k] + rest[k],
+    budget: bud[k],
+    favorableUp,
+  })
   const r1 = row("Rental income", "rent", true)
   const r2 = row("Service charge & parking", "other", true)
   const r3 = row("Operating costs", "opex", false)
   const noi: OutlookRow = {
-    label: "Net operating income", strong: true, favorableUp: true,
-    ytd: r1.ytd + r2.ytd - r3.ytd, rest: r1.rest + r2.rest - r3.rest,
-    outlook: r1.outlook + r2.outlook - r3.outlook, budget: r1.budget + r2.budget - r3.budget,
+    label: "Net operating income",
+    strong: true,
+    favorableUp: true,
+    ytd: r1.ytd + r2.ytd - r3.ytd,
+    rest: r1.rest + r2.rest - r3.rest,
+    outlook: r1.outlook + r2.outlook - r3.outlook,
+    budget: r1.budget + r2.budget - r3.budget,
   }
   const r5 = row("Interest", "interest", false)
   const cf: OutlookRow = {
-    label: "NOI after interest", strong: true, favorableUp: true,
-    ytd: noi.ytd - r5.ytd, rest: noi.rest - r5.rest, outlook: noi.outlook - r5.outlook, budget: noi.budget - r5.budget,
+    label: "NOI after interest",
+    strong: true,
+    favorableUp: true,
+    ytd: noi.ytd - r5.ytd,
+    rest: noi.rest - r5.rest,
+    outlook: noi.outlook - r5.outlook,
+    budget: noi.budget - r5.budget,
   }
   return { year, rowsOut: [r1, r2, r3, noi, r5, cf] }
 }

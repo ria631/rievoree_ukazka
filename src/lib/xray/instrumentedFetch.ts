@@ -7,32 +7,31 @@ import type { XRayEventKind } from "./types"
  * supabase-js accepts a custom `fetch` — instrumenting here (instead of
  * proxying the query-builder) catches EVERY call the client makes: REST,
  * RPC, auth, storage and edge functions, with zero per-call-site code.
- * Phase 4 enriches the recorded meta (RLS, SQL, EXPLAIN) server-side;
- * this wrapper only ever measures and classifies.
+ * It only measures and classifies; it never reads a request or response body.
  */
 export function createInstrumentedFetch(): typeof fetch {
   return async (input, init) => {
-    const url = new URL(
-      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
-    )
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url)
     const startedAt = performance.now()
+    const page = location.pathname // where it was asked from, even if the user navigates meanwhile
     try {
       const response = await fetch(input, init)
-      record(url, init?.method ?? "GET", startedAt, response.status)
+      record(url, init?.method ?? "GET", page, startedAt, response.status)
       return response
     } catch (error) {
-      record(url, init?.method ?? "GET", startedAt, -1)
+      record(url, init?.method ?? "GET", page, startedAt, -1)
       throw error
     }
   }
 }
 
-function record(url: URL, method: string, startedAt: number, status: number) {
+function record(url: URL, method: string, page: string, startedAt: number, status: number) {
   const { kind, target } = classify(url)
   xrayCollector.record({
     kind,
     target,
     method,
+    page,
     startedAt,
     durationMs: Math.round((performance.now() - startedAt) * 10) / 10,
     status,
@@ -41,7 +40,7 @@ function record(url: URL, method: string, startedAt: number, status: number) {
 }
 
 /** Map a Supabase API path onto a human-readable target. */
-function classify(url: URL): { kind: XRayEventKind; target: string } {
+export function classify(url: URL): { kind: XRayEventKind; target: string } {
   const path = url.pathname
   const rpc = path.match(/\/rest\/v1\/rpc\/([^/?]+)/)
   if (rpc) return { kind: "rpc", target: rpc[1] }

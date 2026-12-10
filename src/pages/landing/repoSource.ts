@@ -31,7 +31,11 @@ export const SRC = {
   /** The tenant policy, with the three comment lines above it. */
   rls: excerpt(identitySql, "create policy entities_select", ");", { before: 3 }),
   /** The report view every reporting page reads. */
-  report: excerpt(reportSql, "create view public.report_account_monthly", "grant select on public.report_account_monthly"),
+  report: excerpt(
+    reportSql,
+    "create view public.report_account_monthly",
+    "grant select on public.report_account_monthly",
+  ),
   /** The worker's atomic queue claim. */
   worker: excerpt(workerDb, "// Atomic claim", "return rows[0] ?? null;") + "\n}",
   /** The fetch seam the X-ray panel reads from. */
@@ -44,10 +48,55 @@ export const FILES = {
 
 // ── Highlighting: a deliberately tiny tokenizer (comments, strings, keywords) —
 // enough for SQL and TS on the landing without shipping a grammar.
-const KW = ["create", "policy", "view", "on", "for", "select", "to", "using", "or", "in", "update", "set", "where", "and",
-  "skip", "locked", "limit", "returning", "order", "by", "alter", "table", "enable", "row", "level", "security", "revoke",
-  "grant", "from", "insert", "delete", "all", "export", "function", "async", "await", "return", "const", "try", "catch",
-  "throw", "typeof", "instanceof", "new", "if", "import", "as"]
+const KW = [
+  "create",
+  "policy",
+  "view",
+  "on",
+  "for",
+  "select",
+  "to",
+  "using",
+  "or",
+  "in",
+  "update",
+  "set",
+  "where",
+  "and",
+  "skip",
+  "locked",
+  "limit",
+  "returning",
+  "order",
+  "by",
+  "alter",
+  "table",
+  "enable",
+  "row",
+  "level",
+  "security",
+  "revoke",
+  "grant",
+  "from",
+  "insert",
+  "delete",
+  "all",
+  "export",
+  "function",
+  "async",
+  "await",
+  "return",
+  "const",
+  "try",
+  "catch",
+  "throw",
+  "typeof",
+  "instanceof",
+  "new",
+  "if",
+  "import",
+  "as",
+]
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 const KW_RE = new RegExp(`\\b(${KW.join("|")})\\b(?![^<]*>)`, "g")
 

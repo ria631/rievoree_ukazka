@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query"
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase"
 import { useAuth } from "@/lib/auth/useAuth"
 import { fetchAll } from "./fetchAll"
@@ -15,17 +15,24 @@ export interface JournalMonth {
   unbalanced: number
 }
 
-export function useJournalSummary() {
-  const { user } = useAuth()
-  return useQuery({
-    queryKey: ["journal-summary", user?.id ?? "anon"],
-    enabled: Boolean(user),
+export const journalSummaryQuery = (uid: string) =>
+  queryOptions({
+    queryKey: ["journal-summary", uid],
     queryFn: () =>
-      fetchAll<JournalMonth>((from, to) =>
-        supabase.from("journal_month_summary").select("*")
-          .order("period").order("entity_id").order("doc_type").range(from, to),
+      fetchAll<JournalMonth>((from, to, count) =>
+        supabase
+          .from("journal_month_summary")
+          .select("entity_id, period, doc_type, docs, lines, debit, credit, unbalanced", { count })
+          .order("period")
+          .order("entity_id")
+          .order("doc_type")
+          .range(from, to),
       ).then((rows) => rows.map((r) => ({ ...r, debit: Number(r.debit), credit: Number(r.credit) }))),
   })
+
+export function useJournalSummary() {
+  const { user } = useAuth()
+  return useQuery({ ...journalSummaryQuery(user?.id ?? "anon"), enabled: Boolean(user) })
 }
 
 /** One document (view journal_documents): its lines summed, and whether they balance. */
@@ -43,7 +50,12 @@ export interface JournalDoc {
   batch_id: string
 }
 
-export interface DocFilter { entityId: string; period: string; type: string; search: string }
+export interface DocFilter {
+  entityId: string
+  period: string
+  type: string
+  search: string
+}
 export const PAGE_SIZE = 25
 
 /**
@@ -70,7 +82,11 @@ export function useJournalDocuments(f: DocFilter, page: number) {
         .range(from, from + PAGE_SIZE - 1)
       if (error) throw error
       return {
-        docs: (data ?? []).map((d) => ({ ...d, debit: Number(d.debit), credit: Number(d.credit) })) as JournalDoc[],
+        docs: (data ?? []).map((d) => ({
+          ...d,
+          debit: Number(d.debit),
+          credit: Number(d.credit),
+        })) as JournalDoc[],
         total: count ?? 0,
       }
     },
@@ -94,14 +110,19 @@ export function useDocumentLines(doc: JournalDoc | null) {
     queryKey: ["journal-lines", user?.id ?? "anon", doc?.entity_id, doc?.doc_no],
     enabled: Boolean(user && doc),
     queryFn: async (): Promise<JournalLine[]> => {
-      let q = supabase.from("journal_entries")
+      if (!doc) return []
+      let q = supabase
+        .from("journal_entries")
         .select("id, txn_date, description, debit, credit, flow, accounts(code, name)")
-        .eq("entity_id", doc!.entity_id)
+        .eq("entity_id", doc.entity_id)
       // Upload batches carry no document number — their lines are the batch.
-      q = doc!.doc_type === "UP" ? q.eq("batch_id", doc!.batch_id).is("doc_no", null) : q.eq("doc_no", doc!.doc_no)
+      q =
+        doc.doc_type === "UP" && doc.batch_id
+          ? q.eq("batch_id", doc.batch_id).is("doc_no", null)
+          : q.eq("doc_no", doc.doc_no)
       const { data, error } = await q.order("id").limit(200)
       if (error) throw error
-      return (data ?? []).map((l) => ({ ...l, debit: Number(l.debit), credit: Number(l.credit) })) as unknown as JournalLine[]
+      return (data ?? []).map((l) => ({ ...l, debit: Number(l.debit), credit: Number(l.credit) }))
     },
   })
 }

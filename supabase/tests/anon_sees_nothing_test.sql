@@ -46,14 +46,13 @@ select is(
     where n.nspname = 'public' and c.relkind in ('r', 'p') and not c.relrowsecurity),
   0, 'every table in the public schema has RLS enabled');
 
--- 2. Grants are the first layer: anon holds nothing in the public schema but
---    INSERT on the two write-only boxes (leads, tour_feedback).
+-- 2. Grants are the first layer: anon holds nothing in the public schema
+--    (leads and tour feedback arrive through functions for signed-in callers).
 select is(
   (select coalesce(string_agg(table_name || ':' || privilege_type, ', ' order by table_name, privilege_type), '')
      from information_schema.role_table_grants
-    where grantee = 'anon' and table_schema = 'public'
-      and not (table_name in ('leads', 'tour_feedback') and privilege_type = 'INSERT')),
-  '', 'anon holds no table privilege but INSERT on leads and tour_feedback');
+    where grantee = 'anon' and table_schema = 'public'),
+  '', 'anon holds no table privilege in the public schema');
 
 -- 3. The fixture is really there (so the zeros below mean something).
 select ok(pg_temp.visible_rows('public.entities') > 0 and pg_temp.visible_rows('public.profiles') > 0,
@@ -82,8 +81,8 @@ select is(pg_temp.visible_rows('public.connectors'), 0::bigint, 'anon sees no co
 select is(pg_temp.visible_rows('public.connector_files'), 0::bigint, 'anon sees no connector files');
 select is(pg_temp.visible_rows('public.pipeline_events'), 0::bigint, 'anon sees no pipeline events');
 select is(pg_temp.visible_rows('public.report_refresh_queue'), 0::bigint, 'anon sees no refresh queue');
-select is(pg_temp.visible_rows('public.leads'), 0::bigint, 'anon can leave an e-mail but never read one');
-select is(pg_temp.visible_rows('public.tour_feedback'), 0::bigint, 'anon can leave feedback but never read it');
+select is(pg_temp.visible_rows('public.leads'), 0::bigint, 'anon never reads a lead');
+select is(pg_temp.visible_rows('public.tour_feedback'), 0::bigint, 'anon never reads tour feedback');
 select is(pg_temp.visible_rows('public.report_account_monthly'), 0::bigint, 'anon sees no report rows');
 select is(pg_temp.visible_rows('private.mv_account_monthly'), 0::bigint, 'anon cannot reach the private report store');
 select is(pg_temp.visible_rows('private.mv_journal_documents'), 0::bigint, 'anon cannot reach the private document store');

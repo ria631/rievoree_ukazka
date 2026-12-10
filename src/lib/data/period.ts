@@ -28,7 +28,10 @@ export function monthRange(a: string, b: string): string[] {
 /** The last month that has postings = the last closed month. */
 export function lastClosed(rows: { period: string }[]): string | null {
   let last: string | null = null
-  for (const r of rows) { const k = mk(r.period); if (!last || k > last) last = k }
+  for (const r of rows) {
+    const k = mk(r.period)
+    if (!last || k > last) last = k
+  }
   return last
 }
 
@@ -49,4 +52,8 @@ export const mLabel = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} $
 /** "2026-09" → "Sep 2026" (selects, headings). */
 export const mLong = (key: string) => `${MONTHS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`
 /** "2026-09-30" → "30 Sep 2026". */
-export const dLong = (d: string) => `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`
+export const dLong = (d: string) =>
+  `${Number(d.slice(8, 10))} ${MONTHS[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`
+/** A moment as its local calendar day, "2026-12-09" (for dLong). */
+export const localDay = (t: Date) =>
+  `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`

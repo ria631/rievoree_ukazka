@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useRouterState } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useXRayEvents } from "@/lib/xray/useXRayEvents"
@@ -6,36 +7,32 @@ import { xrayCollector } from "@/lib/xray/collector"
 import type { XRayEvent, XRayEventKind } from "@/lib/xray/types"
 
 /**
- * CALLS — the live fetch-layer stream. Every Supabase request on the current
- * page, classified and timed at the seam (instrumentedFetch), newest first.
- *
- * Refinements over the Phase-1c list: a latency sparkline + summary, a kind
- * filter, and expandable rows that reveal per-call detail (the open-ended
- * `meta` the seam records — path today, RLS/SQL enrichment later).
+ * CALLS — the live fetch-layer stream: every Supabase request made from the
+ * current page (or from every page, one chip away), classified and timed at
+ * the seam (instrumentedFetch), newest first. A latency sparkline, a kind
+ * filter, and rows that open to the detail the seam records.
  */
-const KINDS: readonly XRayEventKind[] = [
-  "rest",
-  "rpc",
-  "auth",
-  "storage",
-  "functions",
-]
+const KINDS: readonly XRayEventKind[] = ["rest", "rpc", "auth", "storage", "functions"]
 
 function ok(status: number) {
   return status >= 200 && status < 300
 }
 
 export function CallsTab() {
-  const events = useXRayEvents()
+  const all = useXRayEvents()
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  const [everyPage, setEveryPage] = useState(false)
   const [filter, setFilter] = useState<XRayEventKind | "all">("all")
   const [expanded, setExpanded] = useState<string | null>(null)
 
+  const here = useMemo(() => all.filter((e) => e.page === path), [all, path])
+  const events = everyPage ? all : here
   const shown = useMemo(
     () => (filter === "all" ? events : events.filter((e) => e.kind === filter)),
     [events, filter],
   )
 
-  if (events.length === 0) {
+  if (all.length === 0) {
     return (
       <p className="px-4 py-3 font-mono text-xs text-muted-foreground">
         No backend calls yet. Navigate or load data and watch this stream.
@@ -47,7 +44,15 @@ export function CallsTab() {
     <div className="flex h-full flex-col">
       <Sparkline events={events} />
 
-      {/* Kind filter — active chip uses the one accent, rest are hairline. */}
+      {/* Which page, then which kind — active chip uses the one accent, rest are hairline. */}
+      <div className="flex flex-wrap gap-2 border-b border-border px-4 py-2">
+        <FilterChip
+          label={`this page ${here.length}`}
+          active={!everyPage}
+          onClick={() => setEveryPage(false)}
+        />
+        <FilterChip label={`all pages ${all.length}`} active={everyPage} onClick={() => setEveryPage(true)} />
+      </div>
       <div className="flex flex-wrap gap-2 border-b border-border px-4 py-2">
         <FilterChip
           label={`all ${events.length}`}
@@ -57,18 +62,16 @@ export function CallsTab() {
         {KINDS.map((k) => {
           const n = events.filter((e) => e.kind === k).length
           if (n === 0) return null
-          return (
-            <FilterChip
-              key={k}
-              label={`${k} ${n}`}
-              active={filter === k}
-              onClick={() => setFilter(k)}
-            />
-          )
+          return <FilterChip key={k} label={`${k} ${n}`} active={filter === k} onClick={() => setFilter(k)} />
         })}
       </div>
 
       <div className="flex-1 space-y-1 overflow-y-auto px-4 py-2 font-mono text-xs">
+        {shown.length === 0 && (
+          <p className="py-1 text-muted-foreground">
+            No calls from this page yet — “all pages” shows the rest of this visit.
+          </p>
+        )}
         {shown
           .slice()
           .reverse()
@@ -77,9 +80,7 @@ export function CallsTab() {
               key={e.id}
               event={e}
               open={expanded === e.id}
-              onToggle={() =>
-                setExpanded((cur) => (cur === e.id ? null : e.id))
-              }
+              onToggle={() => setExpanded((cur) => (cur === e.id ? null : e.id))}
             />
           ))}
       </div>
@@ -101,20 +102,12 @@ export function CallsTab() {
   )
 }
 
-function FilterChip({
-  label,
-  active,
-  onClick,
-}: {
-  label: string
-  active: boolean
-  onClick: () => void
-}) {
+function FilterChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
       className={cn(
-        "border px-2 py-0.5 font-mono text-[11.5px] uppercase tracking-wider transition-colors",
+        "border px-2 py-0.5 font-mono text-[11.5px] tracking-wider uppercase transition-colors",
         active
           ? "border-accent bg-accent text-accent-foreground"
           : "border-border text-muted-foreground hover:text-foreground",
@@ -125,15 +118,7 @@ function FilterChip({
   )
 }
 
-function CallRow({
-  event: e,
-  open,
-  onToggle,
-}: {
-  event: XRayEvent
-  open: boolean
-  onToggle: () => void
-}) {
+function CallRow({ event: e, open, onToggle }: { event: XRayEvent; open: boolean; onToggle: () => void }) {
   return (
     <div className="border-b border-border">
       <button
@@ -163,6 +148,7 @@ function CallRow({
           <Detail term="method" value={e.method} />
           <Detail term="status" value={e.status === -1 ? "network error" : String(e.status)} />
           <Detail term="duration" value={`${e.durationMs} ms`} />
+          <Detail term="page" value={e.page} />
           <Detail term="path" value={String(e.meta?.path ?? "—")} />
         </dl>
       )}
@@ -173,7 +159,7 @@ function CallRow({
 function Detail({ term, value }: { term: string; value: string }) {
   return (
     <>
-      <dt className="uppercase tracking-wider">{term}</dt>
+      <dt className="tracking-wider uppercase">{term}</dt>
       <dd className="break-all text-foreground">{value}</dd>
     </>
   )
@@ -191,16 +177,13 @@ function Sparkline({ events }: { events: XRayEvent[] }) {
         {recent.map((e) => (
           <span
             key={e.id}
-            className={cn(
-              "min-w-px flex-1",
-              ok(e.status) ? "bg-accent/70" : "bg-destructive/70",
-            )}
+            className={cn("min-w-px flex-1", ok(e.status) ? "bg-accent/70" : "bg-destructive/70")}
             style={{ height: `${Math.max(4, (e.durationMs / max) * 100)}%` }}
             title={`${e.target} · ${e.durationMs}ms`}
           />
         ))}
       </div>
-      <span className="shrink-0 font-mono text-[11.5px] uppercase tracking-wider text-muted-foreground tabular-nums">
+      <span className="shrink-0 font-mono text-[11.5px] tracking-wider text-muted-foreground uppercase tabular-nums">
         peak {slowest}ms
       </span>
     </div>

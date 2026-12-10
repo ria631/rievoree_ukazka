@@ -8,18 +8,62 @@ import { addMonths, monthRange } from "./period"
 const LAST = "2026-09" // horizon Oct 2026 – Sep 2027
 
 function unit(id: string, area: number, ervM2: number, entity = "e1"): Unit {
-  return { id, entity_id: entity, property_id: entity === "e1" ? "p1" : "p2", code: id.toUpperCase(), floor: null, use: "office", area_m2: area, erv_m2: ervM2 }
-}
-function lease(id: string, unitId: string, tenant: string, start: string, end: string, rent: number, sc: number, parking: number, idx: number): Lease {
   return {
-    id, entity_id: "e1", unit_id: unitId, tenant, start_date: start, end_date: end, rent_month: rent,
-    service_charge_month: sc, parking_month: parking, indexation_pct: idx, deposit: 0,
+    id,
+    entity_id: entity,
+    property_id: entity === "e1" ? "p1" : "p2",
+    code: id.toUpperCase(),
+    floor: null,
+    use: "office",
+    area_m2: area,
+    erv_m2: ervM2,
   }
 }
-function row(period: string, code: string, name: string, type: string, debit: number, credit: number, entity = "e1"): ReportRow {
+function lease(
+  id: string,
+  unitId: string,
+  tenant: string,
+  start: string,
+  end: string,
+  rent: number,
+  sc: number,
+  parking: number,
+  idx: number,
+): Lease {
   return {
-    entity_id: entity, period: `${period}-01`, account_id: code, account_code: code, account_name: name,
-    account_type: type, debit, credit, net: debit - credit, entry_count: 1,
+    id,
+    entity_id: "e1",
+    unit_id: unitId,
+    tenant,
+    start_date: start,
+    end_date: end,
+    rent_month: rent,
+    service_charge_month: sc,
+    parking_month: parking,
+    indexation_pct: idx,
+    deposit: 0,
+  }
+}
+function row(
+  period: string,
+  code: string,
+  name: string,
+  type: string,
+  debit: number,
+  credit: number,
+  entity = "e1",
+): ReportRow {
+  return {
+    entity_id: entity,
+    period: `${period}-01`,
+    account_id: code,
+    account_code: code,
+    account_name: name,
+    account_type: type,
+    debit,
+    credit,
+    net: debit - credit,
+    entry_count: 1,
   }
 }
 
@@ -29,8 +73,26 @@ function row(period: string, code: string, name: string, type: string, debit: nu
 //   u9 belongs to another company and is filtered out
 const office = (segment: "office" | "residential"): RentRollData => ({
   properties: [
-    { id: "p1", entity_id: "e1", name: "Office One", segment, city: "Bratislava", address: null, valuation: 0, valuation_date: null },
-    { id: "p2", entity_id: "e2", name: "Other Co", segment: "office", city: "Košice", address: null, valuation: 0, valuation_date: null },
+    {
+      id: "p1",
+      entity_id: "e1",
+      name: "Office One",
+      segment,
+      city: "Bratislava",
+      address: null,
+      valuation: 0,
+      valuation_date: null,
+    },
+    {
+      id: "p2",
+      entity_id: "e2",
+      name: "Other Co",
+      segment: "office",
+      city: "Košice",
+      address: null,
+      valuation: 0,
+      valuation_date: null,
+    },
   ],
   units: [unit("u1", 100, 15), unit("u2", 100, 12), unit("u3", 50, 20), unit("u9", 100, 10, "e2")],
   leases: [
@@ -42,14 +104,14 @@ const office = (segment: "office" | "residential"): RentRollData => ({
 
 const ROWS: ReportRow[] = [
   ...monthRange("2025-10", "2026-09").map((m) => row(m, "5000", "Utilities", "expense", 400, 0)),
-  row("2026-01", "5500", "Letting fees", "expense", 5000, 0),      // one-off, not part of the run-rate
-  row("2026-06", "7000", "Interest expense", "expense", 600, 0),   // outside the 3-month interest window
+  row("2026-01", "5500", "Letting fees", "expense", 5000, 0), // one-off, not part of the run-rate
+  row("2026-06", "7000", "Interest expense", "expense", 600, 0), // outside the 3-month interest window
   row("2026-07", "7000", "Interest expense", "expense", 300, 0),
   row("2026-08", "7000", "Interest expense", "expense", 300, 0),
   row("2026-09", "7000", "Interest expense", "expense", 360, 0),
-  row("2025-12", "2500", "Bank loan", "liability", 2000, 0),       // repayment pattern
+  row("2025-12", "2500", "Bank loan", "liability", 2000, 0), // repayment pattern
   row("2026-09", "4000", "Rental income", "revenue", 0, 2000),
-  row("2025-10", "5000", "Utilities", "expense", 10000, 0, "e2"),  // other company
+  row("2025-10", "5000", "Utilities", "expense", 10000, 0, "e2"), // other company
 ]
 const BUDGETS: BudgetRow[] = [
   { entity_id: "e1", period: "2026-10-01", account_code: "4000", amount: 3000 },
@@ -59,7 +121,10 @@ const BUDGETS: BudgetRow[] = [
 
 const BASE: Drivers = { renewal: 50, voidMonths: 3, cpi: 0, opexInfl: 10, badDebt: 0 }
 const run = (d: Partial<Drivers> = {}, segment: "office" | "residential" = "office") =>
-  runForecast({ data: office(segment), rows: ROWS, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" }, { ...BASE, ...d })
+  runForecast(
+    { data: office(segment), rows: ROWS, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" },
+    { ...BASE, ...d },
+  )
 
 describe("runForecast — revenue from the rent roll", () => {
   const fc = run()
@@ -73,9 +138,13 @@ describe("runForecast — revenue from the rent roll", () => {
     // Jan–Feb: u1 1 000 + u2 50 % renewed at ERV 600 + u3 let after a 3-month void 1 000 = 2 600
     // Mar:     u1 indexed to 1 100                      = 2 700
     // Apr–Sep: u2's other 50 % re-let after its void → 1 100 + 1 200 + 1 000 = 3 300
-    expect(fc.months.map((m) => m.rent)).toEqual([2000, 2000, 2000, 2600, 2600, 2700, 3300, 3300, 3300, 3300, 3300, 3300])
+    expect(fc.months.map((m) => m.rent)).toEqual([
+      2000, 2000, 2000, 2600, 2600, 2700, 3300, 3300, 3300, 3300, 3300, 3300,
+    ])
     // SC + parking: 250 + 100; then u2 half-occupied (50); u3 has no SC history
-    expect(fc.months.map((m) => m.other)).toEqual([350, 350, 350, 300, 300, 300, 350, 350, 350, 350, 350, 350])
+    expect(fc.months.map((m) => m.other)).toEqual([
+      350, 350, 350, 300, 300, 300, 350, 350, 350, 350, 350, 350,
+    ])
   })
 
   it("flags expiries and vacancies, biggest income first, and the rent at risk", () => {
@@ -124,7 +193,7 @@ describe("runForecast — costs, debt service and outlook", () => {
   it("shows the last 12 months of actual NOI as history", () => {
     expect(fc.history).toHaveLength(12)
     expect(fc.history.at(-1)).toEqual({ month: "2026-09", noi: 1600, budgetNoi: null }) // 2 000 − 400
-    expect(fc.history.find((h) => h.month === "2026-01")?.noi).toBe(-5400)          // −400 − 5 000 letting fee
+    expect(fc.history.find((h) => h.month === "2026-01")?.noi).toBe(-5400) // −400 − 5 000 letting fee
   })
 
   it("builds the full-year outlook as actual YTD + forecast for the rest of the year", () => {
@@ -142,9 +211,15 @@ describe("runForecast — signed leases that haven't started", () => {
   // u3 (50 m², ERV 1 000) is pre-let to Gamma from 1 Dec 2026 at 1 500 + 100 SC.
   const prelet: RentRollData = {
     ...office("office"),
-    leases: [...office("office").leases, lease("L3", "u3", "Gamma", "2026-12-01", "2031-11-30", 1500, 100, 0, 0)],
+    leases: [
+      ...office("office").leases,
+      lease("L3", "u3", "Gamma", "2026-12-01", "2031-11-30", 1500, 100, 0, 0),
+    ],
   }
-  const fc = runForecast({ data: prelet, rows: ROWS, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" }, BASE)
+  const fc = runForecast(
+    { data: prelet, rows: ROWS, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" },
+    BASE,
+  )
   const plain = run()
 
   it("collects the signed rent from its start month, not ERV after a void", () => {
@@ -158,15 +233,26 @@ describe("runForecast — signed leases that haven't started", () => {
   })
 
   it("lists it as signed, not vacant", () => {
-    expect(fc.events.find((e) => e.unit === "U3")).toMatchObject({ kind: "signed", tenant: "Gamma", month: "2026-12", rentPa: 18000 })
+    expect(fc.events.find((e) => e.unit === "U3")).toMatchObject({
+      kind: "signed",
+      tenant: "Gamma",
+      month: "2026-12",
+      rentPa: 18000,
+    })
     expect(fc.events.some((e) => e.unit === "U3" && e.kind === "vacant")).toBe(false)
   })
 })
 
 describe("runForecast — short interest history", () => {
   it("averages only the months that have interest (one month of history isn't a third of it)", () => {
-    const rows = [...ROWS.filter((r) => r.account_code !== "7000"), row("2026-09", "7000", "Interest expense", "expense", 900, 0)]
-    const fc = runForecast({ data: office("office"), rows, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" }, BASE)
+    const rows = [
+      ...ROWS.filter((r) => r.account_code !== "7000"),
+      row("2026-09", "7000", "Interest expense", "expense", 900, 0),
+    ]
+    const fc = runForecast(
+      { data: office("office"), rows, budgets: BUDGETS, last: LAST, include: (e) => e === "e1" },
+      BASE,
+    )
     expect(fc.months[0].interest).toBe(900) // was 900 / 3 = 300
   })
 })

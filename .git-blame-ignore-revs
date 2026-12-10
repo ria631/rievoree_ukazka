@@ -1,0 +1,3 @@
+# Format-only commits: `git blame` skips them (GitHub reads this file too).
+# Run once locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+fbaed82f6a71100349c9cb2ff02855d3071fba43

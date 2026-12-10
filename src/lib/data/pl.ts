@@ -17,8 +17,25 @@ import { addMonths, mk, mLong, monthRange } from "./period"
  */
 export type PlRow =
   | { kind: "section"; id: string; label: string }
-  | { kind: "line"; sectionId: string; code: string; label: string; actual: number; budget: number; monthly: number[]; favorableUp: boolean }
-  | { kind: "subtotal"; id: string; label: string; actual: number; budget: number; favorableUp: boolean; strong: boolean }
+  | {
+      kind: "line"
+      sectionId: string
+      code: string
+      label: string
+      actual: number
+      budget: number
+      monthly: number[]
+      favorableUp: boolean
+    }
+  | {
+      kind: "subtotal"
+      id: string
+      label: string
+      actual: number
+      budget: number
+      favorableUp: boolean
+      strong: boolean
+    }
 
 /** Period scopes a finance team actually reports on. */
 export function scopeOptions(last: string, first: string): { value: string; label: string }[] {
@@ -29,13 +46,21 @@ export function scopeOptions(last: string, first: string): { value: string; labe
     { value: "ltm", label: "Last 12 months" },
   ]
   if (first <= `${prev}-01`) opts.push({ value: `fy:${prev}`, label: `FY ${prev}` })
-  return [...opts, ...monthRange(first, last).reverse().map((k) => ({ value: `m:${k}`, label: mLong(k) }))]
+  return [
+    ...opts,
+    ...monthRange(first, last)
+      .reverse()
+      .map((k) => ({ value: `m:${k}`, label: mLong(k) })),
+  ]
 }
 
 export function scopeMonths(scope: string, last: string): Set<string> {
   if (scope === "ytd") return new Set(monthRange(`${last.slice(0, 4)}-01`, last))
   if (scope === "ltm") return new Set(monthRange(addMonths(last, -11), last))
-  if (scope.startsWith("fy:")) { const y = scope.slice(3); return new Set(monthRange(`${y}-01`, `${y}-12`)) }
+  if (scope.startsWith("fy:")) {
+    const y = scope.slice(3)
+    return new Set(monthRange(`${y}-01`, `${y}-12`))
+  }
   if (scope.startsWith("m:")) return new Set([scope.slice(2)])
   return new Set()
 }
@@ -48,7 +73,12 @@ export function scopeLabel(scope: string, last: string): string {
   return scope
 }
 
-interface Acc { name: string; cls: PlClass; actual: number; monthly: Map<string, number> }
+interface Acc {
+  name: string
+  cls: PlClass
+  actual: number
+  monthly: Map<string, number>
+}
 
 /** Budget codes carry no type — classify them like the chart does (4xxx income, 5xxx opex…). */
 function budgetClass(code: string, acct?: Acc): PlClass | null {
@@ -60,7 +90,12 @@ function budgetClass(code: string, acct?: Acc): PlClass | null {
   return null
 }
 
-export function buildPl(rows: ReportRow[], budgets: BudgetRow[], months: Set<string>, trend: string[]): PlRow[] {
+export function buildPl(
+  rows: ReportRow[],
+  budgets: BudgetRow[],
+  months: Set<string>,
+  trend: string[],
+): PlRow[] {
   const acct = new Map<string, Acc>()
   for (const r of rows) {
     const cls = classify(r)
@@ -77,29 +112,54 @@ export function buildPl(rows: ReportRow[], budgets: BudgetRow[], months: Set<str
     if (!months.has(mk(b.period))) continue
     bud.set(b.account_code, (bud.get(b.account_code) ?? 0) + b.amount)
     if (!acct.has(b.account_code) && budgetClass(b.account_code)) {
-      acct.set(b.account_code, { name: b.account_code, cls: budgetClass(b.account_code)!, actual: 0, monthly: new Map() })
+      acct.set(b.account_code, {
+        name: b.account_code,
+        cls: budgetClass(b.account_code)!,
+        actual: 0,
+        monthly: new Map(),
+      })
     }
   }
 
   const codes = (cls: PlClass) => [...acct.keys()].filter((c) => acct.get(c)!.cls === cls).sort()
   const sum = (cs: string[], key: "actual" | "budget") =>
-    cs.reduce((s, c) => s + (key === "actual" ? acct.get(c)!.actual : bud.get(c) ?? 0), 0)
+    cs.reduce((s, c) => s + (key === "actual" ? acct.get(c)!.actual : (bud.get(c) ?? 0)), 0)
   const line = (code: string, sectionId: string, favorableUp: boolean): PlRow => {
     const a = acct.get(code)!
     return {
-      kind: "line", sectionId, code, label: a.name, actual: a.actual, budget: bud.get(code) ?? 0,
-      monthly: trend.map((m) => a.monthly.get(m) ?? 0), favorableUp,
+      kind: "line",
+      sectionId,
+      code,
+      label: a.name,
+      actual: a.actual,
+      budget: bud.get(code) ?? 0,
+      monthly: trend.map((m) => a.monthly.get(m) ?? 0),
+      favorableUp,
     }
   }
-  const sub = (id: string, label: string, actual: number, budget: number, favorableUp: boolean, strong = false): PlRow =>
-    ({ kind: "subtotal", id, label, actual, budget, favorableUp, strong })
+  const sub = (
+    id: string,
+    label: string,
+    actual: number,
+    budget: number,
+    favorableUp: boolean,
+    strong = false,
+  ): PlRow => ({ kind: "subtotal", id, label, actual, budget, favorableUp, strong })
 
-  const rev = codes("revenue"), opex = codes("opex"), dep = codes("depreciation"), int = codes("interest")
-  const revA = sum(rev, "actual"), revB = sum(rev, "budget")
-  const opA = sum(opex, "actual"), opB = sum(opex, "budget")
-  const depA = sum(dep, "actual"), depB = sum(dep, "budget")
-  const intA = sum(int, "actual"), intB = sum(int, "budget")
-  const noiA = revA - opA, noiB = revB - opB
+  const rev = codes("revenue"),
+    opex = codes("opex"),
+    dep = codes("depreciation"),
+    int = codes("interest")
+  const revA = sum(rev, "actual"),
+    revB = sum(rev, "budget")
+  const opA = sum(opex, "actual"),
+    opB = sum(opex, "budget")
+  const depA = sum(dep, "actual"),
+    depB = sum(dep, "budget")
+  const intA = sum(int, "actual"),
+    intB = sum(int, "budget")
+  const noiA = revA - opA,
+    noiB = revB - opB
 
   const out: PlRow[] = []
   out.push({ kind: "section", id: "revenue", label: "Revenue" })
@@ -124,20 +184,26 @@ export function buildPl(rows: ReportRow[], budgets: BudgetRow[], months: Set<str
 
 /** Revenue → NOI → profit before tax, as a bridge. */
 export function profitBridge(model: PlRow[]): WfStep[] {
-  const get = (id: string) => model.find((r) => r.kind === "subtotal" && r.id === id) as Extract<PlRow, { kind: "subtotal" }> | undefined
+  const get = (id: string) =>
+    model.find((r) => r.kind === "subtotal" && r.id === id) as
+      Extract<PlRow, { kind: "subtotal" }> | undefined
   const rev = get("total-revenue")?.actual ?? 0
   const opex = get("total-opex")?.actual ?? 0
   const noi = get("noi")?.actual ?? 0
   const pbt = get("pbt")?.actual ?? 0
-  const dep = model.filter((r) => r.kind === "line" && r.sectionId === "dep").reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
-  const int = model.filter((r) => r.kind === "line" && r.sectionId === "fin").reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
+  const dep = model
+    .filter((r) => r.kind === "line" && r.sectionId === "dep")
+    .reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
+  const int = model
+    .filter((r) => r.kind === "line" && r.sectionId === "fin")
+    .reduce((s, r) => s + (r.kind === "line" ? r.actual : 0), 0)
   return [
-    { name: "Revenue", value: rev },
-    { name: "Operating costs", value: -opex },
+    { name: "Revenue", short: "Rev", value: rev },
+    { name: "Operating costs", short: "OpEx", value: -opex },
     { name: "NOI", value: noi, isTotal: true },
-    { name: "Depreciation", value: -dep },
-    { name: "Interest", value: -int },
-    { name: "Profit before tax", value: pbt, isTotal: true },
+    { name: "Depreciation", short: "Depr.", value: -dep },
+    { name: "Interest", short: "Int.", value: -int },
+    { name: "Profit before tax", short: "PBT", value: pbt, isTotal: true },
   ]
 }
 

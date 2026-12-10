@@ -7,12 +7,28 @@ import { highlightCode, type XrayLang } from "@/lib/code-xray"
  * engine, gutter and status bar as the full-screen view, so code looks like
  * code everywhere in the X-ray (not a grey <pre>).
  */
-export function CodeBlock({ code, lang, file, onExpand }: { code: string; lang: XrayLang; file: string; onExpand?: () => void }) {
+export function CodeBlock({
+  code,
+  lang,
+  file,
+  onExpand,
+}: {
+  code: string
+  lang: XrayLang
+  file: string
+  onExpand?: () => void
+}) {
   const [html, setHtml] = useState<string | null>(null)
   useEffect(() => {
     let alive = true
-    highlightCode(code, lang).then((h) => { if (alive) setHtml(h) }).catch(() => {})
-    return () => { alive = false }
+    highlightCode(code, lang)
+      .then((h) => {
+        if (alive) setHtml(h)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
   }, [code, lang])
 
   return (
@@ -22,16 +38,21 @@ export function CodeBlock({ code, lang, file, onExpand }: { code: string; lang: 
           <Code2 className="size-3 shrink-0 text-accent" /> <span className="truncate">{file}</span>
         </span>
         {onExpand && (
-          <button onClick={onExpand} className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 text-[11.5px] uppercase tracking-widest text-accent transition hover:text-white">
+          <button
+            onClick={onExpand}
+            className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 text-[11.5px] tracking-widest text-accent uppercase transition hover:text-white"
+          >
             <Maximize2 className="size-3" /> open file
           </button>
         )}
       </div>
-      <div className="code-shiki code-shiki-sm max-h-72 overflow-auto">
-        {html != null
+      <div tabIndex={0} className="code-shiki code-shiki-sm max-h-72 overflow-auto">
+        {html != null ? (
           // Safe: Shiki's escaped output of our own source text.
-          ? <div dangerouslySetInnerHTML={{ __html: html }} />
-          : <pre className="px-4 py-3 text-[13px] leading-[1.6] text-white/70">{code}</pre>}
+          <div dangerouslySetInnerHTML={{ __html: html }} />
+        ) : (
+          <pre className="px-4 py-3 text-[13px] leading-[1.6] text-white/70">{code}</pre>
+        )}
       </div>
     </div>
   )

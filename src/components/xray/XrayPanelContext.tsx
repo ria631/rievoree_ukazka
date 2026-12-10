@@ -11,10 +11,7 @@ export type XrayTab = "calls" | "pipeline" | "rls" | "sql" | "code" | "arch"
 
 /** What the full-screen code view shows: this page's file, one element's code
  *  (several related files as tabs, each focused on its block), or one file. */
-export type CodeOpen =
-  | { kind: "page" }
-  | { kind: "target"; target: CodeTarget }
-  | { kind: "file"; file: string }
+type CodeOpen = { kind: "page" } | { kind: "target"; target: CodeTarget } | { kind: "file"; file: string }
 
 interface XrayPanelState {
   open: boolean
@@ -47,16 +44,37 @@ export function XrayPanelProvider({ children }: { children: ReactNode }) {
   const [rlsRunToken, setRlsRunToken] = useState(0)
   const [code, setCode] = useState<CodeOpen | null>(null)
   const [inspecting, setInspecting] = useState(false)
-  const openTo = useCallback((t: XrayTab) => { setTab(t); setOpen(true) }, [])
-  const runRls = useCallback(() => { setTab("rls"); setOpen(true); setRlsRunToken((n) => n + 1) }, [])
-  const openCode = useCallback((c: CodeOpen) => { setInspecting(false); setCode(c) }, [])
+  const openTo = useCallback((t: XrayTab) => {
+    setTab(t)
+    setOpen(true)
+  }, [])
+  const runRls = useCallback(() => {
+    setTab("rls")
+    setOpen(true)
+    setRlsRunToken((n) => n + 1)
+  }, [])
+  const openCode = useCallback((c: CodeOpen) => {
+    setInspecting(false)
+    setCode(c)
+  }, [])
   const closeCode = useCallback(() => setCode(null), [])
   const setCodeFullscreen = useCallback((on: boolean) => setCode(on ? { kind: "page" } : null), [])
   const value = useMemo(
     () => ({
-      open, tab, setOpen, setTab, openTo, rlsRunToken, runRls,
-      code, openCode, closeCode, codeFullscreen: code !== null, setCodeFullscreen,
-      inspecting, setInspecting,
+      open,
+      tab,
+      setOpen,
+      setTab,
+      openTo,
+      rlsRunToken,
+      runRls,
+      code,
+      openCode,
+      closeCode,
+      codeFullscreen: code !== null,
+      setCodeFullscreen,
+      inspecting,
+      setInspecting,
     }),
     [open, tab, openTo, rlsRunToken, runRls, code, openCode, closeCode, setCodeFullscreen, inspecting],
   )

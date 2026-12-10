@@ -20,8 +20,8 @@ services:
       # Supabase via host.docker.internal.
       SUPABASE_URL: ${WORKER_SUPABASE_URL:-http://host.docker.internal:54321}
       SUPABASE_SERVICE_ROLE_KEY: ${WORKER_SERVICE_ROLE_KEY:-}
-      # Optional human-stable worker identity for the X-ray "who holds this job"
-      # view; defaults to <container-hostname>#<pid> when unset.
+      # Optional readable worker name, shown as the job's holder in the X-ray
+      # pipeline view; defaults to <container-hostname>#<pid> when unset.
       WORKER_ID: ${WORKER_ID:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"

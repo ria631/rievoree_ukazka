@@ -17,7 +17,8 @@
 //
 //   → 200 { access_token, refresh_token, expires_in, email }
 //   → 400 bad e-mail / unknown identity · 403 not a demo session ·
-//     429 too many from this address (public.demo_session_gate decides)
+//     429 too many from this address, or from everyone together
+//     (public.demo_session_gate decides)
 //
 // Only the four demo identities can ever be issued; a real account's JWT gets
 // 403, and the gate rate-limits per address (hashed with a server secret, so
@@ -26,14 +27,23 @@
 import { createClient } from "jsr:@supabase/supabase-js@2"
 
 // Self-contained on purpose (no ../_shared import): the file can be pasted into
-// the dashboard's function editor as is.
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+// the dashboard's function editor as is. The helpers are exported for
+// index_test.ts.
+// Browsers may call this only from the site itself (and from localhost while
+// developing); DEMO_ALLOWED_ORIGINS adds more, comma-separated.
+const SITE = "https://rievoree-ukazka.vercel.app"
+const EXTRA_ORIGINS = (Deno.env.get("DEMO_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean)
+export function corsFor(req: Request): Record<string, string> {
+  const origin = req.headers.get("origin") ?? ""
+  const allowed = origin === SITE || EXTRA_ORIGINS.includes(origin)
+    || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+  return {
+    ...(allowed ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  }
 }
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } })
 const log = (component: string, level: "info" | "error", msg: string, extra?: unknown) =>
   console.log(JSON.stringify({ ts: new Date().toISOString(), level, component, msg, ...(extra ? { extra } : {}) }))
 
@@ -48,16 +58,28 @@ const GUEST = "demo@demo.local"
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } }
 
-/** The caller's address, hashed with a server secret — enough to rate-limit, useless to anyone else. */
-async function addressHash(req: Request): Promise<string> {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim()
-    || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "unknown"
+/** The caller's address. Cloudflare sets cf-connecting-ip itself, so a client
+ *  can't choose it; the forwarded-for chain is only a fallback, and the gate's
+ *  ceiling for all addresses together limits what a forged one can do. */
+export function clientAddress(req: Request): { ip: string; source: "cf" | "forwarded" | "none" } {
+  const cf = (req.headers.get("cf-connecting-ip") ?? "").trim()
+  if (cf) return { ip: cf, source: "cf" }
+  const forwarded = (req.headers.get("x-forwarded-for") ?? "").split(",").map((p) => p.trim()).filter(Boolean)
+  if (forwarded.length) return { ip: forwarded[0], source: "forwarded" }
+  return { ip: "unknown", source: "none" }
+}
+
+/** The address hashed with a server secret — enough to rate-limit, useless to anyone else. */
+export async function addressHash(ip: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}|${SERVICE_ROLE_KEY}`))
   return [...new Uint8Array(digest)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("")
 }
 
 Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS })
+  const cors = corsFor(req)
+  const json = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } })
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors })
   if (req.method !== "POST") return json(405, { error: "method not allowed" })
 
   const body = await req.json().catch(() => null) as Record<string, unknown> | null
@@ -89,9 +111,10 @@ Deno.serve(async (req) => {
     kind = "enter"
   }
 
+  const address = clientAddress(req)
   try {
     const { data: verdict, error: gateErr } = await admin.rpc("demo_session_gate", {
-      p_kind: kind, p_ip_hash: await addressHash(req), p_email: email,
+      p_kind: kind, p_ip_hash: await addressHash(address.ip), p_email: email,
     })
     if (gateErr) throw new Error(`gate: ${gateErr.message}`)
     if (verdict === "rate_limited") return json(429, { error: "Too many demo sessions from here — try again in a few minutes." })
@@ -106,7 +129,7 @@ Deno.serve(async (req) => {
     const session = verified?.session
     if (otpErr || !session) throw new Error(`verify: ${otpErr?.message ?? "no session"}`)
 
-    log(COMPONENT, "info", kind, { as })
+    log(COMPONENT, "info", kind, { as, address_from: address.source })
     return json(200, {
       access_token: session.access_token,
       refresh_token: session.refresh_token,

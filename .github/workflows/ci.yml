@@ -18,10 +18,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint    # ESLint (hooks rules, TS recommended)
-      - run: npm test        # vitest: the reporting maths (KPIs, rent roll, aging, CSV)
-      - run: npm run build   # tsc -b && vite build
-      - run: node scripts/check-code-map.mjs   # every "show me the code" target exists
+      - run: npm run lint # ESLint (hooks rules, TS recommended)
+      - run: npm run format:check # Prettier (supabase/ and worker/ keep deno fmt)
+      - run: npm run knip # no unused files, exports or dependencies
+      - run: npm test # vitest: reporting maths, file reading, the X-ray code map
+      - run: node scripts/site-facts.mjs --check # test and migration counts on the landing page and in the README
+      - run: npm run build # tsc -b && vite build
+      - run: node --experimental-strip-types --no-warnings scripts/check-code-map.mjs # every "show me the code" target exists
 
   worker:
     name: Deno — worker tests + edge function type-check
@@ -39,6 +42,46 @@ jobs:
         env:
           DENO_NO_PACKAGE_JSON: "1"
         run: deno check --node-modules-dir=none supabase/functions/*/index.ts
+      - name: Test the shared file reader (webhook side)
+        env:
+          DENO_NO_PACKAGE_JSON: "1"
+        run: deno test --node-modules-dir=none supabase/functions/_shared/
+      - name: Test the demo sign-in helpers
+        env:
+          DENO_NO_PACKAGE_JSON: "1"
+        run: deno test --node-modules-dir=none --allow-env supabase/functions/demo-session/
+
+  e2e:
+    name: Browser tests and data flows (Playwright on WebKit, axe, Excel; uploads through review)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.2.0
+      - run: npm ci
+      - name: Start local stack (with the edge functions the demo gate needs)
+        env:
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID: ci
+          SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET: ci
+          SUPABASE_AUTH_EXTERNAL_GITHUB_CLIENT_ID: ci
+          SUPABASE_AUTH_EXTERNAL_GITHUB_SECRET: ci
+        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
+      - name: Data flows (sign-up, uploads, review, webhook, spreadsheet link, auto-approve)
+        run: npm run e2e:flows
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run build:e2e
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
 
   migration-safety:
     name: Migration-safety scanner
@@ -54,7 +97,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: 3.2.0   # pinned: "latest" broke CI when [inbucket] became [local_smtp]
+          version: 3.2.0 # pinned: "latest" broke CI when [inbucket] became [local_smtp]
       # Provider secrets referenced by config.toml via env() — dummy values so
       # the local stack boots (OAuth isn't exercised by the tests).
       - name: Start local stack
@@ -66,3 +109,7 @@ jobs:
         run: supabase start -x studio,imgproxy,vector,logflare,supavisor,postgres-meta
       - name: Run pgTAP suite
         run: supabase test db
+      - name: Database types match the migrations
+        run: |
+          supabase gen types typescript --local --schema public | sed '1{/^$/d}' > src/lib/database.types.ts
+          git diff --exit-code src/lib/database.types.ts

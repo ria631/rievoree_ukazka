@@ -6,7 +6,7 @@ import { useMyEntities, useCreateEntity, useRenameEntity, useDeleteEntity } from
 import type { ProvisionMode } from "@/lib/auth/mfa"
 
 /**
- * Manage your own entities (personal sandboxes): create more (cloned demo data
+ * Manage your own entities (the companies of your workspace): create more (cloned demo data
  * or empty), rename, or delete. Scoped to entities you own — server RPCs enforce
  * it — so the showcase tenants are never touched.
  */
@@ -36,14 +36,13 @@ export function EntityManager() {
     "rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-accent/50"
 
   return (
-    <section className="mt-8 max-w-2xl rounded-xl bg-card p-6 shadow-soft ring-1 ring-border md:p-7">
+    <section className="shadow-soft mt-8 max-w-2xl rounded-xl bg-card p-6 ring-1 ring-border md:p-7">
       <div className="flex items-center gap-2">
         <Boxes className="size-4 text-accent" />
-        <h2 className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Your entities</h2>
+        <h2 className="font-mono text-xs tracking-widest text-muted-foreground uppercase">Your companies</h2>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Each entity is an isolated set of books. Create more sandboxes, rename or delete them —
-        only the ones you own.
+        Each company is its own private set of books. Create more, and rename or delete the ones you own.
       </p>
 
       {/* List */}
@@ -51,32 +50,64 @@ export function EntityManager() {
         {isLoading ? (
           <p className="font-mono text-xs text-muted-foreground">loading…</p>
         ) : (entities?.length ?? 0) === 0 ? (
-          <p className="font-mono text-xs text-muted-foreground">No entities yet — create one below.</p>
+          <p className="font-mono text-xs text-muted-foreground">No companies yet — create one below.</p>
         ) : (
           entities!.map((e) => (
             <div key={e.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
               {editId === e.id ? (
                 <>
-                  <input autoFocus value={editName} onChange={(ev) => setEditName(ev.target.value)}
-                    className={cn(inputClass, "flex-1")} />
-                  <button onClick={() => saveRename(e.id)} aria-label="Save name"
-                    className="rounded-md p-2 text-accent hover:bg-accent/10"><Check className="size-4" /></button>
-                  <button onClick={() => setEditId(null)} aria-label="Cancel"
-                    className="rounded-md p-2 text-muted-foreground hover:bg-foreground/[0.05]"><X className="size-4" /></button>
+                  <input
+                    autoFocus
+                    value={editName}
+                    onChange={(ev) => setEditName(ev.target.value)}
+                    className={cn(inputClass, "flex-1")}
+                  />
+                  <button
+                    onClick={() => saveRename(e.id)}
+                    aria-label="Save name"
+                    className="rounded-md p-2 text-accent hover:bg-accent/10"
+                  >
+                    <Check className="size-4" />
+                  </button>
+                  <button
+                    onClick={() => setEditId(null)}
+                    aria-label="Cancel"
+                    className="rounded-md p-2 text-muted-foreground hover:bg-foreground/[0.05]"
+                  >
+                    <X className="size-4" />
+                  </button>
                 </>
               ) : (
                 <>
                   <span className="flex-1 truncate font-mono text-sm">{e.name}</span>
-                  <button onClick={() => { setEditId(e.id); setEditName(e.name) }} aria-label="Rename"
-                    className="rounded-md p-2 text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground"><Pencil className="size-4" /></button>
+                  <button
+                    onClick={() => {
+                      setEditId(e.id)
+                      setEditName(e.name)
+                    }}
+                    aria-label="Rename"
+                    className="rounded-md p-2 text-muted-foreground transition hover:bg-foreground/[0.05] hover:text-foreground"
+                  >
+                    <Pencil className="size-4" />
+                  </button>
                   {confirmId === e.id ? (
-                    <button onClick={() => { remove.mutate(e.id); setConfirmId(null) }}
-                      className="rounded-md bg-destructive/15 px-2 py-1.5 font-mono text-[11.5px] uppercase tracking-wider text-destructive">
+                    <button
+                      onClick={() => {
+                        remove.mutate(e.id)
+                        setConfirmId(null)
+                      }}
+                      className="rounded-md bg-destructive/15 px-2 py-1.5 font-mono text-[11.5px] tracking-wider text-destructive uppercase"
+                    >
                       Confirm delete
                     </button>
                   ) : (
-                    <button onClick={() => setConfirmId(e.id)} aria-label="Delete"
-                      className="rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"><Trash2 className="size-4" /></button>
+                    <button
+                      onClick={() => setConfirmId(e.id)}
+                      aria-label="Delete"
+                      className="rounded-md p-2 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
                   )}
                 </>
               )}
@@ -86,21 +117,43 @@ export function EntityManager() {
       </div>
 
       {/* Create */}
-      <form onSubmit={submitCreate} className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-end">
+      <form
+        onSubmit={submitCreate}
+        className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-end"
+      >
         <label className="flex flex-1 flex-col gap-1.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">New entity name</span>
-          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. My second company" className={inputClass} />
-        </label>
-        <label className="flex flex-col gap-1.5">
-          <span className="font-mono text-[11.5px] uppercase tracking-widest text-muted-foreground">Data</span>
-          <SimpleSelect
-            size="default" className="w-full sm:w-44" aria-label="Starting data"
-            value={newMode} onValueChange={(v) => setNewMode(v as ProvisionMode)}
-            options={[{ value: "own", label: "Empty" }, { value: "demo", label: "Clone demo data" }]}
+          <span className="font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase">
+            New company name
+          </span>
+          <input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="e.g. My second company"
+            maxLength={80}
+            className={inputClass}
           />
         </label>
-        <button type="submit" disabled={create.isPending || !newName.trim()}
-          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-widest text-accent-foreground transition hover:brightness-110 disabled:opacity-50">
+        <label className="flex flex-col gap-1.5">
+          <span className="font-mono text-[11.5px] tracking-widest text-muted-foreground uppercase">
+            Data
+          </span>
+          <SimpleSelect
+            size="default"
+            className="w-full sm:w-44"
+            aria-label="Starting data"
+            value={newMode}
+            onValueChange={(v) => setNewMode(v as ProvisionMode)}
+            options={[
+              { value: "own", label: "Empty" },
+              { value: "demo", label: "Clone demo data" },
+            ]}
+          />
+        </label>
+        <button
+          type="submit"
+          disabled={create.isPending || !newName.trim()}
+          className="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-5 py-2.5 font-mono text-xs font-bold tracking-widest text-accent-foreground uppercase transition hover:brightness-110 disabled:opacity-50"
+        >
           <Plus className="size-4" /> {create.isPending ? "Creating…" : "Create"}
         </button>
       </form>

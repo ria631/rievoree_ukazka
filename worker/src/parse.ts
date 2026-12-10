@@ -3,12 +3,12 @@ import * as XLSX from "xlsx";
 import { sanitizeCell } from "./sanitize.ts";
 import type { Ruleset } from "./rules.ts";
 
-export type FileKind = "csv" | "xlsx";
+type FileKind = "csv" | "xlsx";
 
 // One row destined for journal_staging. Text fields are sanitized; amounts/date
 // are coerced (NULL when unparseable — the DB transform records that as a
 // validation_error rather than rejecting the row).
-export interface ParsedRow {
+interface ParsedRow {
   row_num: number;
   account_code: string | null;
   txn_date: string | null; // ISO YYYY-MM-DD
@@ -19,7 +19,7 @@ export interface ParsedRow {
   raw: Record<string, string>; // original row verbatim, for audit/reprocessing
 }
 
-export interface ParseResult {
+interface ParseResult {
   rows: ParsedRow[];
   headers: string[];
   mappedFields: string[]; // canonical fields successfully resolved from headers

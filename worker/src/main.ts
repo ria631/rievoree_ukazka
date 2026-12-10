@@ -1,10 +1,10 @@
 /**
- * ETL worker — the ingest_queue consumer (Phase 2/3).
+ * ETL worker — the ingest_queue consumer.
  *
  * Loop: claim one job (FOR UPDATE SKIP LOCKED, with stale-lease reclaim), fetch
  * + parse + sanitize the file, then run staging-insert → transform_batch →
- * detect_anomalies in ONE transaction. load_batch is NOT run here — the batch
- * stops at 'awaiting_review' for the manager-approval step (auth phase).
+ * detect_anomalies in ONE transaction. load_batch is NOT run here: the batch
+ * stops at 'awaiting_review' until a manager approves it.
  *
  * Resilient at startup: if the DB is not up yet it logs and retries instead of
  * crash-looping the container.

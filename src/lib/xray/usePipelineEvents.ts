@@ -2,7 +2,7 @@ import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
 
 /**
- * public.pipeline_events row (migration 13). The visible backstage timeline:
+ * public.pipeline_events row (20260610000004_pipeline_events_and_refresh_queue). The visible backstage timeline:
  * the trigger chain / approve_batch / pg_cron / pg_net all emit here.
  */
 export interface PipelineEvent {
@@ -72,28 +72,22 @@ export function usePipelineEvents(): {
       .then(({ data }) => {
         if (!active || !data) return
         setEntityNames(
-          Object.fromEntries(
-            (data as { id: string; name: string }[]).map((e) => [e.id, e.name]),
-          ),
+          Object.fromEntries((data as { id: string; name: string }[]).map((e) => [e.id, e.name])),
         )
       })
 
     const channel = supabase
       .channel(`xray-pipeline-${epoch}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "pipeline_events" },
-        (payload) => {
-          const row = payload.new as Partial<PipelineEvent> | undefined
-          // Realtime payloads can arrive without the full row (RLS / replica
-          // identity); only append a complete event, never crash the timeline.
-          if (row && row.id != null && row.entity_id != null) {
-            setEvents((cur) => [row as PipelineEvent, ...cur].slice(0, 100))
-          } else {
-            console.debug("[xray] incomplete realtime payload", payload)
-          }
-        },
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "pipeline_events" }, (payload) => {
+        const row = payload.new as Partial<PipelineEvent> | undefined
+        // Realtime payloads can arrive without the full row (RLS / replica
+        // identity); only append a complete event, never crash the timeline.
+        if (row && row.id != null && row.entity_id != null) {
+          setEvents((cur) => [row as PipelineEvent, ...cur].slice(0, 100))
+        } else {
+          console.debug("[xray] incomplete realtime payload", payload)
+        }
+      })
       .subscribe((s) => {
         if (!active) return
         if (s === "SUBSCRIBED") setStatus("subscribed")

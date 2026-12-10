@@ -24,6 +24,8 @@
 // for Storage I/O only.
 // ============================================================================
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2"
+import { sha256Hex } from "../_shared/crypto.ts"
+import { CORS, json, log, UUID_RE } from "../_shared/http.ts"
 
 // Untyped schema (no generated types here): any client the factory returns fits.
 // deno-lint-ignore no-explicit-any
@@ -35,34 +37,7 @@ const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 
 const BUCKET = "ingest"
 const PREFIX = `${BUCKET}/` // storage_path is bucket-qualified; object keys are not
-const UUID_RE =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-const CORS = {
-  // JWT-authorized API (no cookies), so a wildcard origin is safe here; tighten
-  // to the deployed frontend origin at deploy time if desired.
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-}
-
-function log(level: "info" | "warn" | "error", msg: string, extra?: unknown) {
-  console.log(JSON.stringify({
-    ts: new Date().toISOString(),
-    level,
-    component: "ingest-submit",
-    msg,
-    ...(extra ? { extra } : {}),
-  }))
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...CORS, "Content-Type": "application/json" },
-  })
-}
+const COMPONENT = "ingest-submit"
 
 // Last path segment, stripped to a safe, bounded charset. Defends the object
 // key against traversal ("../") and odd characters in user-supplied names.
@@ -70,13 +45,6 @@ function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).pop() ?? "upload"
   const cleaned = base.replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 120)
   return cleaned.length ? cleaned : "upload"
-}
-
-async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", bytes as Uint8Array<ArrayBuffer>)
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("")
 }
 
 // Content sniff — trust real bytes over the client-declared MIME type.
@@ -154,7 +122,7 @@ Deno.serve(async (req) => {
     }
     return json(400, { error: "unknown action; expected 'create' or 'finalize'" })
   } catch (err) {
-    log("error", "unhandled error", {
+    log(COMPONENT, "error", "unhandled error", {
       action,
       uid: user.id,
       error: err instanceof Error ? err.message : String(err),
@@ -186,7 +154,7 @@ async function handleCreate(
   const { data: entity, error: entityErr } = await userClient
     .from("entities").select("id").eq("id", entityId).maybeSingle()
   if (entityErr) {
-    log("error", "entity visibility check failed", { uid, entityId, error: entityErr.message })
+    log(COMPONENT, "error", "entity visibility check failed", { uid, entityId, error: entityErr.message })
     return json(500, { error: "internal error" })
   }
   if (!entity) {
@@ -198,7 +166,7 @@ async function handleCreate(
   const { data: me, error: meErr } = await userClient
     .from("profiles").select("role, is_demo").eq("id", uid).maybeSingle()
   if (meErr) {
-    log("error", "profile check failed", { uid, error: meErr.message })
+    log(COMPONENT, "error", "profile check failed", { uid, error: meErr.message })
     return json(500, { error: "internal error" })
   }
   if (!me || me.is_demo) {
@@ -212,11 +180,11 @@ async function handleCreate(
   const { data, error } = await adminClient
     .storage.from(BUCKET).createSignedUploadUrl(objectKey)
   if (error || !data) {
-    log("error", "createSignedUploadUrl failed", { uid, entityId, error: error?.message })
+    log(COMPONENT, "error", "createSignedUploadUrl failed", { uid, entityId, error: error?.message })
     return json(500, { error: "could not create upload url" })
   }
 
-  log("info", "upload url issued", { uid, entityId, objectKey })
+  log(COMPONENT, "info", "upload url issued", { uid, entityId, objectKey })
   return json(200, {
     bucket: BUCKET,
     object_key: objectKey,
@@ -260,14 +228,14 @@ async function handleFinalize(
   const { data: blob, error: dlErr } = await adminClient
     .storage.from(BUCKET).download(objectKey)
   if (dlErr || !blob) {
-    log("warn", "object not found at finalize", { uid, entityId, objectKey, error: dlErr?.message })
+    log(COMPONENT, "warn", "object not found at finalize", { uid, entityId, objectKey, error: dlErr?.message })
     return json(404, { error: "uploaded object not found" })
   }
   const bytes = new Uint8Array(await blob.arrayBuffer())
 
   const kind = sniff(bytes)
   if (!kind) {
-    log("warn", "unsupported content rejected", { uid, entityId, objectKey })
+    log(COMPONENT, "warn", "unsupported content rejected", { uid, entityId, objectKey })
     await discard(adminClient, objectKey)
     return json(415, { error: "unsupported file content; expected XLSX or CSV" })
   }
@@ -285,7 +253,7 @@ async function handleFinalize(
   })
   if (error) {
     const status = rpcErrorStatus(error.code)
-    log(status >= 500 ? "error" : "warn", "submit_batch rejected", {
+    log(COMPONENT, status >= 500 ? "error" : "warn", "submit_batch rejected", {
       uid, entityId, objectKey, kind, code: error.code, error: error.message,
     })
     await discard(adminClient, objectKey)
@@ -293,7 +261,7 @@ async function handleFinalize(
   }
 
   const result = data as { status?: string; batch_id?: string }
-  log("info", "batch finalized", { uid, entityId, kind, status: result?.status, batchId: result?.batch_id })
+  log(COMPONENT, "info", "batch finalized", { uid, entityId, kind, status: result?.status, batchId: result?.batch_id })
   if (result?.status === "duplicate") {
     await discard(adminClient, objectKey) // the earlier batch keeps its own copy
     return json(409, { status: "duplicate", batch_id: result.batch_id })
@@ -304,5 +272,5 @@ async function handleFinalize(
 /** Removes an uploaded object that no batch will reference. Best effort. */
 async function discard(adminClient: DbClient, objectKey: string) {
   const { error } = await adminClient.storage.from(BUCKET).remove([objectKey])
-  if (error) log("warn", "could not remove unused upload", { objectKey, error: error.message })
+  if (error) log(COMPONENT, "warn", "could not remove unused upload", { objectKey, error: error.message })
 }

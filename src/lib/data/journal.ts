@@ -21,7 +21,7 @@ export const docLabel = (t: string) => DOC_TYPES.find((d) => d.key === t)?.label
 /** Documents posted per month, by type (stacked chart rows). */
 export function volumeByMonth(summary: JournalMonth[], months: string[]): Record<string, number | string>[] {
   const idx = new Map(months.map((m, i) => [m, i]))
-  const out = months.map((month) => ({ month } as Record<string, number | string>))
+  const out = months.map((month) => ({ month }) as Record<string, number | string>)
   for (const s of summary) {
     const i = idx.get(mk(s.period))
     if (i == null) continue
@@ -30,18 +30,37 @@ export function volumeByMonth(summary: JournalMonth[], months: string[]): Record
   return out
 }
 
-export interface TbRow { code: string; name: string; type: string; debit: number; credit: number }
+export interface TbRow {
+  code: string
+  name: string
+  type: string
+  debit: number
+  credit: number
+}
 
 /** Trial balance (turnovers) of the selected months: every account's debits and credits. */
-export function trialBalance(rows: ReportRow[], months: Set<string>): { lines: TbRow[]; debit: number; credit: number } {
+export function trialBalance(
+  rows: ReportRow[],
+  months: Set<string>,
+): { lines: TbRow[]; debit: number; credit: number } {
   const m = new Map<string, TbRow>()
   for (const r of rows) {
     if (!months.has(mk(r.period))) continue
-    const t = m.get(r.account_code) ?? { code: r.account_code, name: r.account_name, type: r.account_type, debit: 0, credit: 0 }
+    const t = m.get(r.account_code) ?? {
+      code: r.account_code,
+      name: r.account_name,
+      type: r.account_type,
+      debit: 0,
+      credit: 0,
+    }
     t.debit += r.debit
     t.credit += r.credit
     m.set(r.account_code, t)
   }
   const lines = [...m.values()].sort((a, b) => a.code.localeCompare(b.code))
-  return { lines, debit: lines.reduce((s, l) => s + l.debit, 0), credit: lines.reduce((s, l) => s + l.credit, 0) }
+  return {
+    lines,
+    debit: lines.reduce((s, l) => s + l.debit, 0),
+    credit: lines.reduce((s, l) => s + l.credit, 0),
+  }
 }

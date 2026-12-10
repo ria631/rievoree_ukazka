@@ -6,26 +6,25 @@ import {
   redirect,
 } from "@tanstack/react-router"
 import { AppShell, NotFoundScreen } from "./AppShell"
-// Public / auth pages load eagerly — they're the entry point and lightweight
-// (no charts), so the first paint of the landing stays instant.
+import { safeRedirect } from "@/lib/auth/redirect"
 import { Landing } from "@/pages/Landing"
-import { Login } from "@/pages/Login"
-import { Register } from "@/pages/Register"
-import { ResetPassword } from "@/pages/ResetPassword"
-import { About } from "@/pages/About"
+import { prefetchFor, warm } from "@/lib/queryClient"
+import { reportQuery } from "@/lib/data/useReport"
+import { budgetQuery } from "@/lib/data/useBudget"
+import { rentRollQuery } from "@/lib/data/useRentRoll"
+import { entitiesQuery } from "@/lib/data/useEntities"
+import { invoiceMonthlyQuery, openItemsQuery } from "@/lib/data/useInvoices"
+import { cashActualQuery, cashBudgetQuery } from "@/lib/data/useCash"
+import { journalSummaryQuery } from "@/lib/data/useJournal"
 
 /**
  * Code-based route tree (no codegen): every page under one shell.
  *
- * Performance: the product pages pull the heavy libraries (recharts, nivo,
- * tanstack-table). They're lazy-loaded per route via `lazyRouteComponent`, so a
- * visitor landing on `/` (or any auth page) never downloads chart code until
- * they actually open the app. This keeps the initial bundle — and the first
- * impression — small and fast.
+ * Performance: only the landing is in the first bundle. Every other page is a
+ * lazy route, so a visitor on `/` never downloads chart code. Each report
+ * route's loader starts its queries at once (`prefetchFor`), so the data
+ * arrives alongside the page's code instead of after it.
  */
-const lazy = (loader: () => Promise<Record<string, unknown>>, name: string) =>
-  lazyRouteComponent(loader as never, name as never)
-
 const rootRoute = createRootRoute({ component: AppShell, notFoundComponent: NotFoundScreen })
 
 const routes = [
@@ -33,33 +32,116 @@ const routes = [
   createRoute({
     getParentRoute: () => rootRoute,
     path: "/login",
-    component: Login,
+    component: lazyRouteComponent(() => import("@/pages/Login"), "Login"),
     validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
-      redirect: typeof search.redirect === "string" ? search.redirect : undefined,
+      redirect: typeof search.redirect === "string" ? safeRedirect(search.redirect) : undefined,
     }),
   }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/register", component: Register }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/reset-password", component: ResetPassword }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/about", component: About }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/dashboard", component: lazy(() => import("@/pages/Dashboard"), "Dashboard") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/ingest", component: lazy(() => import("@/pages/Ingest"), "Ingest") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/pl", component: lazy(() => import("@/pages/Pl"), "Pl") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/rent-roll", component: lazy(() => import("@/pages/RentRoll"), "RentRoll") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/receivables", component: lazy(() => import("@/pages/Receivables"), "Receivables") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/budget-flow", component: lazy(() => import("@/pages/BudgetFlow"), "BudgetFlow") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/forecast", component: lazy(() => import("@/pages/Forecast"), "Forecast") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/journal", component: lazy(() => import("@/pages/Journal"), "Journal") }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/register",
+    component: lazyRouteComponent(() => import("@/pages/Register"), "Register"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/reset-password",
+    component: lazyRouteComponent(() => import("@/pages/ResetPassword"), "ResetPassword"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/about",
+    component: lazyRouteComponent(() => import("@/pages/About"), "About"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/dashboard",
+    component: lazyRouteComponent(() => import("@/pages/Dashboard"), "Dashboard"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(rentRollQuery)),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/ingest",
+    component: lazyRouteComponent(() => import("@/pages/Ingest"), "Ingest"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/pl",
+    component: lazyRouteComponent(() => import("@/pages/Pl"), "Pl"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(budgetQuery)),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/rent-roll",
+    component: lazyRouteComponent(() => import("@/pages/RentRoll"), "RentRoll"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(rentRollQuery), warm(openItemsQuery)),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/receivables",
+    component: lazyRouteComponent(() => import("@/pages/Receivables"), "Receivables"),
+    loader: prefetchFor(
+      warm(entitiesQuery),
+      warm(reportQuery),
+      warm(openItemsQuery),
+      warm(invoiceMonthlyQuery),
+    ),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/budget-flow",
+    component: lazyRouteComponent(() => import("@/pages/BudgetFlow"), "BudgetFlow"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(cashActualQuery), warm(cashBudgetQuery)),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/forecast",
+    component: lazyRouteComponent(() => import("@/pages/Forecast"), "Forecast"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(budgetQuery), warm(rentRollQuery)),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/journal",
+    component: lazyRouteComponent(() => import("@/pages/Journal"), "Journal"),
+    loader: prefetchFor(warm(entitiesQuery), warm(reportQuery), warm(journalSummaryQuery)),
+  }),
   // Old report URLs (pre real-estate model) land on their successors.
-  ...([["/reports", "/receivables"], ["/balance", "/budget-flow"], ["/pivot", "/forecast"], ["/variance", "/journal"], ["/aging", "/rent-roll"]] as const)
-    .map(([from, to]) => createRoute({ getParentRoute: () => rootRoute, path: from, beforeLoad: () => { throw redirect({ to }) } })),
-  createRoute({ getParentRoute: () => rootRoute, path: "/connectors", component: lazy(() => import("@/pages/Connectors"), "Connectors") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/users", component: lazy(() => import("@/pages/Users"), "Users") }),
-  createRoute({ getParentRoute: () => rootRoute, path: "/account", component: lazy(() => import("@/pages/Account"), "Account") }),
+  ...(
+    [
+      ["/reports", "/receivables"],
+      ["/balance", "/budget-flow"],
+      ["/pivot", "/forecast"],
+      ["/variance", "/journal"],
+      ["/aging", "/rent-roll"],
+    ] as const
+  ).map(([from, to]) =>
+    createRoute({
+      getParentRoute: () => rootRoute,
+      path: from,
+      beforeLoad: () => {
+        throw redirect({ to })
+      },
+    }),
+  ),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/connectors",
+    component: lazyRouteComponent(() => import("@/pages/Connectors"), "Connectors"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/users",
+    component: lazyRouteComponent(() => import("@/pages/Users"), "Users"),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/account",
+    component: lazyRouteComponent(() => import("@/pages/Account"), "Account"),
+  }),
 ]
 
 export const router = createRouter({
   routeTree: rootRoute.addChildren(routes),
-  defaultPreload: "intent",          // prefetch a route's chunk on hover/focus
+  defaultPreload: "intent", // prefetch a route's chunk on hover/focus
   defaultPendingComponent: RouteLoading,
   defaultPendingMs: 150,
 })
@@ -68,7 +150,7 @@ export const router = createRouter({
 function RouteLoading() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <span className="inline-flex items-center gap-2.5 rounded-full bg-card px-5 py-3 font-mono text-xs uppercase tracking-widest text-muted-foreground ring-1 ring-border">
+      <span className="inline-flex items-center gap-2.5 rounded-full bg-card px-5 py-3 font-mono text-xs tracking-widest text-muted-foreground uppercase ring-1 ring-border">
         <span className="size-1.5 animate-pulse rounded-full bg-accent" /> loading…
       </span>
     </div>

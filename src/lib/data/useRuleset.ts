@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { supabase } from "@/lib/supabase"
+import { supabase, asJson, fromJson } from "@/lib/supabase"
 import { assertNotDemo } from "@/lib/demoReadOnly"
 import { useAuth } from "@/lib/auth/useAuth"
 
@@ -18,7 +18,7 @@ export interface RulesetRules {
   auto_approve?: boolean
 }
 
-export interface EffectiveRuleset {
+interface EffectiveRuleset {
   rules: RulesetRules
   scope: "entity" | "global"
   version: number | null
@@ -64,7 +64,7 @@ export function useEntityRuleset(entityId: string | undefined) {
       const global = rows.find((r) => r.entity_id === null)
       const chosen = own ?? global
       return {
-        rules: { ...DEFAULT_RULES, ...((chosen?.rules as RulesetRules) ?? {}) },
+        rules: { ...DEFAULT_RULES, ...(fromJson<RulesetRules | null>(chosen?.rules) ?? {}) },
         scope: own ? "entity" : "global",
         version: (chosen?.version as number | undefined) ?? null,
       }
@@ -78,9 +78,10 @@ export function useSaveRuleset(entityId: string | undefined) {
   return useMutation({
     mutationFn: async (rules: RulesetRules) => {
       await assertNotDemo()
+      if (!entityId) throw new Error("Choose a company first.")
       const { data, error } = await supabase.rpc("set_entity_ruleset", {
         p_entity_id: entityId,
-        p_rules: rules,
+        p_rules: asJson(rules),
       })
       if (error) throw error
       return data

@@ -13,13 +13,15 @@
 //   POST /functions/v1/connector-webhook?id=<connector_id>
 //   Header:  x-signature: sha256=<hex hmac of the raw request body>
 //   Header:  x-delivery-id: <optional unique id; else we hash the body>
-//   Body:    text/csv  → the CSV itself
+//   Body:    text/csv  → the CSV itself (comma, semicolon or tab separated)
 //            application/json → { period?: "YYYY-MM-DD", csv?: "...", rows?: [...] }
+//   Answer:  201 created · 200 duplicate (same delivery id or same file again)
+//            400 payload the pipeline can't read · 401 signature · 409 paused
 // ============================================================================
 import { createClient } from "jsr:@supabase/supabase-js@2"
 import {
   CORS, json, log, UUID_RE, hmacHex, timingSafeEqual, sha256Hex,
-  parseCsv, dominantPeriod, type StagingRow,
+  parseCsv, normalizeJsonRows, dominantPeriod, type StagingRow,
 } from "../_shared/connectors.ts"
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!
@@ -104,7 +106,7 @@ Deno.serve(async (req) => {
       const body = JSON.parse(rawBody) as Record<string, unknown>
       if (typeof body.period === "string") period = body.period
       if (typeof body.csv === "string") rows = parseCsv(body.csv)
-      else if (Array.isArray(body.rows)) rows = body.rows as StagingRow[]
+      else if (Array.isArray(body.rows)) rows = normalizeJsonRows(body.rows)
       else return json(400, { error: "json body needs `csv` (string) or `rows` (array)" })
     } else {
       rows = parseCsv(rawBody) // treat as raw CSV
@@ -130,8 +132,15 @@ Deno.serve(async (req) => {
     p_rows: rows,
   })
   if (error) {
-    log(COMPONENT, "error", "ingest_connector_rows failed", { connectorId, error: error.message })
-    await admin.rpc("mark_connector_error", { p_connector_id: connectorId, p_error: error.message })
+    // A payload the database refuses (bad values, wrong shape) is the sender's
+    // to fix: 400, and the connector keeps working. Anything else is ours: 500,
+    // and the connector shows the error until the next delivery succeeds.
+    if (/^22/.test(error.code ?? "")) {
+      log(COMPONENT, "warn", "payload refused", { connectorId, code: error.code })
+      return json(400, { error: error.message })
+    }
+    log(COMPONENT, "error", "ingest_connector_rows failed", { connectorId, code: error.code, error: error.message })
+    await admin.rpc("mark_connector_error", { p_connector_id: connectorId, p_error: "the last delivery could not be stored — it will work again with the next one" })
     return json(500, { error: "ingestion failed" })
   }
 

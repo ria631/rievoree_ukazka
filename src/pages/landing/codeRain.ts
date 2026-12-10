@@ -7,11 +7,12 @@
  * the report it ends up in. Real statements from the migrations. Then it
  * falls back into the rain, and again.
  *
- * Cost, on purpose: one 2D canvas for the rain at 3/4 resolution, ~24 frames
- * a second on a timer (none while the page scrolls, out of the layers off
- * screen; visibility from scroll position, not IntersectionObserver), each frame a translucent fill plus one glyph per falling column;
- * the money/code has its own small canvas, redrawn only in the cells that
- * change. Nothing runs while the hero is off screen or the tab is hidden.
+ * Cost, on purpose: one 2D canvas for the rain at 3/4 resolution, ~30 frames
+ * a second on a timer (paused while the page scrolls), each frame a
+ * translucent fill plus one glyph per falling column; the money/code has its
+ * own small canvas, redrawn only in the cells that change. Nothing runs while
+ * the hero is off screen (judged from the scroll position) or the tab is
+ * hidden.
  * Reduced motion: one still frame with the note.
  */
 import { KEYWORDS, SRC, excerpt } from "./repoSource"
@@ -22,7 +23,7 @@ import loadSql from "../../../supabase/migrations/20261031000001_sheet_link_mont
 
 export type Phase = "build" | "money" | "morph" | "code" | "release" | "rain"
 
-export interface CodeRainOpts {
+interface CodeRainOpts {
   host: HTMLElement // the hero: the rain covers it
   zone: HTMLElement // where the money forms
   fg: HTMLCanvasElement // its own canvas, inside zone
@@ -36,8 +37,22 @@ const FRAME_MS = 33 // the rain's frame period (~30 fps)
 const TUNED_MS = 41 // the frame period the drop speeds were tuned for
 const GC = 50 // columns
 const GR = 23 // rows
-const DUR: Record<Phase, number> = { build: 3000, money: 3000, morph: 2600, code: 4800, release: 1500, rain: 1200 }
-const NEXT: Record<Phase, Phase> = { build: "money", money: "morph", morph: "code", code: "release", release: "rain", rain: "build" }
+const DUR: Record<Phase, number> = {
+  build: 3000,
+  money: 3000,
+  morph: 2600,
+  code: 4800,
+  release: 1500,
+  rain: 1200,
+}
+const NEXT: Record<Phase, Phase> = {
+  build: "money",
+  money: "morph",
+  morph: "code",
+  code: "release",
+  release: "rain",
+  rain: "build",
+}
 
 const C = {
   bg: "#04110F",
@@ -82,25 +97,47 @@ function moneyFace(): Paint[][] {
   }
   const text = (x: number, y: number, s: string, c: string) => [...s].forEach((ch, i) => put(x + i, y, ch, c))
   const note = (x0: number, y0: number, x1: number, y1: number, edge: string, fill: string) => {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const top = y === y0, bot = y === y1, l = x === x0, r = x === x1
-      const ch = top && l ? "╔" : top && r ? "╗" : bot && l ? "╚" : bot && r ? "╝" : top || bot ? "═" : l || r ? "║" : " "
-      put(x, y, ch, edge, fill)
-    }
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const top = y === y0,
+          bot = y === y1,
+          l = x === x0,
+          r = x === x1
+        const ch =
+          top && l
+            ? "╔"
+            : top && r
+              ? "╗"
+              : bot && l
+                ? "╚"
+                : bot && r
+                  ? "╝"
+                  : top || bot
+                    ? "═"
+                    : l || r
+                      ? "║"
+                      : " "
+        put(x, y, ch, edge, fill)
+      }
   }
   // the note underneath, peeking out
   note(4, 0, 49, 12, C.noteBack, C.note)
   // the €500 note
-  const X0 = 0, Y0 = 2, X1 = 45, Y1 = 14
+  const X0 = 0,
+    Y0 = 2,
+    X1 = 45,
+    Y1 = 14
   note(X0, Y0, X1, Y1, C.noteEdge, C.note)
   // guilloche: fine waves across the paper
-  for (let y = Y0 + 1; y < Y1; y++) for (let x = X0 + 1; x < X1; x++) {
-    const v = Math.sin(x * 0.42 + y * 1.1) + Math.sin(x * 0.13 - y * 0.7) * 0.6
-    if (v > 1.25) put(x, y, "~", C.guill)
-    else if (v > 1.0) put(x, y, "·", C.guill)
-  }
+  for (let y = Y0 + 1; y < Y1; y++)
+    for (let x = X0 + 1; x < X1; x++) {
+      const v = Math.sin(x * 0.42 + y * 1.1) + Math.sin(x * 0.13 - y * 0.7) * 0.6
+      if (v > 1.25) put(x, y, "~", C.guill)
+      else if (v > 1.0) put(x, y, "·", C.guill)
+    }
   // a ring of twelve stars around the €
-  const cx = 11, cy = Y0 + 6
+  const cx = 11,
+    cy = Y0 + 6
   for (let y = cy - 2; y <= cy + 2; y++) for (let x = cx - 4; x <= cx + 4; x++) put(x, y, " ", C.star)
   for (let s = 0; s < 12; s++) {
     const a = (s / 12) * Math.PI * 2
@@ -112,7 +149,13 @@ function moneyFace(): Paint[][] {
     "5": ["█████", "█    ", "████ ", "    █", "████ "],
     "0": [" ███ ", "█   █", "█   █", "█   █", " ███ "],
   }
-  ;["5", "0", "0"].forEach((d, i) => DIG[d].forEach((rowS, ry) => [...rowS].forEach((chr, rx) => { if (chr !== " ") put(23 + i * 6 + rx, Y0 + 3 + ry, "█", C.digit) })))
+  ;["5", "0", "0"].forEach((d, i) =>
+    DIG[d].forEach((rowS, ry) =>
+      [...rowS].forEach((chr, rx) => {
+        if (chr !== " ") put(23 + i * 6 + rx, Y0 + 3 + ry, "█", C.digit)
+      }),
+    ),
+  )
   text(X0 + 2, Y0 + 1, "€500", C.num)
   text(X1 - 5, Y0 + 1, "€500", C.num)
   text(24, Y0 + 9, "E U R O", C.noteEdge)
@@ -121,8 +164,12 @@ function moneyFace(): Paint[][] {
 
   // four coins: solid gold, rounded by half blocks top and bottom
   const coin = (x: number, y: number, face: string) => {
-    for (let rx = 1; rx < 6; rx++) { put(x + rx, y, "▄", C.coinEdge); put(x + rx, y + 3, "▀", C.coinEdge) }
-    for (let ry = 1; ry < 3; ry++) for (let rx = 0; rx < 7; rx++) put(x + rx, y + ry, " ", C.coinInk, C.coinEdge)
+    for (let rx = 1; rx < 6; rx++) {
+      put(x + rx, y, "▄", C.coinEdge)
+      put(x + rx, y + 3, "▀", C.coinEdge)
+    }
+    for (let ry = 1; ry < 3; ry++)
+      for (let rx = 0; rx < 7; rx++) put(x + rx, y + ry, " ", C.coinInk, C.coinEdge)
     put(x + 3, y + 1, "€", C.coinInk)
     ;[...face].forEach((chr, k) => put(x + 3 - (face.length > 1 ? 1 : 0) + k, y + 2, chr, C.coinInk))
   }
@@ -131,8 +178,9 @@ function moneyFace(): Paint[][] {
   coin(17, 17, "50")
   coin(25, 18, "20")
   // the month's total beside them, on a dark backing so the rain never runs through it
-  const label = (x: number, y: number, s2: string, c: string) => [...s2.padEnd(13)].forEach((chr, k) => put(x + k, y, chr, c, C.bg))
-  label(35, 17, " RENT · SEP", C.label)
+  const label = (x: number, y: number, s2: string, c: string) =>
+    [...s2.padEnd(13)].forEach((chr, k) => put(x + k, y, chr, c, C.bg))
+  label(35, 17, " SEP REVENUE", C.label)
   label(35, 18, " €501,377", C.num)
   label(35, 19, " 4 companies", C.dim)
   label(35, 20, "", C.dim)
@@ -149,10 +197,18 @@ function line(segs: Seg[], bg = C.cell): Paint[] {
   while (out.length < GC) out.push({ ch: " ", c: C.label, bg })
   return out.slice(0, GC)
 }
-const row = (inner: Seg[]) => line([["│", B], ...inner, [" ".repeat(Math.max(0, GC - 2 - len(inner))), B], ["│", B]])
-const lr = (left: Seg[], right: Seg[]) => row([...left, [" ".repeat(Math.max(1, GC - 2 - len(left) - len(right))), B], ...right])
+const row = (inner: Seg[]) =>
+  line([["│", B], ...inner, [" ".repeat(Math.max(0, GC - 2 - len(inner))), B], ["│", B]])
+const lr = (left: Seg[], right: Seg[]) =>
+  row([...left, [" ".repeat(Math.max(1, GC - 2 - len(left) - len(right))), B], ...right])
 const edge = (l: string, r: string) => line([[l + H.repeat(GC - 2) + r, B]])
-const labelSep = (label: string, c: string) => line([["├─ ", B], [label, c], [" " + H.repeat(Math.max(0, GC - 5 - label.length - 1)), B], ["┤", B]])
+const labelSep = (label: string, c: string) =>
+  line([
+    ["├─ ", B],
+    [label, c],
+    [" " + H.repeat(Math.max(0, GC - 5 - label.length - 1)), B],
+    ["┤", B],
+  ])
 
 /** One line of code → coloured segments: keywords lime, strings teal, comments dim, numbers bright. */
 function highlight(src: string): Seg[] {
@@ -183,7 +239,10 @@ function wrap(l: string, w: number): string[] {
 /** Real lines, their common indent removed, wrapped to the face, exactly n rows. */
 function codeRows(lines: string[], n: number): Paint[][] {
   const ind = Math.min(...lines.filter((l) => l.trim()).map((l) => l.length - l.trimStart().length))
-  const wrapped = lines.map((l) => l.slice(Number.isFinite(ind) ? ind : 0)).flatMap((l) => wrap(l, GC - 4)).slice(0, n)
+  const wrapped = lines
+    .map((l) => l.slice(Number.isFinite(ind) ? ind : 0))
+    .flatMap((l) => wrap(l, GC - 4))
+    .slice(0, n)
   while (wrapped.length < n) wrapped.push("")
   return wrapped.map((l) => row([[" ", B], ...highlight(l)]))
 }
@@ -195,9 +254,26 @@ function codeFace(): Paint[][] {
   const view = SRC.report.split("\n").filter((l) => /^(create view|from |\s+or )/.test(l))
   return [
     edge("┌", "┐"),
-    lr([[" €500", C.digit], [" · rent · Danube Office Park", C.label]], [["as code", C.bar], [" ", B]]),
+    lr(
+      [
+        [" €500", C.digit],
+        [" · rent · Danube Office Park", C.label],
+      ],
+      [
+        ["as code", C.bar],
+        [" ", B],
+      ],
+    ),
     labelSep("1 · THE BANK LINE IT CAME IN AS", C.bar),
-    row([[" 2026-09-03", C.teal], [";", B], ["Danube Office Park", C.plain], [";", B], ["rent 09/26", C.plain], [";", B], ["500,00", C.digit]]),
+    row([
+      [" 2026-09-03", C.teal],
+      [";", B],
+      ["Danube Office Park", C.plain],
+      [";", B],
+      ["rent 09/26", C.plain],
+      [";", B],
+      ["500,00", C.digit],
+    ]),
     labelSep("2 · CHECKED AGAINST ITS HISTORY", C.bar),
     ...codeRows(zscore, 2),
     labelSep("3 · BOOKED INTO THE LEDGER", C.bar),
@@ -206,7 +282,14 @@ function codeFace(): Paint[][] {
     ...codeRows(policy, 3),
     labelSep("5 · AND INTO THE REPORT", C.bar),
     ...codeRows(view, 4),
-    row([[" → ", C.bar], ["REVENUE ", C.label], ["€501,377", C.num], ["  ·  ", B], ["NOI ", C.label], ["€372,911", C.num]]),
+    row([
+      [" → ", C.bar],
+      ["REVENUE ", C.label],
+      ["€501,377", C.num],
+      ["  ·  ", B],
+      ["NOI ", C.label],
+      ["€372,911", C.num],
+    ]),
     row([[" ✓ checked · booked · private · reported", C.up]]),
     edge("└", "┘"),
   ]
@@ -226,7 +309,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   const N = GC * GR
   // which cells the money occupies (the rest stays clear, so the rain shows around it)
   const solid = new Uint8Array(N)
-  for (let i = 0; i < N; i++) { const p = MONEY[(i / GC) | 0][i % GC]; solid[i] = p.ch !== " " || p.bg ? 1 : 0 }
+  for (let i = 0; i < N; i++) {
+    const p = MONEY[(i / GC) | 0][i % GC]
+    solid[i] = p.ch !== " " || p.bg ? 1 : 0
+  }
   const solidCount = solid.reduce((a, b) => a + b, 0)
 
   const rain = document.createElement("canvas")
@@ -235,13 +321,31 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   o.host.prepend(rain)
   const rc0 = rain.getContext("2d", { alpha: false })
   const fc0 = o.fg.getContext("2d")
-  if (!rc0 || !fc0) { rain.remove(); return () => {} }
+  if (!rc0 || !fc0) {
+    rain.remove()
+    return () => {}
+  }
   const rc = rc0
   const fc = fc0
 
   // geometry (CSS px for the rain, device px for the money/code)
-  let W = 0, Hh = 0, f = 16, cw = 9.6, ch = 21, ox = 0, oy = 0, cols = 0, rows = 0, zc = 0, zr = 0
-  let dpr = 1, font = "", farFont = "", farF = 10, farCw = 6, farCh = 13
+  let W = 0,
+    Hh = 0,
+    f = 16,
+    cw = 9.6,
+    ch = 21,
+    ox = 0,
+    oy = 0,
+    cols = 0,
+    rows = 0,
+    zc = 0,
+    zr = 0
+  let dpr = 1,
+    font = "",
+    farFont = "",
+    farF = 10,
+    farCw = 6,
+    farCh = 13
   type Drop = { y: number; v: number; acc: number; prev: string }
   let near: Drop[] = []
   let far: (Drop & { x: number })[] = []
@@ -264,10 +368,18 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
 
   const shuffle = (pick: (i: number) => boolean = () => true) => {
     order = Array.from({ length: N }, (_, i) => i).filter(pick)
-    for (let i = order.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [order[i], order[j]] = [order[j], order[i]] }
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0
+      ;[order[i], order[j]] = [order[j], order[i]]
+    }
     cursor = 0
   }
-  const newDrop = (start = true): Drop => ({ y: start ? -Math.floor(Math.random() * rows) : Math.floor(Math.random() * rows), v: 0.35 + Math.random() * 0.6, acc: 0, prev: glyph() })
+  const newDrop = (start = true): Drop => ({
+    y: start ? -Math.floor(Math.random() * rows) : Math.floor(Math.random() * rows),
+    v: 0.35 + Math.random() * 0.6,
+    acc: 0,
+    prev: glyph(),
+  })
 
   function layout() {
     const hr = o.host.getBoundingClientRect()
@@ -323,7 +435,11 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     }
 
     near = Array.from({ length: cols }, () => newDrop(false))
-    far = Array.from({ length: Math.ceil(W / (farCw * 1.7)) }, (_, j) => ({ ...newDrop(false), x: j * farCw * 1.7 + farCw * 0.4, v: 0.25 + Math.random() * 0.35 }))
+    far = Array.from({ length: Math.ceil(W / (farCw * 1.7)) }, (_, j) => ({
+      ...newDrop(false),
+      x: j * farCw * 1.7 + farCw * 0.4,
+      v: 0.25 + Math.random() * 0.35,
+    }))
 
     rc.fillStyle = C.bg
     rc.fillRect(0, 0, W, Hh)
@@ -337,11 +453,12 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   function paintStill() {
     rc.font = font
     rc.fillStyle = C.trail
-    for (let i = 0; i < cols; i++) for (let r = 0; r < rows; r++) {
-      if (Math.random() > 0.35) continue
-      rc.globalAlpha = (0.15 + Math.random() * 0.5) * alphaAt(ox + i * cw, oy + r * ch)
-      rc.fillText(glyph(), ox + i * cw, oy + r * ch + ch / 2)
-    }
+    for (let i = 0; i < cols; i++)
+      for (let r = 0; r < rows; r++) {
+        if (Math.random() > 0.35) continue
+        rc.globalAlpha = (0.15 + Math.random() * 0.5) * alphaAt(ox + i * cw, oy + r * ch)
+        rc.fillText(glyph(), ox + i * cw, oy + r * ch + ch / 2)
+      }
     rc.globalAlpha = 1
     for (let i = 0; i < N; i++) state[i] = solid[i]
   }
@@ -352,10 +469,16 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   function paintCell(i: number, p: Paint | null, color?: string) {
     const c = i % GC
     const r = (i / GC) | 0
-    const x0 = cx(c), x1 = cx(c + 1), y0 = cy(r), y1 = cy(r + 1)
+    const x0 = cx(c),
+      x1 = cx(c + 1),
+      y0 = cy(r),
+      y1 = cy(r + 1)
     fc.clearRect(x0, y0, x1 - x0, y1 - y0)
     if (!p) return
-    if (p.bg) { fc.fillStyle = p.bg; fc.fillRect(x0, y0, x1 - x0, y1 - y0) }
+    if (p.bg) {
+      fc.fillStyle = p.bg
+      fc.fillRect(x0, y0, x1 - x0, y1 - y0)
+    }
     if (p.ch === " ") return
     fc.fillStyle = color ?? p.c
     fc.fillText(p.ch, x0, (y0 + y1) / 2)
@@ -374,7 +497,11 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     fc.clearRect(0, 0, o.fg.width, o.fg.height)
     for (let i = 0; i < N; i++) if (state[i]) drawCell(i)
   }
-  const flash = (i: number, t = 3) => { if (!hot[i]) hotList.push(i); hot[i] = t; drawCell(i) }
+  const flash = (i: number, t = 3) => {
+    if (!hot[i]) hotList.push(i)
+    hot[i] = t
+    drawCell(i)
+  }
   function lock(i: number) {
     if (state[i] || !solid[i]) return
     state[i] = 1
@@ -385,13 +512,20 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     phase = p
     phaseAt = clock
     o.onPhase?.(p)
-    if (p === "build") { state.fill(0); hot.fill(0); hotList = []; redrawAll(); shuffle((i) => !!solid[i]) }
+    if (p === "build") {
+      state.fill(0)
+      hot.fill(0)
+      hotList = []
+      redrawAll()
+      shuffle((i) => !!solid[i])
+    }
     if (p === "money") for (let i = 0; i < N; i++) lock(i)
     if (p === "morph") {
       clearLens()
       clearShine()
       // a wave out from the € in the stars, with a little grain so it reads as dissolving
-      const ec = 11, er = 8
+      const ec = 11,
+        er = 8
       let maxD = 0
       for (let i = 0; i < N; i++) {
         const dx = (i % GC) - ec
@@ -425,7 +559,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
       while (d.acc >= 1) {
         d.acc -= 1
         d.y += 1
-        if (d.y > Hh / farCh + 4) { d.y = -Math.floor(Math.random() * 30); d.v = 0.25 + Math.random() * 0.35 }
+        if (d.y > Hh / farCh + 4) {
+          d.y = -Math.floor(Math.random() * 30)
+          d.v = 0.25 + Math.random() * 0.35
+        }
         rc.globalAlpha = 0.6 * alphaAt(d.x, d.y * farCh)
         rc.fillText(glyph(), d.x, d.y * farCh)
       }
@@ -450,7 +587,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
           rc.fillText(d.prev, x, y + ch / 2)
         }
         d.y += 1
-        if (d.y > rows + 3) { Object.assign(d, newDrop(true)); break }
+        if (d.y > rows + 3) {
+          Object.assign(d, newDrop(true))
+          break
+        }
         d.prev = glyph()
         rc.globalAlpha = alphaAt(x + cw / 2, y + ch)
         rc.fillStyle = C.head
@@ -466,7 +606,11 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     // the cells
     if (hotList.length) {
       const still: number[] = []
-      for (const i of hotList) { hot[i]--; if (hot[i]) still.push(i); else drawCell(i) }
+      for (const i of hotList) {
+        hot[i]--
+        if (hot[i]) still.push(i)
+        else drawCell(i)
+      }
       hotList = still
     }
     if (phase === "build") {
@@ -474,15 +618,22 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
       const want = Math.floor(solidCount * k * k)
       let locked = 0
       for (let i = 0; i < N; i++) if (state[i]) locked++
-      while (locked < want && cursor < order.length) { const i = order[cursor++]; if (!state[i]) { lock(i); locked++ } }
+      while (locked < want && cursor < order.length) {
+        const i = order[cursor++]
+        if (!state[i]) {
+          lock(i)
+          locked++
+        }
+      }
     } else if (phase === "money") {
       // a glint crosses the note now and then
       const p = ((t % 2200) / 2200) * (GC + GR * 2 + 20) - 10
       const next = new Set<number>()
-      for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
-        const i = r * GC + c
-        if (solid[i] && Math.abs(c + r * 2 - p) < 1.6) next.add(i)
-      }
+      for (let r = 0; r < GR; r++)
+        for (let c = 0; c < GC; c++) {
+          const i = r * GC + c
+          if (solid[i] && Math.abs(c + r * 2 - p) < 1.6) next.add(i)
+        }
       const old = shine
       shine = next
       for (const i of old) if (!next.has(i)) drawCell(i)
@@ -493,9 +644,17 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
         if (state[i] === 2 || t < delay[i]) continue
         const r = (i / GC) | 0
         const c = i % GC
-        if (t >= delay[i] + MORPH_CELL) { state[i] = 2; drawCell(i); continue }
+        if (t >= delay[i] + MORPH_CELL) {
+          state[i] = 2
+          drawCell(i)
+          continue
+        }
         if (!state[i]) state[i] = 1 // the empty cells around the money join in too
-        paintCell(i, { ch: glyph(), c: C.head, bg: CODE[r][c].bg }, (t - delay[i]) / MORPH_CELL > 0.5 ? C.bar : C.head)
+        paintCell(
+          i,
+          { ch: glyph(), c: C.head, bg: CODE[r][c].bg },
+          (t - delay[i]) / MORPH_CELL > 0.5 ? C.bar : C.head,
+        )
       }
     } else if (phase === "release") {
       const want = Math.floor(order.length * k)
@@ -526,7 +685,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   }
 
   /* the lens: look under the money (desktop, while the note is up) */
-  const unlens = (i: number) => { if (state[i] === 1 && !solid[i]) state[i] = 0; drawCell(i) }
+  const unlens = (i: number) => {
+    if (state[i] === 1 && !solid[i]) state[i] = 0
+    drawCell(i)
+  }
   function clearLens() {
     const old = lens
     lens = new Set()
@@ -553,7 +715,11 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     const old = lens
     lens = next
     for (const i of old) if (!next.has(i)) unlens(i)
-    for (const i of next) if (!old.has(i)) { if (!state[i]) state[i] = 1; drawCell(i) }
+    for (const i of next)
+      if (!old.has(i)) {
+        if (!state[i]) state[i] = 1
+        drawCell(i)
+      }
     if (o.lens) {
       const z = o.zone.getBoundingClientRect()
       o.lens.classList.add("on")
@@ -561,7 +727,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
       o.lens.style.transform = `translate(${e.clientX - z.left}px, ${e.clientY - z.top}px) translate(-50%, -50%)`
     }
   }
-  const onLeave = () => { clearLens(); o.lens?.classList.remove("on") }
+  const onLeave = () => {
+    clearLens()
+    o.lens?.classList.remove("on")
+  }
 
   /* running only while visible, and never while the page is being scrolled */
   let raf = 0
@@ -575,9 +744,15 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   let scrolling = false
   let scrollT = 0
   const onScroll = () => {
-    if (!scrolling) { scrolling = true; run() }
+    if (!scrolling) {
+      scrolling = true
+      run()
+    }
     clearTimeout(scrollT)
-    scrollT = window.setTimeout(() => { scrolling = false; run() }, 220)
+    scrollT = window.setTimeout(() => {
+      scrolling = false
+      run()
+    }, 220)
   }
   const going = () => visible && !scrolling && !document.hidden && !reduce
   // About 30 frames a second, woken by a timer — not a requestAnimationFrame
@@ -604,8 +779,17 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     })
   }
   const run = () => {
-    if (going()) { if (!timer && !raf) { last = 0; schedule() } }
-    else { clearTimeout(timer); timer = 0; cancelAnimationFrame(raf); raf = 0 }
+    if (going()) {
+      if (!timer && !raf) {
+        last = 0
+        schedule()
+      }
+    } else {
+      clearTimeout(timer)
+      timer = 0
+      cancelAnimationFrame(raf)
+      raf = 0
+    }
   }
   let unwatch: (() => void)[] = []
   const onVis = () => run()
@@ -613,7 +797,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
   let resizeT = 0
   let firstResize = true // observing fires once straight away; the layout is already fresh
   const ro = new ResizeObserver(() => {
-    if (firstResize) { firstResize = false; return }
+    if (firstResize) {
+      firstResize = false
+      return
+    }
     clearTimeout(resizeT)
     resizeT = window.setTimeout(layout, 150)
   })
@@ -629,7 +816,10 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     // compositor on every frame it's part of. The margin keeps that toggle away
     // from the moment the hero scrolls back into view.
     unwatch = [
-      watchInView(o.host, (v) => { visible = v; run() }),
+      watchInView(o.host, (v) => {
+        visible = v
+        run()
+      }),
       watchInView(o.host, (v) => o.host.classList.toggle("cr-off", !v), { margin: 300 }),
     ]
     ro.observe(o.host)
@@ -641,7 +831,8 @@ export function mountCodeRain(o: CodeRainOpts): () => void {
     }
   }
   // Draw with the code face once it's loaded.
-  const fontsReady = document.fonts?.load(`600 16px "JetBrains Mono"`).catch(() => undefined) ?? Promise.resolve()
+  const fontsReady =
+    document.fonts?.load(`600 16px "JetBrains Mono"`).catch(() => undefined) ?? Promise.resolve()
   void Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(start)
 
   return () => {

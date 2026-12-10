@@ -30,6 +30,14 @@ check "ingest-submit with only the anon key → 401" 401 \
   "$(code -X POST -H 'content-type: application/json' -H "apikey: $SUPABASE_ANON_KEY" \
        -H "Authorization: Bearer $SUPABASE_ANON_KEY" -d '{"action":"create"}' "$FN/ingest-submit")"
 
+# The demo function answers browsers only from the site (a preflight, no data).
+cors() {
+  curl -s -o /dev/null -D - --max-time 20 -X OPTIONS -H "Origin: $1" "$FN/demo-session" \
+    | tr -d '\r' | grep -i '^access-control-allow-origin:' | head -1 | cut -d' ' -f2-
+}
+check "demo-session allows the site" "$SITE" "$(cors "$SITE")"
+check "demo-session gives another origin nothing" "" "$(cors https://example.org)"
+
 # Retired Google Drive functions are gone.
 for f in connector-oauth connector-callback connector-sync; do
   check "$f is not deployed → 404" 404 "$(code "$FN/$f")"

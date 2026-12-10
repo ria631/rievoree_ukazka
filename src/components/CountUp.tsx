@@ -34,11 +34,17 @@ export function CountUp({
       duration,
       delay,
       ease: [0.22, 0.61, 0.18, 1],
-      onUpdate: (v) => { el.textContent = format(v) },
+      onUpdate: (v) => {
+        el.textContent = format(v)
+      },
     })
     return () => controls.stop()
   }, [value, duration, delay, format])
 
   // SSR/fallback render shows the final value (also the no-JS state).
-  return <span ref={ref} className={className}>{format(value)}</span>
+  return (
+    <span ref={ref} className={className}>
+      {format(value)}
+    </span>
+  )
 }

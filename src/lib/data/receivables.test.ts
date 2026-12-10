@@ -8,23 +8,49 @@ const LAST = "2026-09"
 
 function inv(id: string, counterparty: string, due: string, amount: number): Invoice {
   return {
-    id, entity_id: "e1", kind: "ar", counterparty, doc_no: id, issued_date: "2026-01-01", due_date: due, amount,
-    status: "open", paid_date: null, lease_id: null, category: null,
+    id,
+    entity_id: "e1",
+    kind: "ar",
+    counterparty,
+    doc_no: id,
+    issued_date: "2026-01-01",
+    due_date: due,
+    amount,
+    status: "open",
+    paid_date: null,
+    lease_id: null,
+    category: null,
   }
 }
 
 // Days past due at 30 Sep 2026 in brackets.
 const OPEN: Invoice[] = [
-  inv("A1", "Alpha", "2026-10-10", 500),  // (−10) not due, due within 14 days
+  inv("A1", "Alpha", "2026-10-10", 500), // (−10) not due, due within 14 days
   inv("A2", "Alpha", "2026-09-15", 1000), // (15)
-  inv("B1", "Beta", "2026-07-31", 2000),  // (61)
-  inv("B2", "Beta", "2026-10-20", 300),   // (−20) not due, outside 14 days
-  inv("C1", "Gamma", "2026-05-01", 400),  // (152)
-  inv("C2", "Gamma", "2026-09-30", 100),  // (0) due today → not overdue
+  inv("B1", "Beta", "2026-07-31", 2000), // (61)
+  inv("B2", "Beta", "2026-10-20", 300), // (−20) not due, outside 14 days
+  inv("C1", "Gamma", "2026-05-01", 400), // (152)
+  inv("C2", "Gamma", "2026-09-30", 100), // (0) due today → not overdue
 ]
 
-function month(period: string, invoices: number, invoiced: number, settled: number, onTime: number, avg: number | null): InvoiceMonth {
-  return { entity_id: "e1", kind: "ar", period, invoices, invoiced, settled, settled_on_time: onTime, avg_days_to_pay: avg }
+function month(
+  period: string,
+  invoices: number,
+  invoiced: number,
+  settled: number,
+  onTime: number,
+  avg: number | null,
+): InvoiceMonth {
+  return {
+    entity_id: "e1",
+    kind: "ar",
+    period,
+    invoices,
+    invoiced,
+    settled,
+    settled_on_time: onTime,
+    avg_days_to_pay: avg,
+  }
 }
 
 const MONTHLY: InvoiceMonth[] = [
@@ -81,7 +107,14 @@ describe("arApKpis", () => {
 
   it("returns zeros, not NaN/Infinity, with no open items and no invoicing", () => {
     expect(arApKpis([], [], AS_OF, LAST)).toEqual({
-      open: 0, overdue: 0, overduePct: 0, over60: 0, dueNext14: 0, days: 0, onTimePct: 0, avgDaysToPay: null,
+      open: 0,
+      overdue: 0,
+      overduePct: 0,
+      over60: 0,
+      dueNext14: 0,
+      days: 0,
+      onTimePct: 0,
+      avgDaysToPay: null,
     })
   })
 })
@@ -94,13 +127,26 @@ describe("settlementSeries", () => {
       { month: "2026-09", onTime: 1000, late: 0, open: 2200 },
     ])
     // A month with no invoicing is a zero row, not a gap.
-    expect(settlementSeries(MONTHLY, "2026-10", 1)).toEqual([{ month: "2026-10", onTime: 0, late: 0, open: 0 }])
+    expect(settlementSeries(MONTHLY, "2026-10", 1)).toEqual([
+      { month: "2026-10", onTime: 0, late: 0, open: 0 },
+    ])
   })
 })
 
 describe("ledgerBalance", () => {
   function r(code: string, name: string, type: string, debit: number, credit: number): ReportRow {
-    return { entity_id: "e1", period: "2026-09-01", account_id: code, account_code: code, account_name: name, account_type: type, debit, credit, net: debit - credit, entry_count: 1 }
+    return {
+      entity_id: "e1",
+      period: "2026-09-01",
+      account_id: code,
+      account_code: code,
+      account_name: name,
+      account_type: type,
+      debit,
+      credit,
+      net: debit - credit,
+      entry_count: 1,
+    }
   }
 
   it("ties out the AR control account (debit-positive) and AP (credit-positive)", () => {
@@ -124,7 +170,11 @@ describe("arApKpis — regressions", () => {
 
   it("uses the window's real length for DSO (Dec–Feb is 90 days)", () => {
     // Dec 2026–Feb 2027 invoiced 9 000 → 100/day over 90 days; 4 300 open → 43 days
-    const monthly = [month("2026-12-01", 3, 3000, 0, 0, null), month("2027-01-01", 3, 3000, 0, 0, null), month("2027-02-01", 3, 3000, 0, 0, null)]
+    const monthly = [
+      month("2026-12-01", 3, 3000, 0, 0, null),
+      month("2027-01-01", 3, 3000, 0, 0, null),
+      month("2027-02-01", 3, 3000, 0, 0, null),
+    ]
     expect(arApKpis(OPEN, monthly, "2027-02-28", "2027-02").days).toBeCloseTo(43, 10)
   })
 })

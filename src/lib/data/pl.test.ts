@@ -3,13 +3,33 @@ import type { BudgetRow } from "./useBudget"
 import type { ReportRow } from "./useReport"
 import { buildPl, lineVariances, profitBridge, scopeLabel, scopeMonths, scopeOptions, type PlRow } from "./pl"
 
-function row(period: string, code: string, name: string, type: string, debit: number, credit: number): ReportRow {
+function row(
+  period: string,
+  code: string,
+  name: string,
+  type: string,
+  debit: number,
+  credit: number,
+): ReportRow {
   return {
-    entity_id: "e1", period: `${period}-01`, account_id: code, account_code: code, account_name: name,
-    account_type: type, debit, credit, net: debit - credit, entry_count: 1,
+    entity_id: "e1",
+    period: `${period}-01`,
+    account_id: code,
+    account_code: code,
+    account_name: name,
+    account_type: type,
+    debit,
+    credit,
+    net: debit - credit,
+    entry_count: 1,
   }
 }
-const bud = (period: string, code: string, amount: number): BudgetRow => ({ entity_id: "e1", period: `${period}-01`, account_code: code, amount })
+const bud = (period: string, code: string, amount: number): BudgetRow => ({
+  entity_id: "e1",
+  period: `${period}-01`,
+  account_code: code,
+  amount,
+})
 
 const subtotal = (model: PlRow[], id: string) => {
   const r = model.find((x) => x.kind === "subtotal" && x.id === id)
@@ -22,14 +42,23 @@ describe("period scopes", () => {
     const ltm = scopeMonths("ltm", "2026-03")
     expect(ltm.size).toBe(12)
     expect(ltm.has("2025-04") && !ltm.has("2025-03")).toBe(true)
-    expect([...scopeMonths("fy:2025", "2026-03")]).toEqual([...Array(12)].map((_, i) => `2025-${String(i + 1).padStart(2, "0")}`))
+    expect([...scopeMonths("fy:2025", "2026-03")]).toEqual(
+      [...Array(12)].map((_, i) => `2025-${String(i + 1).padStart(2, "0")}`),
+    )
     expect([...scopeMonths("m:2026-02", "2026-03")]).toEqual(["2026-02"])
     expect(scopeMonths("bogus", "2026-03").size).toBe(0)
   })
 
   it("offers last year's FY only when the books cover its January", () => {
-    expect(scopeOptions("2026-03", "2025-11").map((o) => o.value))
-      .toEqual(["ytd", "ltm", "m:2026-03", "m:2026-02", "m:2026-01", "m:2025-12", "m:2025-11"])
+    expect(scopeOptions("2026-03", "2025-11").map((o) => o.value)).toEqual([
+      "ytd",
+      "ltm",
+      "m:2026-03",
+      "m:2026-02",
+      "m:2026-01",
+      "m:2025-12",
+      "m:2025-11",
+    ])
     expect(scopeOptions("2026-03", "2025-01").find((o) => o.value === "fy:2025")?.label).toBe("FY 2025")
     expect(scopeLabel("m:2026-02", "2026-03")).toBe("Feb 2026")
   })
@@ -50,9 +79,9 @@ const BUDGETS: BudgetRow[] = [
   bud("2026-02", "4000", 11000),
   bud("2026-02", "4100", 1500),
   bud("2026-02", "5000", 2000),
-  bud("2026-02", "5100", 800),   // budgeted, never posted → line with zero actual
+  bud("2026-02", "5100", 800), // budgeted, never posted → line with zero actual
   bud("2026-02", "7000", 600),
-  bud("2026-02", "1000", 5000),  // not a P&L code → ignored
+  bud("2026-02", "1000", 5000), // not a P&L code → ignored
   bud("2026-01", "4000", 99999), // outside scope
 ]
 const MODEL = buildPl(ROWS, BUDGETS, new Set(["2026-02"]), ["2026-01", "2026-02"])
@@ -62,16 +91,19 @@ describe("buildPl", () => {
     expect(subtotal(MODEL, "total-revenue")).toEqual({ actual: 12000, budget: 12500 })
     expect(subtotal(MODEL, "total-opex")).toEqual({ actual: 2500, budget: 2800 })
     expect(subtotal(MODEL, "noi")).toEqual({ actual: 9500, budget: 9700 })
-    expect(subtotal(MODEL, "ebit")).toEqual({ actual: 8500, budget: 9700 })   // NOI − depreciation
-    expect(subtotal(MODEL, "pbt")).toEqual({ actual: 8000, budget: 9100 })    // EBIT − interest
+    expect(subtotal(MODEL, "ebit")).toEqual({ actual: 8500, budget: 9700 }) // NOI − depreciation
+    expect(subtotal(MODEL, "pbt")).toEqual({ actual: 8000, budget: 9100 }) // EBIT − interest
   })
 
   it("lists every account line once, with the monthly trend and budget-only lines", () => {
     const lines = MODEL.flatMap((r) => (r.kind === "line" ? [[r.code, r.actual, r.budget]] : []))
     expect(lines).toEqual([
-      ["4000", 10000, 11000], ["4100", 2000, 1500],
-      ["5000", 2500, 2000], ["5100", 0, 800],
-      ["6000", 1000, 0], ["7000", 500, 600],
+      ["4000", 10000, 11000],
+      ["4100", 2000, 1500],
+      ["5000", 2500, 2000],
+      ["5100", 0, 800],
+      ["6000", 1000, 0],
+      ["7000", 500, 600],
     ])
     const util = MODEL.find((r) => r.kind === "line" && r.code === "5000")
     expect(util && util.kind === "line" ? util.monthly : null).toEqual([3000, 2500])
@@ -95,10 +127,10 @@ describe("profitBridge / lineVariances", () => {
 
   it("signs variances so + beats plan: income above budget, costs below it", () => {
     expect(lineVariances(MODEL)).toEqual([
-      { name: "Rental income", value: -1000 },  // 10 000 vs 11 000
-      { name: "5100", value: 800 },             // nothing spent of 800
-      { name: "Service charge", value: 500 },   // 2 000 vs 1 500
-      { name: "Utilities", value: -500 },       // 2 500 vs 2 000
+      { name: "Rental income", value: -1000 }, // 10 000 vs 11 000
+      { name: "5100", value: 800 }, // nothing spent of 800
+      { name: "Service charge", value: 500 }, // 2 000 vs 1 500
+      { name: "Utilities", value: -500 }, // 2 500 vs 2 000
       { name: "Interest expense", value: 100 }, // 500 vs 600
     ]) // depreciation had no budget → excluded
   })
