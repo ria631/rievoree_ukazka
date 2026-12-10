@@ -158,8 +158,8 @@ export function DemoGateHost() {
                 </button>
               </form>
               <p className="mt-4 text-[13.5px] leading-relaxed text-muted-foreground">
-                I keep your email only to follow up about this project — no newsletter, never shared. Ask and
-                it's deleted.
+                Your email reaches my inbox through the e-mail service Resend, so I can follow up about this
+                project. Nothing else: no newsletter, no mailing list. Ask and it's deleted.
               </p>
             </div>
           </div>

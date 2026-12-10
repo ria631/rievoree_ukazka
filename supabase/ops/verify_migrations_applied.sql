@@ -95,6 +95,10 @@ checks (migration, ok) as (values
       and exists (select 1 from fn where name = 'public.create_my_entity' and body like '%54000%')
       and exists (select 1 from pg_catalog.pg_trigger where tgname = 'demo_email_lock')
       and not exists (select 1 from information_schema.role_table_grants
-                      where grantee = 'anon' and table_schema = 'public'))
+                      where grantee = 'anon' and table_schema = 'public')),
+  ('20261210000001_lead_notifications',
+    to_regclass('private.lead_notifications') is not null
+      and exists (select 1 from pg_catalog.pg_trigger where tgname = 'leads_queue_email')
+      and exists (select 1 from fn where name = 'private.retry_lead_notifications'))
 )
 select migration, ok from checks order by migration;

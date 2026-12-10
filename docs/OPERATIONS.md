@@ -159,8 +159,10 @@ select jobname, schedule, active from cron.job order by jobname;
   ```sql
   select email, source, created_at from public.leads order by created_at desc;
   ```
-  The landing promises the email is used only to follow up about the project
-  and deleted on request: `delete from public.leads where lower(email) = lower('<address>');`
+  The demo gate says the email comes to your inbox through Resend (section 12),
+  only to follow up about the project, and is deleted on request:
+  `delete from public.leads where lower(email) = lower('<address>');` (this also
+  removes its row in the e-mail outbox).
 - Demo identities (`*@demo.local`) are read-only in the database
   (`profiles.is_demo`); `reset_demo_state()` runs hourly. Locally, `seed.sql`
   still gives them the password `demo123456` (for local testing only).
@@ -232,10 +234,10 @@ Things only the project owner can check, all read-only:
    has been run once (section 5); signing in on `/login` as
    `manager@demo.local` with the password from the git history fails.
 2. **Auth redirects** list only the site (section 3).
-3. **Cron jobs** — four, all active:
+3. **Cron jobs** — five, all active:
    ```sql
    select jobname, schedule, active from cron.job order by jobname;
-   -- connector-auto-sync, housekeeping, refresh-report-mv, reset-demo-state
+   -- connector-auto-sync, housekeeping, lead-email-retry, refresh-report-mv, reset-demo-state
    ```
 4. **Vault secrets** for the review notice exist (names only, never the values):
    ```sql
@@ -359,3 +361,62 @@ about 0.7 s, so the data sets LCP. SEO is 69 on the app pages because
 enter the demo once in a Chromium profile. Then point Lighthouse at that
 profile and pass `--disable-storage-reset`, so the demo session survives
 between runs.
+
+## 12. Lead e-mails
+
+When someone leaves an address (the demo gate or the tour), the database sends
+you one plain-text e-mail through Resend: the address, where it was left and
+when, with Reply-To set to the visitor. Never an IP, a hash, a token or
+feedback text. The lead is saved even when the e-mail fails. Migration
+`20261210000001_lead_notifications.sql`; tests in
+`supabase/tests/lead_notify_test.sql`.
+
+**Set up once** (the key goes only into Vault, never into the repo or a chat):
+
+1. Sign up at resend.com with the address the site shows and create an API key
+   with **Sending access** only.
+2. SQL Editor:
+   ```sql
+   select vault.create_secret('<the Resend key>', 'resend_api_key');
+   select vault.create_secret('<your inbox>', 'lead_notify_to');
+   ```
+   Optional: `lead_notify_from` (default `X-Ray <onboarding@resend.dev>`;
+   Resend's test sender only delivers to the address the Resend account was
+   made with, so verify a domain in Resend before sending from your own) and
+   `lead_notify_url` (default `https://api.resend.com/emails`).
+3. Smoke test with another address of yours (one not used in the last 7 days):
+   ```sql
+   insert into public.leads (email, source) values ('<test address>', 'tour');
+   -- wait ~10 s, then read Resend's answer (the cron job does this every 10 min):
+   select private.retry_lead_notifications();
+   select status, attempts, last_error from private.lead_notifications
+   order by lead_id desc limit 1;            -- sent, and the e-mail is in your inbox
+   delete from public.leads where email = '<test address>';   -- removes the outbox row too
+   ```
+4. In Gmail, add a filter for `onboarding@resend.dev` (never send to spam).
+
+**Limits:** one e-mail per address in 7 days (`duplicate`), 20 e-mails in 24
+hours for everyone together (`capped`), up to 5 attempts per e-mail. Statuses:
+`queued` (sent to pg_net, waiting for Resend's answer), `sent`, `failed`,
+`duplicate`, `capped`, `not_configured`.
+
+**Troubleshooting:**
+
+```sql
+select status, last_error from private.lead_notifications order by lead_id desc limit 5;
+```
+
+- `not_configured`: a secret is missing. Check the names (never the values):
+  `select name from vault.secrets where name in ('resend_api_key', 'lead_notify_to');`
+- `failed` with `HTTP 401` or `403`: the key is wrong or revoked. Replace it:
+  `select vault.update_secret((select id from vault.secrets where name = 'resend_api_key'), '<new key>');`
+- `failed` with `HTTP 422`: Resend refused the sender or the recipient (the
+  test sender only writes to the Resend account's own address).
+- `queued` with a `last_error`: Resend did not answer, or answered 429 or 5xx;
+  the cron job sends it again with the same Idempotency-Key, so a slow first
+  attempt never arrives twice.
+
+**Stop:** delete the key (`delete from vault.secrets where name = 'resend_api_key';`)
+and new leads are only marked `not_configured`. `select cron.unschedule('lead-email-retry');`
+stops the retries. Tour feedback never sends a per-row e-mail; it is anonymous
+free text.

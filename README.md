@@ -30,7 +30,7 @@ Portfolio project by **Mariia Chernenko**. All data is fake, built from scratch.
    **Approve** there opens a read-only notice instead of sending anything, and
    the database would refuse the write anyway: every demo identity is read-only.
 6. Skim [`supabase/migrations/`](supabase/migrations) and
-   [`supabase/tests/`](supabase/tests): 52 migrations, 214 pgTAP assertions —
+   [`supabase/tests/`](supabase/tests): 53 migrations, 239 pgTAP assertions —
    plus 263 vitest tests (reporting maths, file reading, the X-ray code map) and
    21 Deno tests for the worker, the shared file reader and the demo sign-in.
    [`e2e/`](e2e) drives the built site in a real browser (Playwright): the demo
@@ -50,6 +50,7 @@ flowchart LR
   E --> P
   P -- "pg_cron: refresh reports,<br/>re-read linked sheets" --> P
   P -- "pg_net: fetch a sheet,<br/>call notify-review" --> E
+  P -- "pg_net: lead e-mail<br/>(key in Vault)" --> M["Resend<br/>owner's inbox"]
   P -. "ingest_queue<br/>(skip-locked claims)" .-> W["ETL worker (Deno, Docker)<br/>local stack · XLSX"]
   B -. "Realtime: pipeline_events" .- P
 ```
@@ -80,6 +81,10 @@ reports out — and you can watch every layer run:
   link", or any public CSV) that the database itself fetches with `pg_net`,
   parses in SQL and re-reads hourly via `pg_cron` — plus an HMAC-signed
   webhook. Both feed the same pipeline; already-seen content is skipped.
+- **Lead e-mails.** When a visitor leaves an address, a trigger queues one
+  plain-text e-mail to the owner through Resend with `pg_net` (the key lives in
+  Vault). One per address a week, 20 a day at most, retried by `pg_cron`; the
+  lead is saved even when the mailer fails.
 
 ### What's real vs. illustrative (honesty invariant)
 Every figure in the product app is a real query result. On the landing, the
@@ -177,7 +182,7 @@ slate: `supabase db reset` (migrations, seed, 24 months of history).
 ## Tests
 
 ```bash
-supabase test db          # pgTAP (214): transform, z-score, load, tenant isolation, demo lockdown
+supabase test db          # pgTAP (239): transform, z-score, load, tenant isolation, demo lockdown, lead e-mails
 cd worker && deno test    # the worker: CSV/XLSX parser + CSV-injection sanitizer
 deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
 deno test --allow-env supabase/functions/demo-session/   # the demo sign-in helpers
