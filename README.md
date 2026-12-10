@@ -183,6 +183,7 @@ deno test supabase/functions/_shared/   # the shared CSV reader (webhook side)
 deno test --allow-env supabase/functions/demo-session/   # the demo sign-in helpers
 npm test                  # 263 vitest tests: KPIs, rent roll, aging, cash, forecast, CSV, Excel, code map
 npm run lint              # ESLint
+npm run format:check      # Prettier (`npm run format` fixes); Deno code under supabase/ and worker/ uses deno fmt
 npm run build             # tsc -b (typecheck) + vite build
 bash scripts/check-migrations.sh   # migration-safety scanner (no fake-RLS)
 node scripts/site-facts.mjs --check   # the counts quoted here and on the landing page

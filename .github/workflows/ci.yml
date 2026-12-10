@@ -18,12 +18,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run lint    # ESLint (hooks rules, TS recommended)
-      - run: npm run knip    # no unused files, exports or dependencies
-      - run: npm test        # vitest: reporting maths, file reading, the X-ray code map
-      - run: node scripts/site-facts.mjs --check   # test and migration counts on the landing page and in the README
-      - run: npm run build   # tsc -b && vite build
-      - run: node --experimental-strip-types --no-warnings scripts/check-code-map.mjs   # every "show me the code" target exists
+      - run: npm run lint # ESLint (hooks rules, TS recommended)
+      - run: npm run format:check # Prettier (supabase/ and worker/ keep deno fmt)
+      - run: npm run knip # no unused files, exports or dependencies
+      - run: npm test # vitest: reporting maths, file reading, the X-ray code map
+      - run: node scripts/site-facts.mjs --check # test and migration counts on the landing page and in the README
+      - run: npm run build # tsc -b && vite build
+      - run: node --experimental-strip-types --no-warnings scripts/check-code-map.mjs # every "show me the code" target exists
 
   worker:
     name: Deno — worker tests + edge function type-check
@@ -96,7 +97,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: 3.2.0   # pinned: "latest" broke CI when [inbucket] became [local_smtp]
+          version: 3.2.0 # pinned: "latest" broke CI when [inbucket] became [local_smtp]
       # Provider secrets referenced by config.toml via env() — dummy values so
       # the local stack boots (OAuth isn't exercised by the tests).
       - name: Start local stack

@@ -1,0 +1,18 @@
+# Built, installed or generated
+dist
+node_modules
+package-lock.json
+playwright-report
+test-results
+e2e/.auth
+src/lib/database.types.ts
+src/lib/siteFacts.json
+
+# Deno code keeps the Deno formatter; SQL is not Prettier's
+supabase
+worker
+
+# Static assets, old design mockups and hand-written docs
+public
+design
+*.md
